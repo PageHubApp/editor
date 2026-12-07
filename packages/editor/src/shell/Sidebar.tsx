@@ -4,7 +4,7 @@
  * insert drawer). The top bar lives above the sidebar, full width (see `Editor`).
  * - 360px docked; `min(360px, 100vw)` overlaying the canvas when the editor itself is under
  *   768px wide. Width / opacity animate over 200ms; docked on the right it moves last.
- * - Open by default except in a window ≤ 767px; hidden in preview and for a read-only viewer.
+ * - Open by default except in a window ≤ 767px (decided in `chromeField`'s create); hidden in preview and for a read-only viewer.
  * - A new non-empty selection opens it, unless the user closed it within the last 80ms.
  * - Overlay layout: swipe from the inner edge closes it; a "swipe to close" hint shows once per
  *   session for 4s.
@@ -20,7 +20,6 @@ import { SidebarTabs, type SidebarTab } from "./SidebarTabs";
 const PANEL_FRAME_ATTR = "data-ph-panel";
 export const SIDEBAR_WIDTH = 360;
 const OVERLAY_BELOW_PX = 768;
-const NARROW_WINDOW_PX = 767;
 export const MANUAL_CLOSE_COOLDOWN_MS = 80;
 const SWIPE_HINT_MS = 4000;
 
@@ -99,9 +98,6 @@ export function Sidebar() {
     setTab(next);
   };
   useAutoOpen();
-  useEffect(() => {
-    if (window.innerWidth <= NARROW_WINDOW_PX) store.run("sidebar.close", { auto: true });
-  }, [store]);
   const swipe = useSidebarSwipe(aside, { enabled: open && overlay, left: c.sidebarLeft, onClose: () => store.run("sidebar.close") });
   if (readOnly) return <div data-slot="Sidebar" hidden />;
 

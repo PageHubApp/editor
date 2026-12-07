@@ -63,9 +63,14 @@ export const ZOOM_PRESETS: readonly number[] = [0.25, 0.33, 0.5, 0.67, 0.75, 0.8
 
 export const setChrome = StateEffect.define<Partial<ChromeState>>("chrome.set");
 
+/** At or below this window width the settings sidebar starts closed (it would cover the canvas). */
+const NARROW_WINDOW_PX = 767;
+
 export const chromeField = StateField.define<ChromeState>({
   name: "chrome",
-  create: () => DEFAULT_CHROME,
+  // Decided when the state is made, not after the first paint: opening it and closing it a frame
+  // later squeezes the canvas and then widens it again, a layout shift.
+  create: () => (typeof window !== "undefined" && window.innerWidth <= NARROW_WINDOW_PX ? { ...DEFAULT_CHROME, sidebarOpen: false } : DEFAULT_CHROME),
   update(value, tr) {
     const patches = effectsOf(tr, setChrome);
     return patches.length ? patches.reduce<ChromeState>((v, p) => ({ ...v, ...p }), value) : value;
@@ -157,7 +162,7 @@ const previewToggle = setPreview("preview.toggle", "Toggle preview", (c) => !c.p
 const previewExit = setPreview("preview.exit", "Exit preview", (c) => (c.preview ? false : null));
 
 export const sidebarOpen = chromeCommand("sidebar.open", "Open settings panel", (c) => (c.sidebarOpen ? null : { sidebarOpen: true }));
-/** `{ auto: true }`: the editor closing it (narrow window), not the user — a selection may reopen it at once. */
+/** `{ auto: true }`: the editor closing it, not the user — a selection may reopen it at once. */
 const sidebarClose = defineCommand<{ auto?: boolean } | undefined>({
   id: "sidebar.close",
   title: "Close settings panel",
