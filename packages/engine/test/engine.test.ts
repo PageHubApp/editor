@@ -142,3 +142,14 @@ test("edge-safety: the liquidjs build has no eval or new Function", () => {
     assert.ok(!/new Function|\beval\(/.test(src), f);
   }
 });
+
+test("capture: rendered markup prints as markup (also through a render partial); untrusted strings stay escaped", async () => {
+  const eng = createEngine({ partials: { rules: `<ul>{% for r in rows %}<li>{{ r }}</li>{% endfor %}</ul>`, show: `<div>{{ html }}</div>` }, filters });
+  const data = { rows: ["a & b", "<script>x</script>"], item: { note: "<script>alert(1)</script>" } };
+  const out = await eng.parseAndRender(`{% capture c %}{% render 'rules', rows: rows %}{% endcapture %}{{ c }}|{% render 'show', html: c %}|{{ item.note }}`, data);
+  assert.equal(out, `<ul><li>a &amp; b</li><li>&lt;script&gt;x&lt;/script&gt;</li></ul>|<div><ul><li>a &amp; b</li><li>&lt;script&gt;x&lt;/script&gt;</li></ul></div>|&lt;script&gt;alert(1)&lt;/script&gt;`);
+  // A value captured on one render is not trusted on the next, and a field with the same text is escaped.
+  assert.equal(await eng.parseAndRender(`{{ item.note }}`, { item: { note: "<ul><li>a &amp; b</li></ul>" } }), "&lt;ul&gt;&lt;li&gt;a &amp;amp; b&lt;/li&gt;&lt;/ul&gt;");
+  // A capture holding an escaped untrusted value stays escaped.
+  assert.equal(await eng.parseAndRender(`{% capture c %}{{ item.note }}{% endcapture %}{{ c }}`, data), "&lt;script&gt;alert(1)&lt;/script&gt;");
+});

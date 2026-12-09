@@ -5,6 +5,9 @@
  *  - `outputEscape: "escape"` — liquidjs does NOT escape output by default. With this,
  *    `{{ value }}` is HTML-escaped and only `| raw` (for filters that return trusted HTML,
  *    such as `icon` or `image_tag`) writes markup.
+ *  - A `{% capture %}` result prints as markup: its body was rendered through the same escaping, so every value in it is
+ *    already safe. `trustCaptures` remembers each captured string for the render and `outputEscape` lets exactly those
+ *    through. A string that merely looks like markup (a collection field, a query param) is not in the set and is escaped.
  *  - `ownPropertyOnly` — no prototype-chain lookups (`x.constructor` renders empty).
  *  - `strictFilters` — an unknown filter is a parse error, not a silent no-op.
  *  - parse / render / memory limits — runaway templates stop with an error.
@@ -69,6 +72,30 @@ function comparePrices(): Operators {
   return operators;
 }
 
+/** Strings produced by `{% capture %}` this render, keyed by the render's shared memory limiter (spawned `render` contexts share it). */
+const CAPTURED = new WeakMap<object, Set<string>>();
+
+interface CaptureCtx {
+  memoryLimit: object;
+  bottom(): Record<string, unknown>;
+}
+
+function trustCaptures(engine: Liquid): void {
+  const Core = (engine.tags as Record<string, TagClass>).capture as unknown as new (...a: unknown[]) => { variable: string; render(ctx: CaptureCtx, emitter: unknown): Generator };
+  class TrustedCapture extends Core {
+    *render(ctx: CaptureCtx, emitter: unknown): Generator {
+      yield* super.render(ctx, emitter);
+      const html = ctx.bottom()[this.variable];
+      if (typeof html === "string" && html) {
+        const seen = CAPTURED.get(ctx.memoryLimit) ?? new Set<string>();
+        seen.add(html);
+        CAPTURED.set(ctx.memoryLimit, seen);
+      }
+    }
+  }
+  engine.registerTag("capture", TrustedCapture as unknown as TagClass);
+}
+
 export function createEngine(options: EngineOptions = {}): Liquid {
   const limits = { ...DEFAULT_LIMITS, ...options.limits };
   const engine = new Liquid({
@@ -86,8 +113,10 @@ export function createEngine(options: EngineOptions = {}): Liquid {
   });
   const coreOutput = engine.options.outputEscape as (this: unknown, v: unknown) => string;
   engine.options.outputEscape = function (this: unknown, v: unknown) {
+    if (typeof v === "string" && CAPTURED.get((this as unknown as { context: CaptureCtx }).context.memoryLimit)?.has(v)) return v;
     return coreOutput.call(this, printedValue(v));
   };
+  trustCaptures(engine);
   // `| escape` (a habit from Shopify themes) already returns safe text: written as the last filter it is not escaped a second
   // time by outputEscape, which would print `&amp;lt;` for `<`.
   engine.registerFilter("escape", { handler: (v: unknown) => escapeHtml(printedValue(v)), raw: true } as unknown as FilterImplOptions);
