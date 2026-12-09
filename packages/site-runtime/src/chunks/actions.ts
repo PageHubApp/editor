@@ -3,6 +3,7 @@
  *  - `data-close-link="<selector>"` on an overlay (popover or dialog): a click on a matching element inside closes it (`a` for a link).
  *  - `data-print="page"` prints the page; any other value is a selector for the closest ancestor to mark `ph-print` while printing (a coupon).
  *  - `data-scroll-by="<id>"` + `data-scroll-step="-1|1"`: scrolls that element by its own width (a track's prev / next).
+ *  - `data-scroll-to="<id>"`: after the click has run (a `commandfor` popover is open), scrolls the element with that id into view, centred and instant; an unknown id does nothing.
  *  - `data-set-field="<selector>"` + `data-set-value`: sets a field and fires `input` / `change` (a link that presets a form's select).
  *  - `data-key-click`: Enter or Space on the element clicks it (a div acting as a button).
  *  - `data-tab-target` with an `aria-expanded`: the click sets `aria-expanded` true on this tab and false on the rest of its `data-tab-of` group.
@@ -51,6 +52,16 @@ export function mount(el: Element) {
       const t = doc.getElementById(scrollBy);
       const smooth = !win.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
       t?.scrollBy?.({ left: (Number(attr("data-scroll-step")) || 1) * t.clientWidth, behavior: smooth ? "smooth" : "auto" });
+    });
+  }
+
+  const scrollTo = attr("data-scroll-to");
+  if (scrollTo) {
+    el.addEventListener("click", () => {
+      // Two frames: the click's own commandfor / popover opens first, then the target is laid out.
+      win.requestAnimationFrame(() =>
+        win.requestAnimationFrame(() => doc.getElementById(scrollTo)?.scrollIntoView?.({ block: "center", behavior: "instant" as ScrollBehavior })),
+      );
     });
   }
 

@@ -60,6 +60,21 @@ describe("actions: print, scroll, field, key, tabs", () => {
     assert.deepEqual(t.scrollBy.mock.calls.map((c: any) => c.arguments[0].left), [-300, 300]);
     assert.equal(t.scrollBy.mock.calls[0].arguments[0].behavior, "smooth");
   });
+  it("data-scroll-to scrolls the named element into view after the click; an unknown id is a no-op", async () => {
+    resetDom('<button id=b data-scroll-to=t>b</button><button id=x data-scroll-to=nope>x</button><div id=t></div>');
+    const t = q("#t") as any;
+    t.scrollIntoView = mock.fn();
+    mountAll(actions, "[data-scroll-to]");
+    const frames = () => new Promise((r) => setTimeout(r, 60));
+    fire(q("#b"), "click");
+    assert.equal(t.scrollIntoView.mock.callCount(), 0);
+    await frames();
+    assert.equal(t.scrollIntoView.mock.callCount(), 1);
+    assert.equal(t.scrollIntoView.mock.calls[0].arguments[0].block, "center");
+    fire(q("#x"), "click");
+    await frames();
+    assert.equal(t.scrollIntoView.mock.callCount(), 1);
+  });
   it("sets a field by selector and fires input and change", () => {
     resetDom('<a id=a href="#f" data-set-field="select[name=pos]" data-set-value="sales">go</a><select name=pos><option value=""></option><option value=sales>S</option></select>');
     const seen: string[] = [];

@@ -277,6 +277,12 @@ A tab that carries `aria-expanded` keeps it in step: the click sets it to `true`
 <div id="reel" class="overflow-x-auto">…</div>
 ```
 
+`data-scroll-to` names an element by id and, after the click has opened its `commandfor` popover, scrolls that element into view (centred, instant). An unknown id does nothing. Use it on photo tiles that open a photo tour at the clicked photo.
+
+```html
+<button commandfor="tour" command="show-popover" data-scroll-to="tour-photo-4">…</button>
+```
+
 `data-set-field` is a selector for a form field; a click sets it to `data-set-value` and fires `input` and `change`. Use it on a link that jumps to the form with an option chosen.
 
 ```html
