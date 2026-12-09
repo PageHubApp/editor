@@ -38,6 +38,14 @@ const cases: Array<[string, string, LintRuleId[]]> = [
   ["!= false", `{% if item.inStock != false %}x{% endif %}{% if item.inStock == false %}y{% endif %}`, []],
   ["blank or true on two different values", `{% if a == blank or b == true %}x{% endif %}`, []],
   ["blank on its own", `{% if company.phone == blank %}x{% endif %}`, []],
+  ["a popover with a display class", `<div id="v" popover="manual" class="fixed inset-0 bg-neutral/95 flex items-center justify-center"><img src="a.jpg" alt=""></div>`, ["no-shown-closed-overlay"]],
+  ["a dialog with a display class", `<dialog id="d" class="grid place-items-center"><p>x</p></dialog>`, ["no-shown-closed-overlay"]],
+  ["an important display class on a popover", `<ul popover class="!block">x</ul>`, ["no-shown-closed-overlay"]],
+  ["ph-overlay hidden on the popover, layout inside", `<div id="v" popover class="ph-overlay hidden fixed inset-0"><div class="flex items-center justify-center">x</div></div>`, []],
+  ["hidden with a display class", `<div popover class="hidden flex">x</div>`, []],
+  ["a variant display class on a popover", `<div popover class="fixed inset-0 popover-open:flex md:grid">x</div>`, []],
+  ["a display class on a plain div", `<div class="flex">x</div>`, []],
+  ["a DaisyUI modal dialog", `<dialog id="m" class="modal" closedby="any"><div class="modal-box flex">x</div></dialog>`, []],
 ];
 
 test("lint: blank-or-true names the value and its fix is != false", () => {
@@ -73,4 +81,12 @@ test("lint: issue ranges point at the offending source", () => {
   const src = `<input class="q" {{ attrs }} name="q">`;
   const [issue] = lint(src);
   assert.equal(src.slice(issue!.range.start, issue!.range.end), "{{ attrs }}");
+});
+
+test("lint: a shown closed overlay names the class and the fix", () => {
+  const [issue] = lint(`<div popover class="fixed inset-0 flex items-center">x</div>`).filter((i) => i.rule === "no-shown-closed-overlay");
+  assert.ok(issue);
+  assert.match(issue.message, /class "flex"/);
+  assert.match(issue.message, /ph-overlay hidden/);
+  assert.match(issue.message, /inner wrapper/);
 });

@@ -16,7 +16,8 @@ export type LintRuleId =
   | "static-attr-name"
   | "static-tag-name"
   | "filter-literal-args"
-  | "no-blank-or-true";
+  | "no-blank-or-true"
+  | "no-shown-closed-overlay";
 
 export interface LintIssue {
   rule: LintRuleId;
