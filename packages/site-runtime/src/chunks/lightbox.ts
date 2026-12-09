@@ -8,6 +8,8 @@
  * The overlay keeps the current tile number in `data-idx`. A Cloudflare Images URL is swapped to its 1600px variant.
  * While that larger photo loads, the overlay shows the tile's own (already loaded) photo blurred, and carries `data-loading`;
  * the photos either side are fetched ahead so the next step is instant.
+ * An element inside the overlay with `data-lightbox-count` gets "3 / 85". While the overlay is open, the arrow keys step and a
+ * sideways swipe steps (both press the overlay's own step buttons, so it needs them). Esc closes it like any overlay (overlays.ts).
  */
 const FULL = /\/[^/]*$/;
 const BLUR = "blur(16px)";
@@ -36,6 +38,59 @@ function fetchPhoto(win: (Window & typeof globalThis) | null, url: string, done?
   pre.src = url;
 }
 
+/** Overlays whose keys and swipe are already wired. */
+const wired = new WeakSet<Element>();
+const SWIPE = 50;
+
+function isOpen(overlay: Element): boolean {
+  try {
+    if (overlay.matches(":popover-open")) return true;
+  } catch {
+    /* no popover support */
+  }
+  return overlay.hasAttribute("open");
+}
+
+/** Arrow keys and a sideways swipe for one overlay: each presses the overlay's own step button. */
+function wireOverlay(overlay: Element, win: (Window & typeof globalThis) | null) {
+  if (wired.has(overlay) || !win) return;
+  wired.add(overlay);
+  const stepBy = (d: number) => (overlay.querySelector(`[data-lightbox-step="${d}"]`) as HTMLElement | null)?.click();
+  win.document.addEventListener("keydown", (e) => {
+    if (!isOpen(overlay)) return;
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      stepBy(e.key === "ArrowRight" ? 1 : -1);
+    }
+  });
+  overlay.addEventListener("pointerdown", (ev) => {
+    const down = ev as PointerEvent;
+    if (down.button !== 0 || (down.target as Element).closest("button, a")) return;
+    const end = (up: PointerEvent) => {
+      off();
+      const dx = up.clientX - down.clientX;
+      if (Math.abs(dx) < SWIPE || Math.abs(dx) < Math.abs(up.clientY - down.clientY)) return;
+      stepBy(dx < 0 ? 1 : -1);
+      // A swipe ends in a click on the overlay, which would close it: swallow that one click (after the step's own).
+      const swallow = (c: Event) => {
+        c.stopPropagation();
+        c.preventDefault();
+      };
+      win.addEventListener("click", swallow, { capture: true, once: true });
+      win.setTimeout(() => win.removeEventListener("click", swallow, { capture: true }), 400);
+    };
+    const cancel = () => off();
+    const off = () => {
+      win.removeEventListener("pointerup", end);
+      win.removeEventListener("pointercancel", cancel);
+      win.removeEventListener("blur", cancel);
+    };
+    win.addEventListener("pointerup", end);
+    win.addEventListener("pointercancel", cancel);
+    win.addEventListener("blur", cancel);
+  });
+}
+
 export function mount(el: Element) {
   const doc = el.ownerDocument;
   const win = doc.defaultView as (Window & typeof globalThis) | null;
@@ -50,6 +105,9 @@ export function mount(el: Element) {
     const from = step ? parseInt(overlay.getAttribute("data-idx") || "0", 10) : Math.max(0, tiles.findIndex((t) => t === el || t.contains(el)));
     const i = step ? (((from + step) % n) + n) % n : from;
     overlay.setAttribute("data-idx", String(i));
+    wireOverlay(overlay, win);
+    const count = overlay.querySelector("[data-lightbox-count]");
+    if (count) count.textContent = `${i + 1} / ${n}`;
     const src = tiles[i]!.querySelector("img")!;
     const img = overlay.querySelector("img");
     if (img) {

@@ -160,6 +160,42 @@ describe("lightbox", () => {
     assert.equal(img().getAttribute("src"), "https://x.test/b.jpg");
     imgs.restore();
   });
+  it("writes the counter, and steps on arrow keys only while open", () => {
+    resetDom(html.replace("<p id=cap></p>", "<p id=cap></p><span id=n data-lightbox-count></span>"));
+    mountAll(lightbox, "[data-lightbox]");
+    const v = q("#v") as any;
+    let open = true;
+    v.matches = (s: string) => (s === ":popover-open" ? open : Element.prototype.matches.call(v, s));
+    fire(q("#t1"), "click");
+    assert.equal(q("#n").textContent, "2 / 3");
+    const key = (k: string) => document.dispatchEvent(new (window as any).KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+    key("ArrowRight");
+    assert.equal(q("#n").textContent, "3 / 3");
+    assert.equal(img().alt, "Three");
+    key("ArrowLeft");
+    assert.equal(img().alt, "Two");
+    open = false;
+    key("ArrowRight");
+    assert.equal(img().alt, "Two", "keys do nothing once it's closed");
+  });
+  it("a sideways swipe steps, and the click that ends it doesn't reach the overlay", () => {
+    resetDom(html);
+    mountAll(lightbox, "[data-lightbox]");
+    fire(q("#t0"), "click");
+    // Clicks that would close the overlay: on it or its photo, not on one of its buttons.
+    const closeClick = mock.fn();
+    q("#v").addEventListener("click", (e) => !(e.target as Element).closest("button") && closeClick());
+    const ptr = (target: EventTarget, type: string, x: number) =>
+      target.dispatchEvent(new (window as any).MouseEvent(type, { bubbles: true, clientX: x, clientY: 100, button: 0 }));
+    ptr(q("#v img"), "pointerdown", 300);
+    ptr(window, "pointerup", 100);
+    assert.equal(img().alt, "Two", "swiped left: next photo");
+    fire(q("#v img"), "click");
+    assert.equal(closeClick.mock.callCount(), 0);
+    ptr(q("#v img"), "pointerdown", 100);
+    ptr(window, "pointerup", 110);
+    assert.equal(img().alt, "Two", "a tap is not a swipe");
+  });
   it("prev and next walk the photo tiles and wrap", () => {
     resetDom(html);
     mountAll(lightbox, "[data-lightbox]");

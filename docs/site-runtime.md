@@ -278,14 +278,15 @@ A tab that carries `aria-expanded` keeps it in step: the click sets it to `true`
 <div role="button" tabindex="0" commandfor="menu" command="toggle-popover" data-key-click>Menu</div>
 ```
 
-`data-lightbox` on a grid tile shows that tile's photo in the overlay it names (the tile also carries `commandfor` and `command="show-popover"` to open it). The tiles are the grid's children that hold an `<img>`. In the overlay, a button with `data-lightbox-step` (`-1` or `1`) and `data-lightbox-grid` (the grid's id) moves to the previous or next photo, wrapping, and `data-lightbox-caption` names the element that gets the photo's alt text. The overlay's `data-idx` holds the current number. Images from Cloudflare Images open at their 1600px variant. While that larger photo loads, the overlay shows the tile's own photo blurred and carries `data-loading` (style a spinner off it if you like); the photos either side are fetched ahead, so stepping is instant.
+`data-lightbox` on a grid tile shows that tile's photo in the overlay it names (the tile also carries `commandfor` and `command="show-popover"` to open it). The tiles are the grid's children that hold an `<img>`. In the overlay, a button with `data-lightbox-step` (`-1` or `1`) and `data-lightbox-grid` (the grid's id) moves to the previous or next photo, wrapping, and `data-lightbox-caption` names the element that gets the photo's alt text. The overlay's `data-idx` holds the current number. Images from Cloudflare Images open at their 1600px variant. While that larger photo loads, the overlay shows the tile's own photo blurred and carries `data-loading` (style a spinner off it if you like); the photos either side are fetched ahead, so stepping is instant. An element inside the overlay with `data-lightbox-count` gets "3 / 85". While the overlay is open, the left and right arrow keys and a sideways swipe press its step buttons (a swipe's closing click never reaches the backdrop), and Escape closes it like any overlay.
 
 ```html
 <div id="grid"><div data-lightbox="viewer" data-lightbox-caption="cap" commandfor="viewer" command="show-popover"><img src="a.jpg" alt="Kitchen"></div></div>
 <div id="viewer" popover="manual" data-idx="0">
   <img src="" alt="">
-  <p id="cap"></p>
+  <p id="cap"></p> <span data-lightbox-count></span>
   <button data-lightbox="viewer" data-lightbox-step="-1" data-lightbox-grid="grid" data-lightbox-caption="cap">Previous</button>
+  <button data-lightbox="viewer" data-lightbox-step="1" data-lightbox-grid="grid" data-lightbox-caption="cap">Next</button>
 </div>
 ```
 
