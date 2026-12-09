@@ -100,8 +100,28 @@ describe("lightbox", () => {
   const html = `<div id=grid><div id=t0 data-lightbox=v data-lightbox-caption=cap><img src="https://imagedelivery.net/h/id0/w=400" alt="One"></div><div id=skip></div><div id=t1 data-lightbox=v data-lightbox-caption=cap><img src="https://x.test/b.jpg" alt="Two"></div><div id=t2 data-lightbox=v data-lightbox-caption=cap><img src="https://x.test/c.jpg" alt="Three"></div></div>
     <div id=v data-idx=0><img srcset="a 1x" sizes="1px" src="" alt=""><p id=cap></p><button id=prev data-lightbox=v data-lightbox-step="-1" data-lightbox-grid=grid data-lightbox-caption=cap></button><button id=next data-lightbox=v data-lightbox-step="1" data-lightbox-grid=grid data-lightbox-caption=cap></button></div>`;
   const img = () => q("#v img") as HTMLImageElement;
+  /** Off-screen loads the test finishes by hand: `load(url)` runs that photo's onload. */
+  function fakeImages() {
+    const made: { src: string; onload: null | (() => void) }[] = [];
+    const real = (window as any).Image;
+    (window as any).Image = class {
+      src = "";
+      decoding = "";
+      onload: null | (() => void) = null;
+      onerror: null | (() => void) = null;
+      constructor() {
+        made.push(this);
+      }
+    };
+    return {
+      urls: () => made.map((m) => m.src),
+      load: (url: string) => made.filter((m) => m.src === url).forEach((m) => m.onload?.()),
+      restore: () => ((window as any).Image = real),
+    };
+  }
   it("a tile click fills the overlay: src (CDN variant widened), alt, caption, index", () => {
     resetDom(html);
+    const imgs = fakeImages();
     mountAll(lightbox, "[data-lightbox]");
     fire(q("#t1"), "click");
     assert.equal(img().getAttribute("src"), "https://x.test/b.jpg");
@@ -110,7 +130,35 @@ describe("lightbox", () => {
     assert.equal(q("#v").getAttribute("data-idx"), "1");
     assert.equal(img().hasAttribute("srcset"), false);
     fire(q("#t0"), "click");
+    imgs.load("https://imagedelivery.net/h/id0/w=1600");
     assert.equal(img().getAttribute("src"), "https://imagedelivery.net/h/id0/w=1600");
+    imgs.restore();
+  });
+  it("shows the tile's photo blurred until the full size loads, and fetches the neighbours ahead", () => {
+    resetDom(html.replace("h/id0/w=400", "h/blur0/w=400"));
+    const imgs = fakeImages();
+    mountAll(lightbox, "[data-lightbox]");
+    fire(q("#t0"), "click");
+    assert.equal(img().getAttribute("src"), "https://imagedelivery.net/h/blur0/w=400", "the small photo first");
+    assert.match(img().style.filter, /blur/);
+    assert.ok(q("#v").hasAttribute("data-loading"));
+    assert.ok(imgs.urls().includes("https://x.test/b.jpg") && imgs.urls().includes("https://x.test/c.jpg"), "both neighbours fetched");
+    imgs.load("https://imagedelivery.net/h/blur0/w=1600");
+    assert.equal(img().getAttribute("src"), "https://imagedelivery.net/h/blur0/w=1600");
+    assert.equal(img().style.filter, "");
+    assert.equal(q("#v").hasAttribute("data-loading"), false);
+    imgs.restore();
+  });
+  it("a photo that arrives after the visitor moved on doesn't replace the current one", () => {
+    resetDom(html.replace("h/id0/w=400", "h/late0/w=400"));
+    const imgs = fakeImages();
+    mountAll(lightbox, "[data-lightbox]");
+    fire(q("#t0"), "click");
+    fire(q("#next"), "click");
+    imgs.load("https://imagedelivery.net/h/late0/w=1600");
+    assert.equal(img().alt, "Two");
+    assert.equal(img().getAttribute("src"), "https://x.test/b.jpg");
+    imgs.restore();
   });
   it("prev and next walk the photo tiles and wrap", () => {
     resetDom(html);
