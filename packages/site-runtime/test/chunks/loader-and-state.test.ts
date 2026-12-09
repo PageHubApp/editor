@@ -29,6 +29,7 @@ describe("loader table", () => {
     ['<button data-chat-send="q"></button>', "chat"],
     ["<div data-chat id=\"c\" hidden></div>", "chat"],
     ['<button data-on="click:x"></button>', "on"],
+    ['<figure commandfor="v" command="show-popover"><img></figure><div id="v" popover></div>', "show"],
   ];
   for (const [html, chunk] of cases)
     it(`${html} loads only ${chunk}`, async () => {

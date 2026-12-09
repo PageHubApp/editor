@@ -48,9 +48,9 @@ describe("needsRuntime", () => {
   it("sees an attribute after a quoted value containing >", () => {
     assert.ok(needsRuntime('<div title="a>b" data-animate="fade">'));
   });
-  it("honours tag and value: commandfor needs a button, popover needs manual", () => {
-    assert.equal(needsRuntime("<div commandfor=x>"), false);
+  it("honours tag and value: commandfor on any tag, popover needs manual", () => {
     assert.ok(needsRuntime("<button commandfor=x>"));
+    assert.ok(needsRuntime('<figure commandfor=x command="show-popover">'), "a non-button invoker needs the show chunk");
     assert.equal(needsRuntime('<div popover="auto">'), false);
     assert.ok(needsRuntime("<div popover=manual>"));
   });

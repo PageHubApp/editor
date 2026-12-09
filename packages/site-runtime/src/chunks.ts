@@ -28,7 +28,7 @@ export const CHUNK_SELECTORS: Record<ChunkName, string> = {
   "state-compute": "[data-state-compute]",
   chat: "[data-chat-send],[data-chat]",
   on: "[data-on]",
-  show: "[data-show-on],[data-tab-target],[popover=\"manual\"]",
+  show: "[data-show-on],[data-tab-target],[popover=\"manual\"],[commandfor]:not(button)",
   refetch: "[data-refetch]",
   actions: "[data-close-link],[data-print],[data-scroll-by],[data-set-field],[data-key-click],[data-tab-target]",
   lightbox: "[data-lightbox]",
