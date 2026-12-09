@@ -36,6 +36,19 @@ describe("core and loader", () => {
     assert.deepEqual(requested, []);
   });
 
+  it("loads the cart chunk on a return from checkout, so a thank-you page without a cart still empties it", async () => {
+    resetDom("<p>thanks</p>");
+    const before = window.location.href;
+    window.history.replaceState(null, "", "/thanks?checkout=success&session_id=cs_1");
+    try {
+      go();
+      await tick();
+      assert.deepEqual(requested, ["https://cdn.test/c/cart.js"]);
+    } finally {
+      window.history.replaceState(null, "", before);
+    }
+  });
+
   it("picks up nodes added later and mounts each element once", async () => {
     resetDom("<p>hi</p>");
     go();

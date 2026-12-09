@@ -99,6 +99,10 @@ export function start(doc: Document = document, config: RuntimeConfig = readConf
   const run = () => {
     scan(doc);
     if (!editing()) openPostedForm(doc);
+    // Back from checkout (`?checkout=success|cancel`): the cart chunk empties a paid cart and publishes the status. A
+    // thank-you page often has no cart attribute of its own, so load it for the return too.
+    const back = win && new URL(win.location.href).searchParams.get("checkout");
+    if (!editing() && (back === "success" || back === "cancel")) void chunk("cart");
     if (win?.MutationObserver) {
       mo = new win.MutationObserver((ms) => {
         for (const m of ms) m.addedNodes.forEach((n) => n.nodeType === 1 && scan(n as Element));
