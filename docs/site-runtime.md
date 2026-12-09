@@ -203,6 +203,17 @@ Whatever is already on screen when the animate chunk loads is left as painted (m
 <div data-map='{"zoom":14}'><address data-pin="34.05,-118.24"><strong>Shop</strong> 1 Main St</address></div>
 ```
 
+A pin or route with `data-map-group="<name>"` stays off the map until shown. A click on any element with `data-map-show="<map id>:<name>"` (the map's `{% map id: … %}`) shows that group, hides the one shown before, fits the map to it and sets `aria-pressed="true"` on the element (`false` on the map's other `data-map-show` elements). A second click puts the map back. A click before the map has loaded is applied when it builds; on a phone, a map below the fold scrolls into view.
+
+```html
+<div id="area" data-map='{"lat":12.55,"lng":-70.05,"zoom":14}'>
+  <address data-pin="12.55,-70.05"><strong>The villa</strong></address>
+  <address data-pin="12.56,-70.06" data-map-group="beach"><strong>Eagle Beach</strong></address>
+  <span data-path="12.55,-70.05; 12.56,-70.06" data-map-group="beach">8 min walk</span>
+</div>
+<button data-map-show="area:beach">Eagle Beach</button>
+```
+
 `data-chat-send` on a button or form sends a field's value (or the element's text) to the site chat widget as a `document` event named `chat.event` in `runtime-config` (default `site:chat`, `detail: { text, open: true }`).
 
 ```html

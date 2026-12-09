@@ -7,6 +7,18 @@ import { CHUNK_SELECTORS } from "../src/chunks.ts";
 const cfg = { chunkBase: "/c/" };
 const win = window as any;
 
+/** A layer stand-in: its record joins `list` the first time it is added; `on` says whether it is on the map now. */
+function layer(list: any[], rec: any) {
+  const l: any = {};
+  l.addTo = () => ((rec.on = true), list.includes(rec) || list.push(rec), l);
+  l.remove = () => ((rec.on = false), l);
+  l.bindPopup = (c: HTMLElement) => ((rec.popup = c), l);
+  l.bindTooltip = (s: string, t: object) => ((rec.s = s), (rec.t = t), l);
+  l.setLatLng = (at: number[]) => ((rec.at = at), l);
+  l.setContent = (s: string) => ((rec.s = s), l);
+  return l;
+}
+
 /** A Leaflet stand-in that records what it was asked to draw. */
 function stubLeaflet() {
   const log: { maps: any[]; markers: any[]; lines: any[]; tips: any[]; tiles: any[]; badges: any[] } = { maps: [], markers: [], lines: [], tips: [], tiles: [], badges: [] };
@@ -19,10 +31,10 @@ function stubLeaflet() {
       return m;
     },
     tileLayer: (url: string, o: object) => ({ addTo: () => log.tiles.push({ url, o }) }),
-    marker: (at: number[], o: object) => ({ addTo: () => ({ bindPopup: (c: HTMLElement) => log.markers.push({ at, o, popup: c }) }) }),
-    circleMarker: (at: number[], o: object) => ({ addTo: () => ({ bindTooltip: (s: string, t: object) => log.badges.push({ at, s, o, t }) }) }),
-    polyline: (points: number[][], o: object) => ({ addTo: () => log.lines.push({ points, o }) }),
-    tooltip: (o: object) => ({ setLatLng: (at: number[]) => ({ setContent: (s: string) => ({ addTo: () => log.tips.push({ at, s, o }) }) }) }),
+    marker: (at: number[], o: object) => layer(log.markers, { at, o }),
+    circleMarker: (at: number[], o: object) => layer(log.badges, { at, o }),
+    polyline: (points: number[][], o: object) => layer(log.lines, { points, o }),
+    tooltip: (o: object) => layer(log.tips, { o }),
     latLngBounds: (pts: number[][]) => pts,
     Icon: { Default: {} as { imagePath?: string } },
   };
@@ -162,6 +174,51 @@ describe("map chunk", () => {
     assert.equal(m.o.scrollWheelZoom, false);
     m.el.dispatchEvent(new Event("click"));
     assert.equal(m.wheel, true);
+  });
+
+  it("a data-map-group pin and route stay off until a data-map-show button shows them; a second click hides them", async () => {
+    resetDom(`<div id="m" data-map="${conf({ lat: 1, lng: 2, zoom: 13 })}">
+      <address data-pin="1,2"><strong>Home</strong></address>
+      <address data-pin="1.1,2.1" data-map-group="beach"><strong>Beach</strong></address>
+      <span data-path="1,2; 1.1,2.1" data-map-group="beach">8 min walk</span>
+      <address data-pin="1.2,2.2" data-map-group="shop"><strong>Shop</strong></address>
+    </div>
+    <button id="b1" data-map-show="m:beach"></button><button id="b2" data-map-show="m:shop"></button>`);
+    const log = stubLeaflet();
+    map.mount(document.querySelector("[data-map]")!, cfg);
+    await tick();
+    const m = log.maps[0];
+    assert.deepEqual(log.markers.map((p) => p.at), [[1, 2]], "only the ungrouped pin is drawn");
+    assert.deepEqual(m.view, [[1, 2], 13]);
+    document.getElementById("b1")!.click();
+    assert.deepEqual(log.markers.filter((p) => p.on).map((p) => p.at), [[1, 2], [1.1, 2.1]]);
+    assert.equal(log.lines[0].on, true);
+    assert.equal(log.tips[0].s, "8 min walk");
+    assert.deepEqual(m.bounds, [[1, 2], [1, 2], [1.1, 2.1], [1, 2], [1.1, 2.1]], "fits home and the group");
+    assert.equal(document.getElementById("b1")!.getAttribute("aria-pressed"), "true");
+    document.getElementById("b2")!.click();
+    assert.deepEqual(log.markers.filter((p) => p.on).map((p) => p.at), [[1, 2], [1.2, 2.2]], "the last group is hidden");
+    assert.equal(log.lines[0].on, false);
+    assert.equal(document.getElementById("b1")!.getAttribute("aria-pressed"), "false");
+    document.getElementById("b2")!.click();
+    assert.deepEqual(log.markers.filter((p) => p.on).map((p) => p.at), [[1, 2]], "a second click puts it back");
+    assert.equal(document.getElementById("b2")!.getAttribute("aria-pressed"), "false");
+  });
+
+  it("a group asked for before the map loads is shown once it builds", async () => {
+    resetDom(`<div id="m2" data-map="${conf({ lat: 1, lng: 2, zoom: 13 })}"><address data-pin="1.1,2.1" data-map-group="g">G</address></div><button data-map-show="m2:g"></button>`);
+    const log = stubLeaflet();
+    const obs: any[] = [];
+    win.IntersectionObserver = class {
+      constructor(public cb: (e: any[]) => void) { obs.push(this); }
+      observe() {}
+      disconnect() {}
+    };
+    map.mount(document.querySelector("[data-map]")!, cfg);
+    document.querySelector<HTMLElement>("[data-map-show]")!.click();
+    obs[0].cb([{ isIntersecting: true }]);
+    await tick();
+    assert.equal(log.markers[0].on, true);
   });
 
   it("config tiles / attribution win over the host's, which win over the default", async () => {

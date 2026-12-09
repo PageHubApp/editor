@@ -3,6 +3,9 @@
  * `<span data-route="lat,lng; lat,lng [dashed] [color x] [weight n]">label</span>` routes.
  * Without JS the children are a readable list. With JS they are hidden and a Leaflet map takes
  * their place. Leaflet loads from `cfg.map.leaflet` (or unpkg) only once the map nears the viewport.
+ * A pin or route with `data-map-group="<name>"` stays off the map until shown: a click on any element with
+ * `data-map-show="<map id>:<name>"` shows that group (and hides the last one), fits the map to it and marks the
+ * element `aria-pressed="true"`; a second click puts the map back.
  */
 import type { RuntimeConfig } from "../config";
 import { LEAFLET } from "../leaflet";
@@ -14,13 +17,21 @@ const ATTRIBUTION = "&copy; OpenStreetMap contributors";
 
 type LatLng = [number, number];
 /** The slice of Leaflet this file uses. */
+interface Layer {
+  addTo(m: LMap): Layer;
+  remove(): unknown;
+  bindPopup(c: HTMLElement): Layer;
+  bindTooltip(content: string, o?: object): Layer;
+  setLatLng(p: LatLng): Layer;
+  setContent(s: string): Layer;
+}
 interface Leaflet {
   map(el: HTMLElement, o?: object): LMap;
   tileLayer(url: string, o?: object): { addTo(m: LMap): unknown };
-  marker(p: LatLng, o?: object): { addTo(m: LMap): { bindPopup(c: HTMLElement): unknown } };
-  polyline(p: LatLng[], o?: object): { addTo(m: LMap): unknown };
-  circleMarker(p: LatLng, o?: object): { addTo(m: LMap): { bindTooltip(content: string, o?: object): unknown } };
-  tooltip(o?: object): { setLatLng(p: LatLng): { setContent(s: string): { addTo(m: LMap): unknown } } };
+  marker(p: LatLng, o?: object): Layer;
+  polyline(p: LatLng[], o?: object): Layer;
+  circleMarker(p: LatLng, o?: object): Layer;
+  tooltip(o?: object): Layer;
   latLngBounds(p: LatLng[]): unknown;
   Icon: { Default: { imagePath?: string } };
 }
@@ -184,15 +195,21 @@ function badgeStyle(doc: Document) {
   doc.head.append(style);
 }
 
+/** A built map's `show(group)`: null puts it back as it was built. */
+const shown = new WeakMap<HTMLElement, (group: string | null) => void>();
+/** A group asked for before the map was built. */
+const pending = new WeakMap<HTMLElement, string | null>();
+
 function build(L: Leaflet, el: HTMLElement, cfg: RuntimeConfig, conf: Record<string, unknown>) {
   const doc = el.ownerDocument;
+  const group = (n: Element) => n.getAttribute("data-map-group") || "";
   const pins = [...el.querySelectorAll("[data-pin], [data-lat]")].flatMap((p) => {
     const at = readPoint(p);
-    return at ? [{ at, ...pinContent(p) }] : [];
+    return at ? [{ at, group: group(p), ...pinContent(p) }] : [];
   });
   const routes = [...el.querySelectorAll("[data-route], [data-path]")].flatMap((r) => {
     const route = readRoute(r);
-    return route ? [{ route, label: text(r) }] : [];
+    return route ? [{ route, group: group(r), label: text(r) }] : [];
   });
   const source = doc.createElement("div");
   source.hidden = true;
@@ -218,28 +235,74 @@ function build(L: Leaflet, el: HTMLElement, cfg: RuntimeConfig, conf: Record<str
     const pane = canvas.querySelector<HTMLElement>(".leaflet-tile-pane");
     if (pane) pane.style.filter = "grayscale(1)";
   }
+  // Ungrouped layers go straight on the map; a group's wait in `groups` until it is shown.
+  const base: LatLng[] = [];
+  const groups = new Map<string, { layers: Layer[]; points: LatLng[] }>();
+  const place = (name: string, layer: Layer, points: LatLng[]) => {
+    if (!name) return void (layer.addTo(map), base.push(...points));
+    const g = groups.get(name) ?? { layers: [], points: [] };
+    groups.set(name, g);
+    g.layers.push(layer);
+    g.points.push(...points);
+  };
   for (const p of pins) {
     const popup = doc.createElement("div");
     if (p.title) popup.append(Object.assign(doc.createElement("strong"), { textContent: p.title }));
     if (p.title && p.description) popup.append(doc.createElement("br"));
     if (p.description) popup.append(doc.createTextNode(p.description));
-    L.marker(p.at, { title: p.title || undefined }).addTo(map).bindPopup(popup);
+    place(p.group, L.marker(p.at, { title: p.title || undefined }).bindPopup(popup), [p.at]);
   }
   if (routes.some((r) => r.route.labels)) badgeStyle(doc);
-  for (const { route, label } of routes) {
-    L.polyline(route.points, { color: route.color ?? "#2563eb", weight: route.weight ?? 4, ...(route.opacity !== undefined ? { opacity: route.opacity } : {}), dashArray: route.dashed ? "8 8" : undefined }).addTo(map);
-    if (label) L.tooltip({ permanent: true, direction: "center", opacity: 0.9 }).setLatLng(midpoint(route.points)).setContent(label).addTo(map);
+  for (const { route, group: name, label } of routes) {
+    place(name, L.polyline(route.points, { color: route.color ?? "#2563eb", weight: route.weight ?? 4, ...(route.opacity !== undefined ? { opacity: route.opacity } : {}), dashArray: route.dashed ? "8 8" : undefined }), route.points);
+    if (label) place(name, L.tooltip({ permanent: true, direction: "center", opacity: 0.9 }).setLatLng(midpoint(route.points)).setContent(label), []);
     route.labels?.forEach((badge, i) => {
       if (!badge) return;
-      L.circleMarker(route.points[i]!, { radius: 11, color: "#fff", weight: 2, fillColor: route.color ?? "#2563eb", fillOpacity: 1 })
-        .addTo(map)
-        .bindTooltip(badge, { permanent: true, direction: "center", className: "ph-map-step-badge" });
+      place(name, L.circleMarker(route.points[i]!, { radius: 11, color: "#fff", weight: 2, fillColor: route.color ?? "#2563eb", fillOpacity: 1 })
+        .bindTooltip(badge, { permanent: true, direction: "center", className: "ph-map-step-badge" }), []);
     });
   }
-  const all = [...pins.map((p) => p.at), ...routes.flatMap((r) => r.route.points)];
-  if (conf.zoom == null && all.length) map.fitBounds(L.latLngBounds([center, ...all]), { padding: [24, 24], maxZoom: 16 });
-  else map.setView(center, Number(conf.zoom ?? 13));
+  let active: string | null = null;
+  const show = (name: string | null) => {
+    if (active) groups.get(active)!.layers.forEach((l) => l.remove());
+    active = name && groups.has(name) ? name : null;
+    const g = active ? groups.get(active)! : null;
+    g?.layers.forEach((l) => l.addTo(map));
+    const pts = [...base, ...(g?.points ?? [])];
+    if (g || (conf.zoom == null && pts.length)) map.fitBounds(L.latLngBounds([center, ...pts]), { padding: g ? [40, 40] : [24, 24], maxZoom: 16 });
+    else map.setView(center, Number(conf.zoom ?? 13));
+  };
+  show(pending.get(el) ?? null);
+  shown.set(el, show);
   canvas.addEventListener("click", () => map.scrollWheelZoom.enable(), { once: true });
+}
+
+/** One click listener per document for `data-map-show` buttons, wired before any map builds. */
+const wiredDocs = new WeakSet<Document>();
+function wireShowButtons(doc: Document) {
+  if (wiredDocs.has(doc)) return;
+  wiredDocs.add(doc);
+  doc.addEventListener("click", (e) => {
+    const btn = (e.target as Element | null)?.closest?.("[data-map-show]");
+    if (!btn) return;
+    const value = btn.getAttribute("data-map-show")!;
+    const cut = value.indexOf(":");
+    const id = cut < 0 ? value : value.slice(0, cut);
+    const host = doc.getElementById(id);
+    if (!host) return;
+    const name = btn.getAttribute("aria-pressed") === "true" ? null : value.slice(cut + 1) || null;
+    for (const b of doc.querySelectorAll("[data-map-show]")) {
+      const v = b.getAttribute("data-map-show")!;
+      if (v === id || v.startsWith(id + ":")) b.setAttribute("aria-pressed", String(b === btn && name !== null));
+    }
+    const show = shown.get(host);
+    if (show) show(name);
+    else pending.set(host, name);
+    // On a phone the map is often off screen below the list: bring it into view.
+    const r = host.getBoundingClientRect();
+    const h = doc.defaultView?.innerHeight ?? 0;
+    if (name && (r.bottom < 0 || r.top > h * 0.6)) host.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
 }
 
 export function mount(el: Element, cfg: RuntimeConfig) {
@@ -251,6 +314,7 @@ export function mount(el: Element, cfg: RuntimeConfig) {
     return;
   }
   if (!Number.isFinite(Number(conf.lat)) || !Number.isFinite(Number(conf.lng)) || !inRange([Number(conf.lat), Number(conf.lng)])) return;
+  wireShowButtons(host.ownerDocument);
   const start = () => loadLeaflet(host.ownerDocument, cfg).then((L) => build(L, host, cfg, conf), () => {});
   const IO = host.ownerDocument.defaultView?.IntersectionObserver;
   if (!IO) return void start();
