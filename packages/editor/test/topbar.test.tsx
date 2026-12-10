@@ -12,6 +12,8 @@ import { canvasOf } from "../src/features/canvas/canvasState.ts";
 import { setRichText } from "../src/features/richtext/richTextState.ts";
 import { listPageFiles, pageName, pageRoute } from "../src/features/topbar/pages.ts";
 import { actRun, fixtureEditor, render as mount } from "./harness.tsx";
+import { fireIn, withMockTimers } from "./canvasHarness.tsx";
+import { HOVER_MENU_CLOSE_MS } from "../src/primitives/useHoverMenu.ts";
 
 const mounted: Array<ReturnType<typeof mount>> = [];
 const render: typeof mount = (ui) => {
@@ -153,6 +155,28 @@ describe("top bar (3.6)", () => {
     assert.equal(r.get('[data-command="component.toggleEditor"]').getAttribute("aria-label"), "Page editor", "the board toggle names where it goes");
     await r.fire(document.body, "pointerdown");
     assert.equal(chromeOf(e.state).drawer, null, "click outside closes");
+  });
+
+  it("the settings menu opens on hovering the gear and closes after the grace once the pointer leaves; resting on the menu keeps it; a click only opens", async () => {
+    const e = fixtureEditor();
+    const r = render(<Editor editor={e} />);
+    const gear = () => r.get('[data-topbar-item="menu.more"]');
+    const isOpen = () => chromeOf(e.state).drawer === "more";
+    await fireIn(gear(), "mouseover");
+    assert.equal(isOpen(), true);
+    await r.click(gear());
+    assert.equal(isOpen(), true, "a click after the hover does not shut it");
+    await withMockTimers(async (tick) => {
+      await fireIn(gear(), "mouseout");
+      await tick(HOVER_MENU_CLOSE_MS - 1);
+      assert.equal(isOpen(), true, "still inside the grace period");
+      await fireIn(r.get("[data-more-menu]"), "mouseover");
+      await tick(HOVER_MENU_CLOSE_MS + 60);
+      assert.equal(isOpen(), true, "moving onto the menu cancels the close");
+      await fireIn(r.get("[data-more-menu]"), "mouseout");
+      await tick(HOVER_MENU_CLOSE_MS);
+      assert.equal(isOpen(), false, "closed after leaving the menu");
+    });
   });
 
   it("hidden by the host: TopBar: null", () => {

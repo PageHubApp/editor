@@ -1,6 +1,8 @@
 /**
  * The More menu (the top bar's gear): a dropdown laid out like a phone's settings screen.
  *
+ * Opens on hover of the gear, like the screen-size menu (`useHoverMenu`); a click opens it too.
+ *
  * - Home: a grid of icon tiles, one per panel or tool (Theme, Media, Scripts, Components, Modifiers, Layers):
  *   one click opens it and closes the menu. Below them, a row per drill-down screen with a summary on the right
  *   ("2 on", "Panel on the left").
@@ -62,7 +64,8 @@ function tileLabel(command: string, s: EditorState, fallback: string): string {
   return TILES[command]?.label ?? fallback;
 }
 
-export function MoreMenu({ anchor }: { anchor?: RefObject<HTMLElement | null> }) {
+/** `hover`: the gear's hover handlers (`useHoverMenu`), so resting on the menu keeps it open and leaving closes it. */
+export function MoreMenu({ anchor, hover }: { anchor?: RefObject<HTMLElement | null>; hover?: { enter(): void; leave(): void } }) {
   const editor = useEditorStore();
   const platform = usePlatform();
   const state = useEditorState((s) => s);
@@ -203,7 +206,7 @@ export function MoreMenu({ anchor }: { anchor?: RefObject<HTMLElement | null> })
 
   return (
     <AnchoredPopover open onOpenChange={(next) => !next && close()} anchor={anchor} placement="bottom-end" maxHeightCeiling={0.7 * window.innerHeight} className="bg-base-100 text-base-content border-base-300 w-72 rounded-xl border shadow-lg">
-      <nav role="navigation" aria-label="Editor menu" data-more-menu="" data-more-screen={screen} className="scrollbar h-64 overflow-y-auto p-2">
+      <nav role="navigation" aria-label="Editor menu" data-more-menu="" data-more-screen={screen} onMouseEnter={hover?.enter} onMouseLeave={hover?.leave} className="scrollbar h-64 overflow-y-auto p-2">
         {screen === "home" ? home : screen === "view" ? viewScreen : layoutScreen}
       </nav>
     </AnchoredPopover>

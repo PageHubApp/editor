@@ -23,6 +23,7 @@ import { Slot } from "../../components";
 import { useEditorState, useEditorStore } from "../../react/bindings";
 import { useResolvedChromeTheme } from "../../react/useChromeTheme";
 import { tooltip } from "../../primitives/tooltip";
+import { useHoverMenu } from "../../primitives/useHoverMenu";
 import { Icon, type IconName } from "../../primitives/icons";
 import { chromeOf, TOPBAR_SLOT } from "../../shell/chromeState";
 import { passesWhen } from "../keyboard/context";
@@ -78,6 +79,10 @@ export function TopBar({ into }: { into?: TopBarTargets } = {}) {
   const panelLeft = useEditorState((s) => chromeOf(s).sidebarLeft);
   const typing = useEditorState((s) => !!richTextOf(s).editing);
   const moreBtn = useRef<HTMLButtonElement>(null);
+  // The settings menu opens on hover, like the screen-size menu beside it (a click only opens it too).
+  const moreHover = useHoverMenu((open) => {
+    if (open !== (chromeOf(editor.state).drawer === "more")) void editor.run(open ? "menu.more" : "drawer.close");
+  });
   const commands = editor.state.facet(commandsFacet);
   const items = (editor.state.facet(menusFacet)[TOPBAR_SLOT] ?? [])
     .filter((m) => commands.has(m.command) && !HIDDEN.has(m.command) && passesWhen(editor, m.when) && !(typing && HISTORY.has(m.command)));
@@ -128,9 +133,10 @@ export function TopBar({ into }: { into?: TopBarTargets } = {}) {
         }
         onClick={(e) => {
           e.stopPropagation();
-          editor.run(m.command);
+          if (m.command === "menu.more") moreHover.enter();
+          else editor.run(m.command);
         }}
-        {...tooltip(publish ? "Publish" : label, "bottom")}
+        {...(m.command === "menu.more" ? { onMouseEnter: moreHover.enter, onMouseLeave: moreHover.leave } : tooltip(publish ? "Publish" : label, "bottom"))}
         data-tooltip-offset={10}
       >
         {icon}
@@ -146,7 +152,7 @@ export function TopBar({ into }: { into?: TopBarTargets } = {}) {
         {sorted(true).map((m) => (
           <Fragment key={m.command}>{renderItem(m)}</Fragment>
         ))}
-        {drawer === "more" && <MoreMenu anchor={moreBtn} />}
+        {drawer === "more" && <MoreMenu anchor={moreBtn} hover={moreHover} />}
       </>
     );
     // The targets sit in the host's header, outside the editor's scope, so each group carries the scope itself:
@@ -199,7 +205,7 @@ export function TopBar({ into }: { into?: TopBarTargets } = {}) {
           ))}
         </div>
       </header>
-      {drawer === "more" && <MoreMenu anchor={moreBtn} />}
+      {drawer === "more" && <MoreMenu anchor={moreBtn} hover={moreHover} />}
     </div>
   );
 }

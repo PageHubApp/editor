@@ -5,12 +5,13 @@
  * the view chips (Phone·390 … Wide screen with px; clicking the active
  * chip goes back to the full window), the "Shrink to fit" and "Phone frame" toggles, and the zoom row.
  */
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useEditorState, useRunCommand } from "../../react/bindings";
 import { useUi } from "../../react/useUi";
 import { AnchoredPopover } from "../../primitives/AnchoredPopover";
 import { useOverlay } from "../../primitives/overlayStack";
 import { tooltip } from "../../primitives/tooltip";
+import { HOVER_MENU_CLOSE_MS, useHoverMenu } from "../../primitives/useHoverMenu";
 import { ZOOM_MAX, ZOOM_MIN, ZOOM_PRESETS, chromeOf } from "../../shell/chromeState";
 import { canvasOf } from "./canvasState";
 import { SCREEN_SHORT, viewChips } from "./viewportMath";
@@ -19,7 +20,7 @@ import { useBreakpointWidths } from "./useBreakpointWidths";
 /** Hover grace before the menu closes. */
 export const HOVER_CLOSE_MS = 160;
 /** The switcher's own grace after the pointer leaves the trigger or the menu. */
-export const SWITCHER_CLOSE_MS = 180;
+export const SWITCHER_CLOSE_MS = HOVER_MENU_CLOSE_MS;
 
 const pct = (z: number) => `${Math.round(z * 100)}%`;
 const TOGGLE = "flex items-center justify-between gap-3 rounded-md px-2 py-1 text-xs hover:bg-base-200";
@@ -60,22 +61,13 @@ export function BreakpointSwitcher() {
   const { device, responsive, mirror } = useEditorState(canvasOf);
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useOverlay({ id: "breakpoint-menu", isOpen: open, onDismiss: () => setOpen(false) });
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const enter = () => {
-    clearTimeout(timer.current);
-    setOpen(true);
-  };
-  const leave = () => {
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setOpen(false), SWITCHER_CLOSE_MS);
-  };
+  const { enter, leave } = useHoverMenu(setOpen);
   const chips = viewChips(useBreakpointWidths().values);
   const chip = chips.find((c) => c.view === view);
   return (
     <div data-slot="BreakpointSwitcher" onMouseEnter={enter} onMouseLeave={leave}>
-      <button ref={trigger} type="button" data-bp-trigger="" aria-label="Screen size and zoom" aria-haspopup="menu" aria-expanded={open} className="btn btn-ghost btn-sm gap-1" onClick={() => setOpen((o) => !o)} {...tooltip("Screen size and zoom", "bottom")}>
+      <button ref={trigger} type="button" data-bp-trigger="" aria-label="Screen size and zoom" aria-haspopup="menu" aria-expanded={open} className="btn btn-ghost btn-sm gap-1" onClick={enter} {...tooltip("Screen size and zoom", "bottom")}>
         {!fit && zoom !== 1 ? (
           <span data-bp-zoom="">{pct(zoom)}</span>
         ) : chip ? (
