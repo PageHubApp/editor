@@ -102,7 +102,8 @@ describe("save status and banner (1.6, 3.6)", () => {
     const e = fixtureEditor();
     const r = render(<Editor editor={e} />);
     const text = () => status().querySelector("[data-save-text]")!.textContent!.trim();
-    assert.equal(text(), "All saved");
+    assert.equal(text(), "", "nothing to say while every change is saved");
+    assert.equal(status().getAttribute("aria-label"), "All changes saved");
     edit(e);
     assert.equal(status().getAttribute("data-save-status"), "pending");
     assert.equal(text(), "Unsaved changes");

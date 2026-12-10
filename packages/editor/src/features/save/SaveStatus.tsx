@@ -1,6 +1,6 @@
 /**
  * The default `SaveStatus` slot: the save icon the top bar's Save button shows, with a short
- * word beside it from `lg` up — floppy "All changes saved", amber dot "Unsaved changes" (edits waiting
+ * word beside it from `lg` up — nothing at all when every change is saved (the quiet state), amber floppy "Unsaved changes" (edits waiting
  * for autosave), spinner "Saving…", green check "Saved", amber warning "Not saved · Try again" (the
  * retry is a button; read out assertively), and amber "Editing is paused" when the host froze writes.
  * The text sits in a fixed-width box so a change of state never moves the top bar.
@@ -26,7 +26,7 @@ const PENDING_LABEL = "Unsaved changes";
 
 /** The short words beside the icon. */
 export const SAVE_TEXT: Readonly<Record<SaveView, string>> = {
-  idle: "All saved",
+  idle: "",
   pending: PENDING_LABEL,
   saving: "Saving…",
   saved: "Saved",
@@ -35,7 +35,7 @@ export const SAVE_TEXT: Readonly<Record<SaveView, string>> = {
 };
 
 const ICON: Readonly<Record<SaveView, { name: IconName; className?: string }>> = {
-  idle: { name: "floppy" },
+  idle: { name: "floppy", className: "invisible" },
   pending: { name: "floppy", className: "text-warning" },
   saving: { name: "loader", className: "animate-spin" },
   saved: { name: "check", className: "text-success" },

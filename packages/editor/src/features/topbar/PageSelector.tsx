@@ -4,8 +4,8 @@
  * the page's name, a chevron, then a round "open in a new tab" link. The trigger stretches to
  * fill the pill. The list is titled "Pages", gets a search field at 8+ pages ("No pages found"),
  * and shows each page's name and route. A deleted page falls back to the home page. A detail page also gets the
- * "Previewing: <entry>" switcher (`DetailPreviewPicker`). When the host supports them, each row and the pill have a
- * page settings button (`canvasHost.pageSettings`) and the list ends with "Add page" (`canvasHost.addPage`).
+ * "Previewing: <entry>" switcher (`DetailPreviewPicker`). When the host supports them, each row of the list has a
+ * page settings button (`canvasHost.pageSettings`; always shown on the current page's row, not in the pill) and the list ends with "Add page" (`canvasHost.addPage`).
  */
 import { useRef, useState } from "react";
 import type { Path } from "@pagehub/engine";
@@ -69,11 +69,6 @@ export function PageSelector() {
         <Icon name="chevron-down" className={`size-3.5 shrink-0 opacity-60 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       <DetailPreviewPicker />
-      {settings && (
-        <button type="button" data-page-settings="" className={PILL_BUTTON} aria-label="Page settings" onClick={() => settings(current)} {...tooltip("Page settings: title, description, address", "bottom")}>
-          <Icon name="settings" className="size-3.5" />
-        </button>
-      )}
       {previewUrl && (
         <a data-page-open="" className={PILL_BUTTON} href={previewUrl} target="_blank" rel="noopener noreferrer" aria-label="Open page in a new tab" {...tooltip("Open page in a new tab", "bottom")}>
           <Icon name="external-link" className="size-3.5" />

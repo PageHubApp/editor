@@ -153,13 +153,13 @@ describe("canvasHost", () => {
     assert.equal(r.all("[data-page-add], [data-page-settings], [data-page-row-settings]").length, 0);
   });
 
-  it("pageSettings: the pill's gear and each row's gear open that page's settings", async () => {
+  it("pageSettings: each row's gear opens that page's settings (the pill has none)", async () => {
     const opened: string[] = [];
     const { r } = await mount({ pageSettings: (p) => void opened.push(p) });
-    await r.click(r.get("[data-page-settings]"));
+    assert.equal(r.all("[data-page-settings]").length, 0, "no gear in the pill");
     await r.click(r.get("[data-page-trigger]"));
     await r.click(r.get('[data-page-row-settings="index.liquid"]'));
-    assert.deepEqual(opened, ["index.liquid", "index.liquid"]);
+    assert.deepEqual(opened, ["index.liquid"]);
     assert.equal(r.get("[data-page-trigger]").getAttribute("aria-expanded"), "false", "the list closes");
   });
 
