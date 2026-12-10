@@ -54,7 +54,7 @@ const script = await bundleInline({ minify: true });
 
 ## Attributes
 
-Every attribute is documented, with an example, in the [site runtime attribute reference](../../docs/site-runtime.md). The groups are cart, motion and scroll (`data-animate`, `data-autoplay`, `data-carousel`, `data-scroll-effect`), events and forms, built-in behaviours (`data-copy`, `data-dismiss`, `data-theme-toggle`, `data-autosubmit`), and the page state store (`data-state-*`).
+Every attribute is documented, with an example, in the [site runtime attribute reference](../../docs/site-runtime.md). The groups are cart, motion and scroll (`data-animate`, `data-autoplay`, `data-carousel`, `data-scroll-effect`, `data-scroll-motion`, `data-video-bg`), events and forms, built-in behaviours (`data-copy`, `data-dismiss`, `data-theme-toggle`, `data-autosubmit`), and the page state store (`data-state-*`).
 
 ## Entry points
 

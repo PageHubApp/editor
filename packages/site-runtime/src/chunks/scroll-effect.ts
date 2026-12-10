@@ -1,9 +1,12 @@
+import { sceneProgress } from "../scrollProgress";
+
 /**
  * `data-scroll-effect="horizontal|timeline"` on a section. Layout: section > pin > track (the first child of the first child).
  * The section is `runway` screens tall (`data-scroll-runway`, default 3), the pin sticks for that distance, and scroll progress (0 to 1) drives:
  * `horizontal`: the track pans sideways by `speed` x its overflow (`data-scroll-speed`, default 1; `data-scroll-direction="reverse"` pans the other way);
  * `timeline`: the CSS variable `--scroll-progress` on the section, for any CSS to use (`calc()`, `animation-delay` with a paused animation).
  * `data-scroll-smoothing` (0-1, default 0) eases the position toward the target each frame. Reduced motion: no pin, the pin scrolls sideways natively.
+ * `data-scroll-motion` elements inside the section follow the same progress (`chunks/scroll-motion.ts`).
  */
 export function mount(el: Element) {
   const section = el as HTMLElement;
@@ -43,9 +46,7 @@ export function mount(el: Element) {
     raf = cur === target ? 0 : win.requestAnimationFrame(frame);
   };
   const update = () => {
-    const r = section.getBoundingClientRect();
-    const range = r.height - win.innerHeight;
-    target = range > 0 ? Math.min(Math.max(-r.top / range, 0), 1) : 0;
+    target = sceneProgress(section, win);
     if (!smooth) ((cur = target), paint());
     else raf ||= win.requestAnimationFrame(frame);
   };

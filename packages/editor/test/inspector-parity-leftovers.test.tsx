@@ -135,6 +135,31 @@ describe("animation: exit and stagger", () => {
   });
 });
 
+describe("animation: move with scroll", () => {
+  const chip = (label: string) => [...document.querySelectorAll<HTMLElement>("[data-scroll-motion-control] [aria-pressed]")].find((b) => b.textContent?.trim() === label)!;
+  it("chips combine into data-scroll-motion, and clearing the last one drops its range too", async () => {
+    const e = open(`<div><img src="a.jpg" alt=""></div>`, "img", () => <AnimationControl />);
+    assert.equal(document.querySelector('[data-animation-attr="data-scroll-range"]'), null);
+    await r!.click(chip("Grow"));
+    await r!.click(chip("Fade"));
+    assert.match(e.text(), /data-scroll-motion="grow fade"/);
+    const range = document.querySelector('[data-animation-attr="data-scroll-range"]')!;
+    await r!.click([...range.querySelectorAll<HTMLElement>("button, [role=radio]")].find((b) => b.textContent?.trim() === "2nd half")!);
+    assert.match(e.text(), /data-scroll-range="0.5 1"/);
+    await r!.click(chip("Grow"));
+    await r!.click(chip("Fade"));
+    assert.doesNotMatch(e.text(), /data-scroll-(motion|range)/);
+  });
+  it("Pin this section is offered on a section", () => {
+    open(`<section><div>x</div></section>`, "section", () => <AnimationControl />);
+    assert.ok(document.querySelector('[data-animation-attr="data-scroll-effect"]'));
+  });
+  it("Pin this section is not offered on other elements", () => {
+    open(`<div><p>x</p></div>`, "p", () => <AnimationControl />);
+    assert.equal(document.querySelector('[data-animation-attr="data-scroll-effect"]'), null);
+  });
+});
+
 describe("shadow preset tiles", () => {
   it("draw each size with its shadow; clicking picks it, clicking the active tile clears it", async () => {
     const e = open(`<section class="p-4">x</section>`, "section", (ed) => <RowControl row={row("shadow")} handle={ed.get("section")} />);

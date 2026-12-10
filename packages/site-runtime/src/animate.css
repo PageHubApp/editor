@@ -54,5 +54,22 @@ html[data-animate-ready] [data-animate]:not([data-animated]) { opacity: 0; }
 @keyframes css-fade-out-up { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-40px); } }
 @keyframes css-fade-out-down { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(40px); } }
 @keyframes css-scale-down { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.85); } }
+/* Scroll-linked presets for data-scroll-motion (chunks/scroll-motion.ts writes --motion, 0 to 1, settled at 1).
+   Each preset owns one property (scale, translate, rotate, opacity, filter, clip-path), so a space-separated list
+   combines; two presets on the same property don't. Unset --motion (no runtime, reduced motion) = settled.
+   Tune with --scroll-scale (grow / shrink start), --scroll-distance (rise / slide), --scroll-depth (parallax). */
+[data-scroll-motion] { --m: var(--motion, 1); }
+[data-scroll-motion~="grow"] { scale: calc(var(--scroll-scale, 0.6) + (1 - var(--scroll-scale, 0.6)) * var(--m)); }
+[data-scroll-motion~="shrink"] { scale: calc(var(--scroll-scale, 1.6) + (1 - var(--scroll-scale, 1.6)) * var(--m)); }
+[data-scroll-motion~="expand"] { clip-path: inset(calc((1 - var(--m)) * 18%) round calc((1 - var(--m)) * 2rem)); }
+[data-scroll-motion~="rise"] { translate: 0 calc((1 - var(--m)) * var(--scroll-distance, 20vh)); }
+[data-scroll-motion~="slide-left"] { translate: calc((1 - var(--m)) * var(--scroll-distance, 40vw)) 0; }
+[data-scroll-motion~="slide-right"] { translate: calc((var(--m) - 1) * var(--scroll-distance, 40vw)) 0; }
+[data-scroll-motion~="tilt"] { rotate: calc((1 - var(--m)) * -10deg); }
+[data-scroll-motion~="spin"] { rotate: calc((1 - var(--m)) * 90deg); }
+[data-scroll-motion~="fade"] { opacity: var(--m); }
+[data-scroll-motion~="blur"] { filter: blur(calc((1 - var(--m)) * 16px)); }
+[data-scroll-motion~="parallax"] { translate: 0 calc((0.5 - var(--m)) * var(--scroll-depth, 30%)); }
+@media (prefers-reduced-motion: reduce) { [data-scroll-motion] { --m: 1 !important; } }
 /* data-scrollbar-autohide: the scrollbar is transparent until the runtime sets data-scrolling. */
 [data-scrollbar-autohide]:not([data-scrolling]) { scrollbar-color: transparent transparent; }

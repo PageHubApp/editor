@@ -1,6 +1,6 @@
 import type { RuntimeConfig } from "./config";
 
-export type ChunkName = "cart" | "cart-items" | "autoplay" | "animate" | "track" | "scrollspy" | "invokers" | "form" | "map" | "fit-text" | "scroll-effect" | "overflow" | "carousel" | "state" | "state-view" | "state-compute" | "chat" | "on" | "show" | "refetch" | "actions" | "lightbox" | "date-range";
+export type ChunkName = "cart" | "cart-items" | "autoplay" | "animate" | "track" | "scrollspy" | "invokers" | "form" | "map" | "fit-text" | "scroll-effect" | "scroll-motion" | "video-bg" | "overflow" | "carousel" | "state" | "state-view" | "state-compute" | "chat" | "on" | "show" | "refetch" | "actions" | "lightbox" | "date-range";
 
 /** What a lazy chunk exports. `init` runs once after load; `mount` runs for every matching element, including ones added later. */
 export interface ChunkModule {
@@ -21,6 +21,8 @@ export const CHUNK_SELECTORS: Record<ChunkName, string> = {
   map: "[data-map]",
   "fit-text": "[data-fit-text]",
   "scroll-effect": "[data-scroll-effect]",
+  "scroll-motion": "[data-scroll-motion]",
+  "video-bg": "[data-video-bg]",
   overflow: "[data-drag-scroll],[data-wheel-horizontal],[data-scrollbar-autohide],[data-scroll-smoothing]:not([data-scroll-effect])",
   carousel: "[data-carousel]",
   state: "[data-state-set],[data-state-toggle],[data-state-clear],[data-state-step],[data-state-show],[data-state-class],[data-state-text],[data-state-src],[data-state-bind]",

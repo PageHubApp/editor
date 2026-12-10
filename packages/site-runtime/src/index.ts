@@ -11,3 +11,4 @@ export type { CartAdapter, Cart } from "./chunks/cart";
 export type { TrackAdapter } from "./chunks/track";
 export { CORE_SELECTORS, RUNTIME_SELECTOR, needsRuntime } from "./selector";
 export { LEAFLET } from "./leaflet";
+export { parseVideoUrl, videoEmbedUrl, type VideoSource } from "./videoEmbed";

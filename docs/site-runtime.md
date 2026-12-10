@@ -135,6 +135,27 @@ Whatever is already on screen when the animate chunk loads is left as painted (m
 <section data-scroll-effect="horizontal" data-scroll-runway="3"><div><div>…slides…</div></div></section>
 ```
 
+`data-scroll-motion` ties an element's motion to the scroll instead of playing it once: the runtime writes `--motion` (0 to 1) on it and the presets in `animate.css` read it. Presets, space-separated so they combine when they move different properties: `grow` and `shrink` (scale, start set by `--scroll-scale`), `expand` (a clip that opens to the full box), `rise`, `slide-left` and `slide-right` (distance set by `--scroll-distance`), `tilt` and `spin` (rotate), `fade`, `blur`, and `parallax` (depth set by `--scroll-depth`, default 30% of the element). Inside a `data-scroll-effect` section it follows the section's progress while the section is pinned; anywhere else it follows its own pass through the screen and settles once it reaches the middle (`parallax` spans the whole pass). `data-scroll-range="0.2 0.6"` plays it over that part of the progress only. Without the runtime, or with reduced motion, every preset shows its settled state. Use it on a wrapper, not on an element that also has `data-animate`.
+
+```html
+<section data-scroll-effect="timeline" data-scroll-runway="3">
+  <div class="grid place-items-center">
+    <h2 class="text-8xl" data-scroll-motion="shrink fade" data-scroll-range="0 0.4">The Collection</h2>
+    <div class="absolute inset-0" data-scroll-motion="expand" data-scroll-range="0.3 0.8"><img src="a.jpg" alt="" class="size-full object-cover"></div>
+  </div>
+</section>
+<img src="b.jpg" alt="" data-scroll-motion="grow tilt">
+```
+
+`data-video-bg` on a box fills it with a muted, looping, cropped-to-cover video from a YouTube, Vimeo or video file URL (Vimeo's chrome-less background mode needs a paid Vimeo plan on the video's owner). Put the poster image inside the box and the content above it with `relative z-10`. The video loads only when the box nears the screen, fades in once it plays, and pauses while the box is off screen; with reduced motion or data saver on, the poster stays. `data-video-ratio="9/16"` is the video's shape (default 16/9).
+
+```html
+<section class="relative min-h-screen" data-video-bg="https://www.youtube.com/watch?v=dQw4w9WgXcQ">
+  <img src="poster.jpg" alt="" class="absolute inset-0 size-full object-cover">
+  <div class="relative z-10">…</div>
+</section>
+```
+
 `data-scroll-smoothing` (0 to 1) eases the position toward its target. On a scroll-effect section it smooths the pan; on a plain scroll box it smooths the wheel.
 
 ```html

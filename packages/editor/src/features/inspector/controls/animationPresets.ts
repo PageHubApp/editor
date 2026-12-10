@@ -190,3 +190,39 @@ export const ANIMATION_STAGGERS: readonly { value: string; label: string }[] = [
   { value: "200ms", label: "200" },
   { value: "300ms", label: "300" },
 ];
+
+/** Scroll-linked presets (`data-scroll-motion`, space-separated): the element moves with the scroll. Rules in `site-runtime/animate.css`. */
+export const SCROLL_MOTION_PRESETS: readonly { key: string; label: string }[] = [
+  { key: "grow", label: "Grow" },
+  { key: "shrink", label: "Shrink" },
+  { key: "expand", label: "Expand" },
+  { key: "rise", label: "Rise" },
+  { key: "slide-left", label: "Slide left" },
+  { key: "slide-right", label: "Slide right" },
+  { key: "tilt", label: "Tilt" },
+  { key: "spin", label: "Spin" },
+  { key: "fade", label: "Fade" },
+  { key: "blur", label: "Blur" },
+  { key: "parallax", label: "Parallax" },
+];
+
+/** When in the scroll the motion plays (`data-scroll-range`). */
+export const SCROLL_RANGES: readonly { value: string; label: string; aria: string }[] = [
+  { value: "", label: "Auto", aria: "Until it reaches the middle of the screen, or the whole pinned section" },
+  { value: "0 0.5", label: "1st half", aria: "First half of the scroll" },
+  { value: "0.5 1", label: "2nd half", aria: "Second half of the scroll" },
+  { value: "0 1", label: "All", aria: "The whole scroll" },
+];
+
+/** Pinning a section (`data-scroll-effect`) so the motion inside it plays while it stays on screen. */
+export const SCROLL_PINS: readonly { value: string; label: string }[] = [
+  { value: "", label: "Off" },
+  { value: "timeline", label: "Pin while children move" },
+  { value: "horizontal", label: "Pin and scroll sideways" },
+];
+export const SCROLL_RUNWAYS: readonly { value: string; label: string; aria: string }[] = [
+  { value: "", label: "3", aria: "3 screens of scroll (default)" },
+  { value: "2", label: "2", aria: "2 screens of scroll" },
+  { value: "4", label: "4", aria: "4 screens of scroll" },
+  { value: "6", label: "6", aria: "6 screens of scroll" },
+];
