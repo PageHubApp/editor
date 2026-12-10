@@ -21,6 +21,11 @@ import { set } from "../state-store";
  * Part payment, optional: `data-part-percent` (1 to 99) with `data-balance-days` (how long before check-in the balance
  * falls due). A stay check-in far enough off sets `<name>:today`, `<name>:balance` and `<name>:due` ("March 3, 2027"),
  * and makes the page's `cardConsent` box required; any other stay disables that box. Same split and rule as checkout.
+ * `data-part-by-link="true"`, or the guest picking `payBy=bank` in the form, sets `<name>:link`: no card is saved, the
+ * balance comes as a pay link, and the `cardConsent` box isn't needed.
+ *
+ * Card fee, optional: `data-card-fee-percent` (above 0, up to 10) adds that percent of the stay to the total and sets
+ * `<name>:cardFee`, unless the form's `payBy` radio says `bank`. The split scales the fee like every other line.
  */
 export function mount(root: Element) {
   const name = root.getAttribute("data-date-range") || "dates";
@@ -45,6 +50,9 @@ export function mount(root: Element) {
   const monthly = rate("data-monthly-percent");
   const partPercent = rate("data-part-percent");
   const balanceDays = Number(root.getAttribute("data-balance-days")) || 0;
+  const cardFeePercent = Math.min(10, Math.max(0, Number(root.getAttribute("data-card-fee-percent")) || 0));
+  const partByLink = root.getAttribute("data-part-by-link") === "true";
+  const payByBank = () => document.querySelector<HTMLInputElement>('input[name="payBy"]:checked')?.value === "bank";
   const flagged = (el: Element | null, attr: string) => el?.getAttribute(attr) === "true";
   const cellOn = (iso: string) => root.querySelector<HTMLElement>('[data-date="' + iso + '"]');
 
@@ -78,16 +86,20 @@ export function mount(root: Element) {
     const saved = percent ? Math.round((nightsSum * percent) / 100) : 0;
     const subtotal = nightsSum - saved + (n ? fee : 0);
     const tax = Math.round((subtotal * taxPercent) / 100);
-    const cents = subtotal + tax;
+    // The card fee is a percent of the stay with its tax, as checkout adds it. Paying by bank has none.
+    const bank = payByBank();
+    const cardFee = n && !bank ? Math.round(((subtotal + tax) * cardFeePercent) / 100) : 0;
+    const cents = subtotal + tax + cardFee;
     // Each line is scaled on its own, as the checkout's split does. Stripe won't charge a part under about 50 cents.
     const dueOn = start ? new Date(day(start).getTime() - balanceDays * 86_400_000).toISOString().slice(0, 10) : "";
     const part = (amount: number) => Math.round((amount * partPercent) / 100);
-    const first = part(nightsSum - saved) + (n ? part(fee) : 0) + part(tax);
+    const first = part(nightsSum - saved) + (n ? part(fee) : 0) + part(tax) + part(cardFee);
     const split = !!n && !!partPercent && new Date().toISOString().slice(0, 10) <= dueOn && first >= 50 && cents - first >= 50;
+    const link = split && (partByLink || bank);
     const consent = document.querySelector<HTMLInputElement>('input[name="cardConsent"]');
     if (consent) {
-      consent.required = split;
-      consent.disabled = !split;
+      consent.required = split && !link;
+      consent.disabled = !split || link;
     }
     // Minor units, with the currency's own digit count (JPY has 0, USD 2; Stripe keeps ISK and UGX at 2).
     const money = (c: number) => {
@@ -108,6 +120,8 @@ export function mount(root: Element) {
     set(name + ":saved", saved ? "You save " + money(saved) + " on a " + (monthlyStay ? "monthly" : "weekly") + " stay" : undefined);
     set(name + ":today", split ? money(first) : undefined);
     set(name + ":balance", split ? money(cents - first) : undefined);
+    set(name + ":cardFee", cardFee ? money(cardFee) : undefined);
+    set(name + ":link", link ? "1" : undefined);
     set(name + ":due", split ? day(dueOn).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }) : undefined);
     set(name + ":hint", hint || undefined);
   };
@@ -139,6 +153,10 @@ export function mount(root: Element) {
     else if (open && flagged(c, "data-no-checkin")) hint = "You can't check in on " + label(d) + ". Pick another day.";
     else if (open) (start = d), (end = "");
     render();
+  });
+  // Card or bank changes the total (the card fee) and whether a split needs the card box.
+  document.addEventListener("change", (e) => {
+    if (root.isConnected && (e.target as HTMLInputElement | null)?.name === "payBy") render();
   });
   render();
 }

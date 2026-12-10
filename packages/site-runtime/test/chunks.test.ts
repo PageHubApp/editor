@@ -829,6 +829,68 @@ describe("date-range part payment", () => {
     assert.equal(get("pp:today"), undefined);
     assert.equal(consent.required, false);
   });
+
+  it("a balance paid by link needs no card agreement", () => {
+    const consent = pick("2099-06-01", "2099-06-02", `${SPLIT} data-part-by-link="true"`);
+    assert.equal(get("pp:balance"), "$211.75");
+    assert.equal(get("pp:link"), "1");
+    assert.equal(consent.required, false);
+    assert.equal(consent.disabled, true);
+  });
+});
+
+describe("date-range card fee", () => {
+  const pick = (attrs: string, payBy = "") => {
+    resetDom(
+      `<form><input type="checkbox" name="cardConsent">` +
+        (payBy ? `<input type="radio" name="payBy" value="card"${payBy === "card" ? " checked" : ""}><input type="radio" name="payBy" value="bank"${payBy === "bank" ? " checked" : ""}>` : "") +
+        `<div data-date-range="cf" ${attrs}>` +
+        `<button type="button" data-date="2099-06-01" data-price="20000">in</button>` +
+        `<button type="button" data-date="2099-06-02" data-price="20000">out</button></div></form>`
+    );
+    dateRange.mount(document.querySelector("[data-date-range]")!);
+    const at = (i: number) => document.querySelectorAll<HTMLElement>("[data-date]")[i]!;
+    at(0).click();
+    at(1).click();
+  };
+  const STAY = 'data-fee="7500" data-tax-percent="10"';
+
+  it("adds the percent of the stay with its tax, and says how much", () => {
+    pick(`${STAY} data-card-fee-percent="3"`);
+    // $302.50 stay; 3% = $9.075, rounded to $9.08 (908 cents).
+    assert.equal(get("cf:cardFee"), "$9.08");
+    assert.equal(get("cf:total"), "$311.58");
+  });
+
+  it("splits the fee with the other lines", () => {
+    pick(`${STAY} data-card-fee-percent="3" data-part-percent="30" data-balance-days="30"`);
+    // $90.75 as before, plus 30% of 908 = 272.
+    assert.equal(get("cf:today"), "$93.47");
+    assert.equal(get("cf:balance"), "$218.11");
+  });
+
+  it("paying by bank has no fee, and a split by bank needs no card agreement", () => {
+    pick(`${STAY} data-card-fee-percent="3" data-part-percent="30" data-balance-days="30"`, "bank");
+    assert.equal(get("cf:cardFee"), undefined);
+    assert.equal(get("cf:total"), "$302.50");
+    assert.equal(get("cf:link"), "1");
+    assert.equal(document.querySelector<HTMLInputElement>('input[name="cardConsent"]')!.required, false);
+  });
+
+  it("switching to bank and back changes the total", () => {
+    pick(`${STAY} data-card-fee-percent="3"`, "card");
+    assert.equal(get("cf:total"), "$311.58");
+    const bank = document.querySelector<HTMLInputElement>('input[value="bank"]')!;
+    bank.checked = true;
+    bank.dispatchEvent(new Event("change", { bubbles: true }));
+    assert.equal(get("cf:total"), "$302.50");
+  });
+
+  it("no percent, no fee", () => {
+    pick(STAY);
+    assert.equal(get("cf:cardFee"), undefined);
+    assert.equal(get("cf:total"), "$302.50");
+  });
 });
 
 describe("date-range", () => {
