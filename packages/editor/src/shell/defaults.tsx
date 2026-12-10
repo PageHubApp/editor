@@ -36,6 +36,8 @@ import { EmptyState } from "../features/empty-state/EmptyState";
 export const DEFAULT_COMPONENTS: ComponentsMap = {
   TopBar,
   PageSelector,
+  // The host's status light on the page icon (whether the site is live); nothing without one.
+  PageStatus: null,
   BreakpointSwitcher,
   SaveStatus,
   Sidebar,

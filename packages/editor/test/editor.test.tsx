@@ -60,10 +60,11 @@ describe("<Editor> and the components map", () => {
     assert.throws(() => render(<Editor editor={bare} />), /editorKit/);
   });
 
-  it("every default slot renders on the fixture page (MediaManager is host-injected: null by default)", () => {
+  it("every default slot renders on the fixture page (MediaManager and PageStatus are host-injected: null by default)", () => {
     const e = fixtureEditor();
     assert.equal(DEFAULT_COMPONENTS.MediaManager, null);
-    const components = { ...DEFAULT_COMPONENTS, MediaManager };
+    assert.equal(DEFAULT_COMPONENTS.PageStatus, null);
+    const components = { ...DEFAULT_COMPONENTS, MediaManager, PageStatus: () => <span data-slot="PageStatus" /> };
     const props: Partial<Record<SlotName, object>> = {
       InspectorSection: { title: "Spacing", props: ["padding"] },
       MediaManager: { open: true, onClose() {} },

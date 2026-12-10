@@ -1,9 +1,10 @@
 /**
  * The default `SaveStatus` slot: the save icon the top bar's Save button shows, with a short
- * word beside it from `lg` up — nothing at all when every change is saved (the quiet state), amber floppy "Unsaved changes" (edits waiting
+ * word beside it from `lg` up — nothing at all, and no width, when every change is saved (so the page switcher's
+ * chevron and open-in-new link sit at the pill's right edge), amber floppy "Unsaved changes" (edits waiting
  * for autosave), spinner "Saving…", green check "Saved", amber warning "Not saved · Try again" (the
  * retry is a button; read out assertively), and amber "Editing is paused" when the host froze writes.
- * The text sits in a fixed-width box so a change of state never moves the top bar.
+ * Otherwise the text sits in a fixed-width box, so going from one state to the next never moves the bar.
  */
 import { useEditorState, useEditorStore } from "../../react/bindings";
 import { isCore } from "../../react/events";
@@ -35,7 +36,7 @@ export const SAVE_TEXT: Readonly<Record<SaveView, string>> = {
 };
 
 const ICON: Readonly<Record<SaveView, { name: IconName; className?: string }>> = {
-  idle: { name: "floppy", className: "invisible" },
+  idle: { name: "floppy" },
   pending: { name: "floppy", className: "text-warning" },
   saving: { name: "loader", className: "animate-spin" },
   saved: { name: "check", className: "text-success" },
@@ -52,8 +53,8 @@ export function SaveStatus() {
   const icon = ICON[view];
   return (
     <span data-slot="SaveStatus" data-save-status={view} role="status" aria-live={status === "failed" ? "assertive" : "polite"} aria-label={label} {...tooltip(label)} className="inline-flex items-center gap-1.5">
-      <Icon name={icon.name} className={`size-4 shrink-0 ${icon.className ?? ""}`} />
-      <span data-save-text="" className="text-base-content/70 hidden w-32 truncate text-xs lg:inline-block">
+      {view !== "idle" && <Icon name={icon.name} className={`size-4 shrink-0 ${icon.className ?? ""}`} />}
+      <span data-save-text="" className={`text-base-content/70 hidden w-32 truncate text-xs ${view === "idle" ? "" : "lg:inline-block"}`}>
         {SAVE_TEXT[view]}
         {view === "failed" && (
           <>

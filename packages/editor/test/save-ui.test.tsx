@@ -14,13 +14,13 @@ const edit = (e: ReturnType<typeof fixtureEditor>, text = "Changed") => act(() =
 const status = () => document.querySelector("[data-save-status]")!;
 
 describe("save status and banner (1.6, 3.6)", () => {
-  it("status icon: idle floppy → saving spinner → saved green check, idle again after 3000ms", async () => {
+  it("status icon: idle shows nothing → saving spinner → saved green check, idle again after 3000ms", async () => {
     const e = fixtureEditor();
     const r = render(<Editor editor={e} />);
     assert.equal(status().getAttribute("data-save-status"), "idle");
     assert.equal(status().getAttribute("aria-label"), "All changes saved");
     assert.equal(status().getAttribute("aria-live"), "polite");
-    assert.ok(status().querySelector('[data-glyph="floppy"], svg'));
+    assert.equal(status().querySelector("svg"), null, "nothing shows (and no width) while every change is saved");
     edit(e);
     mock.timers.enable({ apis: ["setTimeout"] });
     try {

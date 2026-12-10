@@ -1,7 +1,8 @@
 /**
  * The default `PageSelector` slot: the page switcher that fills the top bar's address pill
  * (`TopBar`), styled like the current editor's browser-style address bar — a home / file icon,
- * the page's name, a chevron, then a round "open in a new tab" link. The trigger stretches to
+ * the page's name, a chevron, then a round "open in a new tab" link. The icon carries the host's `PageStatus`
+ * slot as a light on its corner (whether the site is live). The trigger stretches to
  * fill the pill. The list is titled "Pages", gets a search field at 8+ pages ("No pages found"),
  * and shows each page's name and route. A deleted page falls back to the home page. A detail page also gets the
  * "Previewing: <entry>" switcher (`DetailPreviewPicker`). When the host supports them, each row of the list has a
@@ -21,6 +22,7 @@ import { useRenderStatus } from "../canvas/renderStatus";
 import { PAGE_SEARCH_MIN, pageInfo, pagesRoot } from "./pages";
 import { DetailPreviewPicker } from "./DetailPreviewPicker";
 import { AddPageRow } from "./AddPageRow";
+import { Slot } from "../../components";
 
 const sameList = (a: readonly Path[], b: readonly Path[]) => a.length === b.length && a.every((p, i) => p === b[i]);
 
@@ -64,7 +66,12 @@ export function PageSelector() {
         className="hover:text-base-content text-base-content/70 flex h-8 min-w-0 flex-1 items-center gap-1.5 rounded-full text-left text-sm font-medium transition-colors focus:outline-none"
         {...tooltip(`${currentName} — ${route}`, "bottom")}
       >
-        {switching ? <Spinner className="size-4 shrink-0 opacity-70" label="Loading page" /> : <Icon name={home ? "home" : "file-text"} className="size-4 shrink-0 opacity-70" />}
+        <span className="relative inline-flex shrink-0">
+          {switching ? <Spinner className="size-4 opacity-70" label="Loading page" /> : <Icon name={home ? "home" : "file-text"} className="size-4 opacity-70" />}
+          <span data-page-status="" className="absolute -right-0.5 -bottom-0.5 inline-flex empty:hidden">
+            <Slot name="PageStatus" />
+          </span>
+        </span>
         <span className={`min-w-0 flex-1 truncate ${switching ? "opacity-60" : ""}`}>{currentName}</span>
         <Icon name="chevron-down" className={`size-3.5 shrink-0 opacity-60 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>

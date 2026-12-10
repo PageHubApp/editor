@@ -84,6 +84,11 @@ export interface InspectorDetailProps extends PanelProps {
 export interface SlotProps {
   TopBar: NoProps;
   PageSelector: NoProps;
+  /**
+   * A small status light on the page selector's page icon (bottom-right corner), e.g. whether the site is live.
+   * The host draws it (dot, colour, tooltip); empty by default.
+   */
+  PageStatus: NoProps;
   BreakpointSwitcher: NoProps;
   SaveStatus: NoProps;
   Sidebar: NoProps;
