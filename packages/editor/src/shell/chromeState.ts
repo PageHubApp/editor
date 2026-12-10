@@ -234,8 +234,6 @@ export const zoomFitApply = defineCommand<{ zoom: number }>({
 
 /** Top-bar buttons, rightmost first (the row is reversed); the breakpoint switcher follows undo. */
 export const TOPBAR_SLOT = "topbar";
-/** The More drawer's sections. */
-export const MORE_SLOTS = ["more/settings", "more/view", "more/tools", "more/preferences"] as const;
 
 const MENUS = contributes({
   menus: {

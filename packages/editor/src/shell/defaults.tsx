@@ -38,6 +38,8 @@ export const DEFAULT_COMPONENTS: ComponentsMap = {
   PageSelector,
   // The host's status light on the page icon (whether the site is live); nothing without one.
   PageStatus: null,
+  // The host's address for the current page (`mysite.com/about`); nothing without one.
+  PageAddress: null,
   BreakpointSwitcher,
   SaveStatus,
   Sidebar,

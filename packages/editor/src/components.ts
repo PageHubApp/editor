@@ -80,6 +80,11 @@ export interface InspectorDetailProps extends PanelProps {
   kind: DetailKind;
 }
 
+export interface PageAddressProps {
+  /** The current page's route (`/`, `/about`, `/products/:handle`). */
+  route: string;
+}
+
 /** Slot name → props its component receives. */
 export interface SlotProps {
   TopBar: NoProps;
@@ -89,6 +94,11 @@ export interface SlotProps {
    * The host draws it (dot, colour, tooltip); empty by default.
    */
   PageStatus: NoProps;
+  /**
+   * The page's address after its name in the page selector (`mysite.com/about`), muted; when it doesn't fit it is
+   * cut from the start, so the page's path stays visible. The host draws the text; empty by default.
+   */
+  PageAddress: PageAddressProps;
   BreakpointSwitcher: NoProps;
   SaveStatus: NoProps;
   Sidebar: NoProps;

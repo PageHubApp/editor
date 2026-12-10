@@ -110,22 +110,47 @@ describe("top bar (3.6)", () => {
     assert.equal(r.all('aside[data-sidebar-open="true"]').length, 1);
   });
 
-  it("More toggles the drawer: Settings / View / Tools / Preferences, state-titled toggles, click outside closes", async () => {
+  it("More opens a settings menu: panel tiles (one click opens and closes), View switches that stay open, Layout's panel side, Back, click outside closes", async () => {
     const e = fixtureEditor();
     const r = render(<Editor editor={e} />);
     await r.click(r.get('[data-topbar-item="menu.more"]'));
     const menu = r.get("[data-more-menu]");
-    assert.deepEqual([...menu.querySelectorAll("[data-more-section]")].map((s) => s.getAttribute("aria-label")), ["Settings", "View", "Tools", "Preferences"]);
-    // The component-board toggle lives here (Tools), not on the top bar, and still state-titles itself.
-    assert.equal(r.get('[data-command="component.toggleEditor"]').closest("[data-more-section]")?.getAttribute("aria-label"), "Tools");
-    assert.equal(r.get('[data-command="component.toggleEditor"]').textContent?.startsWith("Switch to components editor"), true);
-    assert.equal(r.get('[data-command="view.toggleGridlines"]').textContent?.startsWith("Show grid lines"), true);
-    assert.equal(r.get('[data-command="view.toggleMarkers"]').textContent?.startsWith("Show breakpoint lines"), true);
-    assert.equal(r.get('[data-command="sidebar.toggleSide"]').textContent, "Move settings panel to the right");
-    await r.click(r.get('[data-command="view.toggleMarkers"]'));
+    assert.equal(menu.getAttribute("data-more-screen"), "home");
+    assert.deepEqual(
+      [...menu.querySelectorAll('[role="group"] [data-command]')].map((t) => t.getAttribute("aria-label")),
+      ["Theme", "Media", "Scripts", "Components", "Modifiers", "Layers"],
+      "tiles in a fixed order; the board toggle is a tile, not a top-bar button",
+    );
+    const onCount = () => Number(/(\d+) on/.exec(r.get('[data-more-open="view"]').textContent!)![1]);
+    const before = onCount();
+    assert.match(r.get('[data-more-open="layout"]').textContent!, /Panel on the (left|right)/);
+
+    await r.click(r.get('[data-more-open="view"]'));
+    assert.equal(menu.getAttribute("data-more-screen"), "view");
+    const markers = () => r.get('[data-command="view.toggleMarkers"]');
+    assert.equal(markers().textContent, "Breakpoint lines");
+    assert.equal(markers().getAttribute("aria-checked"), "false");
+    await r.click(markers());
     assert.equal(canvasOf(e.state).markers, true);
-    assert.equal(chromeOf(e.state).drawer, null, "a pick closes");
+    assert.equal(markers().getAttribute("aria-checked"), "true");
+    assert.equal(chromeOf(e.state).drawer, "more", "a switch flips in place; the menu stays open");
+    await r.click(r.get("[data-more-back]"));
+    assert.equal(onCount(), before + 1, "the View row counts the switches that are on");
+
+    await r.click(r.get('[data-more-open="layout"]'));
+    const left = chromeOf(e.state).sidebarLeft;
+    const other = r.get(`[data-panel-side="${left ? "right" : "left"}"]`);
+    assert.equal(other.getAttribute("aria-checked"), "false");
+    await r.click(other);
+    assert.equal(chromeOf(e.state).sidebarLeft, !left);
+    await r.click(r.get(`[data-panel-side="${left ? "right" : "left"}"]`));
+    assert.equal(chromeOf(e.state).sidebarLeft, !left, "picking the side it is already on does nothing");
+    await r.click(r.get("[data-more-back]"));
+
+    await r.click(r.get('[data-command="component.toggleEditor"]'));
+    assert.equal(chromeOf(e.state).drawer, null, "a tile opens its tool and closes the menu");
     await r.click(r.get('[data-topbar-item="menu.more"]'));
+    assert.equal(r.get('[data-command="component.toggleEditor"]').getAttribute("aria-label"), "Page editor", "the board toggle names where it goes");
     await r.fire(document.body, "pointerdown");
     assert.equal(chromeOf(e.state).drawer, null, "click outside closes");
   });
@@ -166,6 +191,18 @@ describe("page selector (3.6)", () => {
     assert.equal(r.get("[data-page-open]").getAttribute("aria-label"), "Open page in a new tab");
     assert.equal(r.get("[data-page-open]").getAttribute("target"), "_blank");
     assert.equal(r.get("[data-page-open]").getAttribute("href"), "/preview/page-1", "the link is the host's previewUrl for the current route");
+  });
+
+  it("PageAddress: the host's address follows the page's route, after the name; nothing without one", async () => {
+    const e = site();
+    const r = render(<Editor editor={e} components={{ PageAddress: ({ route }) => <>mysite.test{route}</> }} />);
+    assert.equal(r.get("[data-page-address]").textContent, "mysite.test/");
+    await r.click(r.get("[data-page-trigger]"));
+    await r.click(r.get('[data-page-row="page-1.liquid"]'));
+    assert.equal(r.get("[data-page-address]").textContent, "mysite.test/page-1");
+    r.unmount();
+    const bare = render(<Editor editor={site()} />);
+    assert.equal(bare.get("[data-page-address]").textContent, "");
   });
 
   it("hosted layout: pages live under pages/; routes are relative to it and Home opens first", async () => {

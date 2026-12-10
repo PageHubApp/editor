@@ -2,7 +2,8 @@
  * The default `PageSelector` slot: the page switcher that fills the top bar's address pill
  * (`TopBar`), styled like the current editor's browser-style address bar — a home / file icon,
  * the page's name, a chevron, then a round "open in a new tab" link. The icon carries the host's `PageStatus`
- * slot as a light on its corner (whether the site is live). The trigger stretches to
+ * slot as a light on its corner (whether the site is live); after the name the host's `PageAddress` slot shows the
+ * page's real address, cut from the start when it doesn't fit. The trigger stretches to
  * fill the pill. The list is titled "Pages", gets a search field at 8+ pages ("No pages found"),
  * and shows each page's name and route. A deleted page falls back to the home page. A detail page also gets the
  * "Previewing: <entry>" switcher (`DetailPreviewPicker`). When the host supports them, each row of the list has a
@@ -72,7 +73,11 @@ export function PageSelector() {
             <Slot name="PageStatus" />
           </span>
         </span>
-        <span className={`min-w-0 flex-1 truncate ${switching ? "opacity-60" : ""}`}>{currentName}</span>
+        <span className={`max-w-[45%] min-w-0 shrink-0 truncate ${switching ? "opacity-60" : ""}`}>{currentName}</span>
+        {/* rtl on the box puts the ellipsis at the start; the text inside stays left-to-right. */}
+        <span data-page-address="" className="text-base-content/45 min-w-0 flex-1 truncate font-normal [direction:rtl] empty:invisible">
+          <Slot name="PageAddress" route={route} />
+        </span>
         <Icon name="chevron-down" className={`size-3.5 shrink-0 opacity-60 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       <DetailPreviewPicker />
