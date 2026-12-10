@@ -64,6 +64,7 @@ export const designEntries: PropEntry[] = [
   tw("patternVerticalPosition", "container", B, "Pattern y offset.", "pattern-y", { how: "`[--pattern-y:10px]`" }),
   tw("bgImage", "container", B, "Background image.", "bg-image", { aliases: ["backgroundImage"],
     how: "an arbitrary background-image url class (the picked file's URL) with `bg-cover bg-center`, or an absolutely-positioned `<img class=\"absolute inset-0 object-cover\">` child", binding: 'cls("bg-image")' }),
+  at("bgVideo", "container", B, "Background video: a muted, looping YouTube, Vimeo or .mp4 clip behind the content.", "`data-video-bg=\"<url>\"` (site runtime `video-bg` chunk; covers the box, plays in view, never under reduced motion or data saver)", 'attr("data-video-bg", t.string())', { aliases: ["videoBackground", "backgroundVideo"] }),
   tw("backgroundPosition", "container", B, "Background focal point (picker).", "bg-position"),
   tw("backgroundRepeat", "container", I, "Background repeat.", "bg-repeat"),
   tw("backgroundSize", "container", I, "Background size (cover / contain).", "bg-size"),

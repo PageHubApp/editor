@@ -81,6 +81,7 @@ export function RowControl({ row, handle }: { row: RowDef; handle: NodeHandle })
   const hasGroup = useEditorState((s) => !!row.entry.group && s.facet(classGroupsFacet).has(row.entry.group));
   const spec = controlSpecFor(row.id);
   if (row.id === "bgImage" && handle.kind === "element") return <BgImageControl />;
+  if (row.id === "bgVideo" && handle.kind === "element") return <BoundTextControl handle={handle} attr="data-video-bg" label={row.label} help="Paste a YouTube, Vimeo or .mp4 link. It plays muted on a loop behind this box." emptyNote="Keep a background image or colour too: it shows until the video starts." />;
   if (row.id === "image.src" && handle.kind === "element") return <ImageSrcControl handle={handle} />;
   if (row.id === "alt" && handle.kind === "element") return <BoundTextControl handle={handle} attr="alt" label={row.label} help="For screen readers and Google" emptyNote="Add a description so everyone can tell what this shows." />;
   if (row.id === "scrollEffect" && handle.kind === "element") return <ScrollEffectControl handle={handle} />;

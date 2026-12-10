@@ -85,7 +85,7 @@ const DEFAULT_SHOWN: ReadonlySet<string> = new Set([
   // Text / typography
   "fontFamily", "fontSize", "fontWeight", "color", "textAlign", "spacing", "typography.transform",
   // Background
-  "background", "backgroundGradient", "bgImage",
+  "background", "backgroundGradient", "bgImage", "bgVideo",
   // Styles
   "display", "border", "borderRadius", "shadow", "opacity",
   // Hover
@@ -130,7 +130,7 @@ const PARTS: Readonly<Record<string, readonly string[]>> = {
 };
 
 const LABELS: Readonly<Record<string, string>> = {
-  color: "Color", background: "Background", bgImage: "Image", bgPattern: "Pattern", borderRadius: "Radius", className: "Classes",
+  color: "Color", background: "Background", bgImage: "Image", bgVideo: "Video", bgPattern: "Pattern", borderRadius: "Radius", className: "Classes",
   formName: "Name",
   "image.src": "Source", alt: "Description",
   "effects.transform": "Transform", "hover.background": "Background", "hover.textColor": "Text color", "hover.border": "Border",

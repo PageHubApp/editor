@@ -129,7 +129,7 @@ Whatever is already on screen when the animate chunk loads is left as painted (m
 <div data-carousel="dots arrows" class="snap-x overflow-x-auto"><img src="a.jpg" alt=""><img src="b.jpg" alt=""></div>
 ```
 
-`data-scroll-effect` on a section (section > pin > track) is `horizontal` or `timeline`. Options: `data-scroll-runway`, `data-scroll-speed`, `data-scroll-direction`. Timeline sets `--scroll-progress` (0 to 1).
+`data-scroll-effect` on a section (section > pin > track) is `horizontal` or `timeline`. Options: `data-scroll-runway`, `data-scroll-speed`, `data-scroll-direction`. Timeline sets `--scroll-progress` (0 to 1). Once pinned the section has `data-scroll-pinned`: write a layout that only works pinned (layers stacked on one another) as `in-data-[scroll-pinned]:absolute`, so it stays a plain list without the runtime or with reduced motion.
 
 ```html
 <section data-scroll-effect="horizontal" data-scroll-runway="3"><div><div>…slides…</div></div></section>

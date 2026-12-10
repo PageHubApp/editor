@@ -7,6 +7,8 @@ import { sceneProgress } from "../scrollProgress";
  * `timeline`: the CSS variable `--scroll-progress` on the section, for any CSS to use (`calc()`, `animation-delay` with a paused animation).
  * `data-scroll-smoothing` (0-1, default 0) eases the position toward the target each frame. Reduced motion: no pin, the pin scrolls sideways natively.
  * `data-scroll-motion` elements inside the section follow the same progress (`chunks/scroll-motion.ts`).
+ * Once pinned the section carries `data-scroll-pinned`, so a layout that only works pinned (layers stacked on one
+ * another) can be written `in-data-[scroll-pinned]:absolute` and stays a plain list without the runtime or with reduced motion.
  */
 export function mount(el: Element) {
   const section = el as HTMLElement;
@@ -27,6 +29,7 @@ export function mount(el: Element) {
   const smooth = Math.min(Math.max(num("data-scroll-smoothing", 0), 0), 0.98);
   const sign = /reverse|rtl|left/.test(section.getAttribute("data-scroll-direction") ?? "") ? -1 : 1;
   section.style.height = runway * 100 + "vh";
+  section.setAttribute("data-scroll-pinned", "");
   Object.assign(pin.style, { position: "sticky", top: "0", height: "100vh", overflow: "hidden" });
   if (track && mode === "horizontal") track.style.willChange = "transform";
 

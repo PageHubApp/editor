@@ -23,6 +23,7 @@ describe("scroll-effect", () => {
     scrollEffect.mount(q("#s"));
     assert.equal(q("#s").style.height, "400vh");
     assert.equal(q("#p").style.position, "sticky");
+    assert.ok(q("#s").hasAttribute("data-scroll-pinned"));
     // progress = 1000 / (4000-1000) = 1/3; span = 2000
     assert.match(q("#t").style.transform, /translate3d\(-666\.6/);
     rect(-3000, 4000);
@@ -59,6 +60,7 @@ describe("scroll-effect", () => {
     resetDom(html('data-scroll-effect="horizontal"'));
     scrollEffect.mount(q("#s"));
     assert.equal(q("#s").style.height, "");
+    assert.ok(!q("#s").hasAttribute("data-scroll-pinned"));
     assert.equal(q("#p").style.overflowX, "auto");
   });
 });
