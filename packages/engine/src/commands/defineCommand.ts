@@ -54,6 +54,8 @@ export interface CommandHost {
   dispatch(tr: Transaction): void;
   /** Role gate: false when running the command would be vetoed (content mode, read-only). Absent: no gate. */
   probe?(cmd: Command<any>, args: unknown): boolean;
+  /** Told after `runCommand` applied a command (a click, a key, a host call); never for a dry run or a failed one. */
+  ran?(id: string, args: unknown): void;
 }
 
 /**
@@ -103,5 +105,7 @@ export function canRun<A>(host: CommandHost, cmd: Command<A>, args?: A): boolean
 /** Run the command; true when it applied. */
 export function runCommand<A>(host: CommandHost, cmd: Command<A>, args?: A): boolean {
   const a = checkedArgs(cmd, args);
-  return a.ok && (host.probe?.(cmd, args) ?? true) && cmd.run(context(host, false, cmd.id, { n: 0 }), a.args);
+  const applied = a.ok && (host.probe?.(cmd, args) ?? true) && cmd.run(context(host, false, cmd.id, { n: 0 }), a.args);
+  if (applied) host.ran?.(cmd.id, args);
+  return applied;
 }

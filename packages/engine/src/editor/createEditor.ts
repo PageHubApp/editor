@@ -72,7 +72,7 @@ export interface Manifest {
 
 /**
  * Host-facing events: the text changed (`change`, debounced; per-change updates are `subscribe`), a save started (`saving`), wrote files (`saved`), was blocked by rule
- * errors or threw (`saveFailed`), or a file collided with a newer version (`conflict`).
+ * errors or threw (`saveFailed`), a file collided with a newer version (`conflict`), or a command applied (`command`).
  */
 export type EditorEvents = {
   /** The text changed and then went quiet for `CHANGE_DEBOUNCE_MS`; `dirty` is what a save would write. */
@@ -83,6 +83,8 @@ export type EditorEvents = {
   conflict: { path: Path; theirs: string; version: string };
   /** A file opened with invalid HTML nesting and was repaired in the editor (non-blocking; the next save writes it). */
   repaired: { path: Path; fixes: NestingFix[] };
+  /** A command applied (`run`, a key binding, a toolbar or menu click); `args` as it was called. For host analytics. */
+  command: { id: string; args: unknown };
 };
 
 export type ConflictResolution = "reload" | "override";
@@ -268,6 +270,11 @@ export class Editor extends Store {
     if (!set) this.handlers.set(event, (set = new Set()));
     set.add(fn);
     return () => void set.delete(fn);
+  }
+
+  /** `CommandHost.ran`: every applied command becomes a `command` event. */
+  ran(id: string, args: unknown): void {
+    if (this.handlers.get("command")?.size) this.emit("command", { id, args });
   }
 
   private emit<K extends keyof EditorEvents>(event: K, e: EditorEvents[K]): void {
