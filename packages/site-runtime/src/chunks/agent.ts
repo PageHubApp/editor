@@ -205,6 +205,9 @@ function invalid(fields: Map<string, Control[]>): string[] {
   return out;
 }
 
+/** Page-open time an agent's submit waits for: the server's 3 s spam floor plus a margin. */
+const MIN_OPEN_MS = 3500;
+
 async function submit(form: HTMLFormElement, args: Json, signal?: AbortSignal): Promise<FormOutcome> {
   if (!form.isConnected) return { ok: false, message: "This form is no longer on the page." };
   if (signal?.aborted) return { ok: false, message: "Cancelled." };
@@ -213,6 +216,12 @@ async function submit(form: HTMLFormElement, args: Json, signal?: AbortSignal): 
   fill(fields, args);
   const errors = invalid(fields);
   if (errors.length) return { ok: false, message: `Fix these fields: ${errors.join("; ")}` };
+  // The server files a post sent within 3 s of the page opening as spam (`MIN_SUBMIT_MS`,
+  // utils/submissions/spamCheck.ts in the app) and still answers ok. An agent fills a form at once, so wait out the rest.
+  const win = form.ownerDocument.defaultView;
+  const wait = win ? MIN_OPEN_MS - win.performance.now() : 0;
+  if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+  if (signal?.aborted || !form.isConnected) return { ok: false, message: "Cancelled." };
   const answer = expectAgentSubmit(form);
   form.requestSubmit();
   // Nothing took the submit (the site's own script stopped it): nothing was sent.
