@@ -144,6 +144,28 @@ export function localCart(win: Window, cfg: NonNullable<RuntimeConfig["cart"]> =
   };
 }
 
+/** What starting checkout came to: the address to send the buyer to, the payment form shown in the page, or the refusal (also in `cart:error`). */
+export type CheckoutOutcome = { ok: true; url: string } | { ok: true; embedded: true } | { ok: false; message: string };
+
+/**
+ * The page's cart for code other than its buttons (the WebMCP commerce tools, `agentCommerce.ts`): the same lines,
+ * the same `[data-cart-count]` / state updates, the same checkout request. `checkout` starts it and answers the
+ * outcome; it never navigates, the caller does.
+ */
+export interface CartApi {
+  get(): Promise<Cart>;
+  add(line: CartLine): Promise<Cart>;
+  /** `success` / `cancel` are return paths, as `data-cart-success` / `data-cart-cancel` give them (default: this page). */
+  checkout(o?: { details?: Record<string, string>; gateway?: string; success?: string | null; cancel?: string | null }): Promise<CheckoutOutcome>;
+}
+
+const apis = new WeakMap<Document, CartApi>();
+
+/** The cart `init` started on `doc`, or null when the page has none. */
+export function cartApi(doc: Document): CartApi | null {
+  return apis.get(doc) ?? null;
+}
+
 /** Absolute URL the buyer returns to from checkout: `href` when it is a site path, else this page, plus `checkout=<status>`. */
 function returnUrl(win: Window, href: string | null, status: "success" | "cancel"): string {
   const loc = win.location;
@@ -223,6 +245,8 @@ function withVariant(item: Record<string, any>, template: string | null): Record
  * state store as `cart:count`, `cart:total`, `cart:items-json`, with failures in `cart:error`.
  */
 export function init(doc: Document, cfg: RuntimeConfig): () => void {
+  // One cart per page: the commerce tools may have started it before the chunk's own load did.
+  if (apis.has(doc)) return () => {};
   const ac = new AbortController();
   const { signal } = ac;
   const win = doc.defaultView!;
@@ -314,23 +338,35 @@ export function init(doc: Document, cfg: RuntimeConfig): () => void {
     if (el.getAttribute("data-cart-then") === "checkout") return void checkout(el, details);
     set(OPEN, "true"); // show what was added, as storefront carts usually do
   };
-  const checkout = async (el: Element, details?: Record<string, string>) => {
-    if (!current.items.length) return;
+  const begin = async (o: { success: string | null; cancel: string | null; gateway?: string; details?: Record<string, string> }): Promise<CheckoutOutcome> => {
+    if (!current.items.length) return { ok: false, message: "The cart is empty." };
     set(ERROR, undefined);
     try {
       const dest = await cart.checkout(current, {
-        successUrl: returnUrl(win, el.getAttribute("data-cart-success"), "success"),
-        cancelUrl: returnUrl(win, el.getAttribute("data-cart-cancel"), "cancel"),
+        successUrl: returnUrl(win, o.success, "success"),
+        cancelUrl: returnUrl(win, o.cancel, "cancel"),
         promotionCode: (get("cart:promo") || "").trim() || undefined,
-        gateway: el.getAttribute("data-cart-gateway") || undefined,
-        details,
+        gateway: o.gateway,
+        details: o.details,
       });
-      if (typeof dest === "string") return win.location.assign(dest);
+      if (typeof dest === "string") return { ok: true, url: dest };
       await (await import("../checkout")).mountPay(win, dest); // loaded only when a site pays in the page
+      return { ok: true, embedded: true };
     } catch (e) {
-      set(ERROR, e instanceof Error ? e.message : "Checkout didn't start. Try again in a moment.");
+      const message = e instanceof Error ? e.message : "Checkout didn't start. Try again in a moment.";
+      set(ERROR, message);
+      return { ok: false, message };
     }
   };
+  const checkout = async (el: Element, details?: Record<string, string>) => {
+    const out = await begin({ success: el.getAttribute("data-cart-success"), cancel: el.getAttribute("data-cart-cancel"), gateway: el.getAttribute("data-cart-gateway") || undefined, details });
+    if (out.ok && "url" in out) win.location.assign(out.url);
+  };
+  apis.set(doc, {
+    get: () => cart.get().then((c) => (publish(c), c)),
+    add: async (line) => (await apply(cart.add(line)), current),
+    checkout: (o = {}) => begin({ success: o.success ?? null, cancel: o.cancel ?? null, gateway: o.gateway, details: o.details }),
+  });
 
   doc.addEventListener("click", (e) => {
     if (isEdit()) return;
@@ -367,5 +403,6 @@ export function init(doc: Document, cfg: RuntimeConfig): () => void {
     ac.abort();
     unsubscribe();
     untrackOverlay(doc, ac);
+    apis.delete(doc);
   };
 }

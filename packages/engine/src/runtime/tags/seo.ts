@@ -5,7 +5,7 @@
  * the row, `item:` names that row so the stored SEO's `{{item.*}}` bindings resolve against it; the other arguments set
  * a head field directly and win over the stored SEO. Values are expressions (no filters: `assign` first). Blank values
  * are ignored; the last call wins per field. `type:` names the kind of thing the page is about, so the host adds the
- * structured data for it (`vacation_rental`). The host reads the result from `PageMeta` after the render.
+ * structured data for it (`vacation_rental`, `product`). The host reads the result from `PageMeta` after the render.
  */
 import { Hash, Tag, type Context, type Liquid, type Parser, type TagToken, type TopLevelToken } from "liquidjs";
 import type { TagClass } from "../defineTag";
@@ -14,7 +14,7 @@ export const SEO_FIELDS = ["title", "description", "image", "og_title", "og_desc
 export type SeoField = (typeof SEO_FIELDS)[number];
 
 /** Kinds of page `type:` can name. */
-export const SEO_TYPES = ["vacation_rental"] as const;
+export const SEO_TYPES = ["vacation_rental", "product"] as const;
 export type SeoType = (typeof SEO_TYPES)[number];
 
 /** What a render's `{% seo %}` calls set. */

@@ -5,6 +5,9 @@
  *
  *   <html data-ph-agent>   (on the root only) the host says the site is public and open to AI: `list_pages` (its `/llms.txt`, else its
  *                          `/sitemap.xml`) and `read_page` (a page as Markdown, else its visible text)
+ *   [data-ph-commerce]     (on the root, with `data-ph-commerce-collections`) the site sells: `search_catalog`,
+ *                          `check_dates` (when it rents stays), `add_to_cart`, `checkout`, loaded from `../agentCommerce`
+ *                          only on such a page
  *   <form toolname>        one tool per PageHub form, named and described by the form's `toolname` / `tooldescription`;
  *                          its input schema is the form's own fields. `execute` fills them in and submits the form, so
  *                          the post takes the visitor's path: the submit event (its `_ph_t` / attribution stamps), the
@@ -13,6 +16,7 @@
  * A browser that also reads the declarative attributes may register the form itself; the name is then taken, the
  * imperative copy is dropped, and the browser's agent-invoked submit is answered by the same listener (`respondWith`).
  */
+import type { RuntimeConfig } from "../config";
 import { agentAnswer, cancelAgentSubmit, expectAgentSubmit, postForm, type FormOutcome } from "../formPost";
 
 type Json = Record<string, unknown>;
@@ -63,10 +67,15 @@ function register(doc: Document, tool: Tool): void {
     .catch(() => s.names.delete(tool.name)); // a name the browser already holds (its declarative copy of a form)
 }
 
-export function mount(el: Element): void {
+/** `cfg` is absent when the inline `agentLoader` mounts the chunk on a page with no runtime (and so no cart). */
+export function mount(el: Element, cfg?: RuntimeConfig): void {
   const doc = el.ownerDocument;
   if (doc.documentElement.hasAttribute("data-ph-edit") || !modelContextOf(doc)) return;
-  if (el === doc.documentElement) return siteTools(doc);
+  if (el === doc.documentElement) {
+    siteTools(doc);
+    if (el.hasAttribute("data-ph-commerce")) void import("../agentCommerce").then((m) => m.commerceTools(doc, cfg, register), () => {});
+    return;
+  }
   if (el.tagName === "FORM") formTool(el as HTMLFormElement);
 }
 

@@ -224,6 +224,15 @@ Whatever is already on screen when the animate chunk loads is left as painted (m
 
 A page that loads no runtime but is open to AI gets the inline `agentLoader(chunkUrl)` script instead (exported from the package): it fetches the chunk only where a model context exists. In a PageHub site, `{% form %}` writes these attributes unless the site turned form tools off or the form says `agent: false`.
 
+A shop adds `data-ph-commerce="<siteId>"` and `data-ph-commerce-collections` (a JSON list of `{ slug, name?, stay?, url? }`, where `url` is the collection's detail path with the row field in braces, `/stay/{slug}`) to `<html data-ph-agent>`. The `agent` chunk then loads `agentCommerce` and registers four more tools. They read the public collection endpoint and use the page's cart (`cartApi(document)` from the cart chunk, or a cart started from `cfg.cart` when the page has no cart element of its own; the host gives every page of a selling site the cart settings):
+
+- `search_catalog({ query?, collection? })`: up to 50 items with `id`, `title`, `url`, `checkoutMode`, `currency`, and a `priceId` + `price` or `variants` (`label`, `priceId`, `price`).
+- `check_dates({ itemId, checkIn, checkOut })`, only when a collection is a stay: each night's availability and price, the minimum stay, and a `pd:<id>/calendar=<in>..<out>` `priceId` when it can be booked.
+- `add_to_cart({ priceId, quantity? })`: the line a `data-cart="add"` button makes. A request-to-book item is refused with the name of the page's request form tool.
+- `checkout({ details?, gateway? })`: the POST the `data-cart="checkout"` button makes, with that button's return pages. It answers the checkout address and then opens it, or the server's error.
+
+In a PageHub site the host sets these only when the site sells (a checkout config and a ready payment gateway) and the owner hasn't turned shop tools off.
+
 `commandfor` on a button is the native invoker attribute. The runtime only adds a polyfill on browsers without it. On any other element (a card, a gallery tile) the runtime runs the command itself when the element, or something inside it, is clicked (this is in the chunk a `popover="manual"`, `data-show-on` or `data-tab-target` loads, so the page needs one of those); an overlay that commands itself acts only on a click that lands on it, its backdrop. An element with content inside the overlay it names (a drawer or modal panel carrying its overlay's command) is ignored, so a click on blank panel space never closes it; a childless one (a click-away strip) still acts.
 
 ```html

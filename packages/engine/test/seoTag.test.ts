@@ -52,5 +52,6 @@ test("type: names the kind of page; blank is ignored; an unknown kind is an erro
   const { pageMeta } = await render(`{% seo item: rows[0], type: 'vacation_rental' %}{% seo type: '' %}`, { rows });
   assert.equal(pageMeta.type, "vacation_rental");
   assert.deepEqual(pageMeta.fields, {});
+  assert.equal((await render(`{% seo item: rows[0], type: 'product' %}`, { rows })).pageMeta.type, "product");
   await assert.rejects(render(`{% seo type: 'hotel' %}`), /seo: unknown type "hotel"/);
 });
