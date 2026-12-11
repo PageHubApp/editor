@@ -25,7 +25,7 @@ import { useResolvedChromeTheme } from "../../react/useChromeTheme";
 import { tooltip } from "../../primitives/tooltip";
 import { useHoverMenu } from "../../primitives/useHoverMenu";
 import { Icon, type IconName } from "../../primitives/icons";
-import { chromeOf, TOPBAR_SLOT } from "../../shell/chromeState";
+import { chromeOf, sidebarShown, TOPBAR_SLOT } from "../../shell/chromeState";
 import { passesWhen } from "../keyboard/context";
 import { formatShortcut, usePlatform } from "../keyboard/platform";
 import { richTextOf } from "../richtext/richTextState";
@@ -75,7 +75,7 @@ export function TopBar({ into }: { into?: TopBarTargets } = {}) {
   useEditorState((s) => s); // enabled flags follow the document
   const preview = useEditorState((s) => chromeOf(s).preview);
   const drawer = useEditorState((s) => chromeOf(s).drawer);
-  const panelShown = useEditorState((s) => chromeOf(s).sidebarOpen && !chromeOf(s).preview);
+  const panelShown = useEditorState((s) => sidebarShown(chromeOf(s)));
   const panelLeft = useEditorState((s) => chromeOf(s).sidebarLeft);
   const typing = useEditorState((s) => !!richTextOf(s).editing);
   const moreBtn = useRef<HTMLButtonElement>(null);

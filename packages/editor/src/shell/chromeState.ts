@@ -46,6 +46,8 @@ export interface ChromeState {
   sidebarLeft: boolean;
   /** When the user last closed the sidebar (a new selection within 80ms doesn't reopen it). */
   sidebarClosedAt: number;
+  /** The sidebar's own pane: the selected element's settings or the page tree (Add is `addPanelField`'s). */
+  sidebarTab: SidebarPane;
   /** The sidebar's drawer under the top bar (the More menu; the Add panel keeps its own state, `addPanelField`). */
   drawer: ChromeDrawer | null;
   /** What preview mode cleared; restored when it exits. */
@@ -54,9 +56,11 @@ export interface ChromeState {
 
 type ChromeDrawer = "more";
 
+export type SidebarPane = "edit" | "layers";
+
 const DEFAULT_CHROME: ChromeState = {
   paletteOpen: false, contextMenu: null, panel: null, detail: null, sidebarSearch: false, diffOpen: false, gridlines: false, showHidden: false, preview: false, previewWatch: false, zoom: 1, fit: true,
-  sidebarOpen: true, sidebarLeft: true, sidebarClosedAt: 0, drawer: null, previewSelection: [],
+  sidebarOpen: true, sidebarLeft: true, sidebarClosedAt: 0, sidebarTab: "edit", drawer: null, previewSelection: [],
 };
 
 export const ZOOM_PRESETS: readonly number[] = [0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 3, 5, 7.5, 10];
@@ -79,6 +83,12 @@ export const chromeField = StateField.define<ChromeState>({
 
 /** The chrome state, or the defaults when `editorKit()` isn't installed. */
 export const chromeOf = (state: EditorState): ChromeState => (state.hasField(chromeField) ? state.field(chromeField) : DEFAULT_CHROME);
+
+/**
+ * The settings sidebar is on screen: open, and not in preview, except a watch preview (an AI build), which leaves it
+ * where it is (inert) so the canvas doesn't jump when a turn starts or ends.
+ */
+export const sidebarShown = (c: ChromeState): boolean => c.sidebarOpen && (!c.preview || c.previewWatch);
 
 /** The part of the `when` context the field owns. */
 export function chromeUi(c: ChromeState): UiContext {
@@ -180,7 +190,7 @@ const sidebarToggle = defineCommand({
   run(ctx) {
     if (!ctx.state.hasField(chromeField)) return false;
     const c = ctx.state.field(chromeField);
-    if (c.sidebarOpen && !c.preview) {
+    if (sidebarShown(c)) {
       ctx.tr.effect(setChrome, { sidebarOpen: false, drawer: null, sidebarClosedAt: Date.now() });
     } else {
       ctx.tr.effect(setChrome, { sidebarOpen: true, preview: false, previewWatch: false, previewSelection: [] });
@@ -193,6 +203,17 @@ const sidebarToggle = defineCommand({
 const sidebarToggleSide = chromeCommand("sidebar.toggleSide", "Move settings panel", (c) => ({ sidebarLeft: !c.sidebarLeft }));
 const moreToggle = chromeCommand("menu.more", "Settings", (c) => ({ drawer: c.drawer === "more" ? null : "more" }));
 const drawerClose = chromeCommand("drawer.close", "Close drawer", (c) => (c.drawer ? { drawer: null } : null));
+/** The sidebar's Edit / Layers tabs (a command, so hosts see which pane people open). */
+const sidebarTab = defineCommand<SidebarPane>({
+  id: "sidebar.tab",
+  title: "Show sidebar pane",
+  run(ctx, tab) {
+    const c = ctx.state.hasField(chromeField) ? ctx.state.field(chromeField) : null;
+    if (!c || !tab || c.sidebarTab === tab) return false;
+    ctx.dispatch?.(ctx.tr.effect(setChrome, { sidebarTab: tab }));
+    return true;
+  },
+});
 const sidebarSearchToggle = chromeCommand("sidebar.search", "Search settings", (c) => ({ sidebarSearch: !c.sidebarSearch }));
 
 /** Zoom keys do nothing (and so reach the browser) while the pointer is over the sidebar or top bar. */
@@ -292,6 +313,6 @@ const PREVIEW_ESC = Prec.highest(contributes({ keybindings: [{ command: "preview
 export const CHROME_KIT: Extension = [
   chromeField, paletteToggle, paletteClose, diffToggle, diffClose, contextMenuOpen, contextMenuClose, ...PANEL_COMMANDS, detailOpen, detailClose,
   toggleGridlines, toggleHidden, previewToggle, previewExit, sidebarSearchToggle, zoomIn, zoomOut, zoomReset, zoomSet, zoomFit, zoomFitApply,
-  sidebarOpen, sidebarClose, sidebarToggle, sidebarToggleSide, moreToggle, drawerClose,
+  sidebarOpen, sidebarClose, sidebarToggle, sidebarToggleSide, sidebarTab, moreToggle, drawerClose,
   KEYBINDINGS, PREVIEW_ESC, MEDIA_KEYS, MENUS,
 ];

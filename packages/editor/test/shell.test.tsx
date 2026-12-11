@@ -41,6 +41,40 @@ const pointer = (target: EventTarget, type: string, clientX: number, extra: Poin
   act(() => void target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, clientX, clientY: 100, pointerType: "touch", ...extra })));
 
 describe("sidebar (3.6, 2.1)", () => {
+  it("preview hides it; a watch preview (AI build) leaves it in place, inert, so the canvas doesn't move", () => {
+    layout(1280);
+    const e = fixtureEditor();
+    render(<Editor editor={e} />);
+    actRun(e, "preview.toggle");
+    assert.match(aside().className, /w-0 opacity-0/, "a plain preview hides it");
+    actRun(e, "preview.exit");
+    actRun(e, "preview.toggle", { watch: true });
+    assert.match(aside().className, /w-\[360px\] opacity-100/, "watching keeps its width");
+    assert.ok(aside().hasAttribute("inert"), "and nothing in it can be used");
+    actRun(e, "sidebar.toggle");
+    assert.equal(chromeOf(e.state).sidebarOpen, false, "the panel button still hides it");
+    assert.equal(chromeOf(e.state).preview, true, "without leaving the watch");
+    actRun(e, "preview.exit");
+    assert.ok(!aside().hasAttribute("inert"));
+  });
+
+  it("the Edit / Layers tabs are the sidebar.tab command; Add opens the drawer", () => {
+    layout(1280);
+    const e = fixtureEditor();
+    const ran: string[] = [];
+    e.on("command", ({ id, args }) => ran.push(typeof args === "string" ? `${id}:${args}` : id));
+    render(<Editor editor={e} />);
+    const tab = (label: string) => act(() => (document.querySelector(`[data-sidebar-tabs] [aria-label="${label}"]`) as HTMLElement).click());
+    tab("Layers");
+    assert.equal(chromeOf(e.state).sidebarTab, "layers");
+    tab("Add");
+    assert.equal(addPanelOf(e.state).open, true);
+    tab("Edit");
+    assert.equal(chromeOf(e.state).sidebarTab, "edit");
+    assert.equal(addPanelOf(e.state).open, false, "leaving Add closes the drawer");
+    assert.deepEqual(ran.filter((r) => r.startsWith("sidebar.tab") || r === "insert.open"), ["sidebar.tab:layers", "insert.open", "sidebar.tab:edit"]);
+  });
+
   it("docked: 360px, width / opacity animate over 200ms; on the right it moves last", () => {
     layout(1280);
     const e = fixtureEditor();

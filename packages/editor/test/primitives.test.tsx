@@ -10,6 +10,7 @@ import { AnchoredPopover } from "../src/primitives/AnchoredPopover.tsx";
 import { FloatingPanel } from "../src/primitives/FloatingPanel.tsx";
 import { Modal } from "../src/primitives/Modal.tsx";
 import { PopoverChip } from "../src/primitives/Chip.tsx";
+import { InlineError } from "../src/primitives/InlineError.tsx";
 import { SearchableMenuPopover } from "../src/primitives/SearchableMenuPopover.tsx";
 import { ToolbarSection } from "../src/features/toolbar/ToolbarSection.tsx";
 import { overlayDepth, useOverlay } from "../src/primitives/overlayStack.ts";
@@ -497,5 +498,28 @@ describe("chrome guards", () => {
 
   it("no JSX prop named css= (a host compiling this source with Emotion's JSX runtime strips it: blank colour swatches)", () => {
     for (const f of src) if (f.endsWith(".tsx")) assert.ok(!/\scss=\{/.test(readFileSync(f, "utf8")), `${f}: rename the css prop (e.g. fill)`);
+  });
+});
+
+describe("InlineError", () => {
+  it("Retry shows Retrying… (disabled) for a beat, and for as long as the caller is pending", async () => {
+    let tries = 0;
+    const Host = ({ pending }: { pending: boolean }) => <InlineError message="Couldn't show this page." pending={pending} onRetry={() => tries++} />;
+    const r = render(<Host pending={false} />);
+    const button = () => r.container.querySelector("[data-retry]") as HTMLButtonElement;
+    act(() => button().click());
+    assert.equal(tries, 1);
+    assert.equal(button().textContent, "Retrying…");
+    assert.ok(button().disabled, "a second click can't pile on");
+    await wait(700);
+    assert.equal(button().textContent, "Retry", "a retry that failed at once still showed it tried");
+    act(() => button().click());
+    r.rerender(<Host pending={true} />);
+    await wait(700);
+    assert.equal(button().textContent, "Retrying…", "held while the caller is still working");
+    r.rerender(<Host pending={false} />);
+    await wait(50);
+    assert.equal(button().textContent, "Retry");
+    r.unmount();
   });
 });

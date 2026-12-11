@@ -289,7 +289,7 @@ export function CanvasFrame({ className = "", style, onRendered, readOnly = fals
       {refreshing && <div role="progressbar" aria-label="Rendering page" data-render-pending="" className="bg-primary pointer-events-none absolute inset-x-0 top-0 z-40 h-0.5 animate-pulse" />}
       {renderError && (
         <div data-render-error className="absolute inset-x-2 top-2 z-50" style={{ zoom: "var(--device-zoom-inverse, 1)" }}>
-          <InlineError variant="banner" message={`Couldn't show this page. ${renderError}`} onRetry={() => setStale((n) => n + 1)} />
+          <InlineError variant="banner" message={`Couldn't show this page. ${renderError}`} pending={status.pending} onRetry={() => setStale((n) => n + 1)} />
         </div>
       )}
     </>

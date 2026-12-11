@@ -12,7 +12,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Slot } from "../components";
 import { useEditorState, useEditorStore } from "../react/bindings";
-import { chromeOf } from "./chromeState";
+import { chromeOf, sidebarShown } from "./chromeState";
 import { addPanelOf } from "../features/add/addPanelState";
 import { useSidebarSwipe } from "./useSidebarSwipe";
 import { SidebarTabs, type SidebarTab } from "./SidebarTabs";
@@ -86,16 +86,15 @@ export function Sidebar() {
   const readOnly = useEditorState(() => (store as { role?: string }).role === "viewer");
   const selected = useEditorState((s) => !!s.selection.primary?.alive);
   const overlay = useOverlayLayout(el);
-  const open = c.sidebarOpen && !c.preview;
+  const open = sidebarShown(c);
   const addOpen = useEditorState((s) => addPanelOf(s).open);
-  const [tab, setTab] = useState<SidebarTab>("edit");
   // Add reflects the drawer's own state (opening it from a keybinding / the top bar lights the tab);
-  // Edit and Layers are the sidebar's own.
-  const activeTab: SidebarTab = addOpen ? "add" : tab;
+  // Edit and Layers are the chrome's `sidebarTab`.
+  const activeTab: SidebarTab = addOpen ? "add" : c.sidebarTab;
   const pickTab = (next: SidebarTab) => {
     if (next === "add") return void store.run("insert.open");
     if (addOpen) store.run("insert.toggle"); // leaving Add closes the drawer
-    setTab(next);
+    store.run("sidebar.tab", next);
   };
   useAutoOpen();
   const swipe = useSidebarSwipe(aside, { enabled: open && overlay, left: c.sidebarLeft, onClose: () => store.run("sidebar.close") });
@@ -114,6 +113,7 @@ export function Sidebar() {
       id="toolbar"
       data-slot="Sidebar"
       data-sidebar-open={open}
+      inert={c.previewWatch || undefined}
       data-sidebar-layout={overlay ? "overlay" : "docked"}
       {...{ [PANEL_FRAME_ATTR]: "" }}
       className={`text-sidebar-foreground border-sidebar-border bg-base-100 flex flex-col overflow-hidden border-x shadow-lg transition-[width,opacity] duration-200 ${layout} ${size}`}
