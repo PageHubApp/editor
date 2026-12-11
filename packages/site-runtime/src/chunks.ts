@@ -1,6 +1,6 @@
 import type { RuntimeConfig } from "./config";
 
-export type ChunkName = "cart" | "cart-items" | "autoplay" | "animate" | "track" | "scrollspy" | "invokers" | "form" | "map" | "fit-text" | "scroll-effect" | "scroll-motion" | "video-bg" | "overflow" | "carousel" | "state" | "state-view" | "state-compute" | "chat" | "on" | "show" | "refetch" | "actions" | "lightbox" | "date-range";
+export type ChunkName = "cart" | "cart-items" | "autoplay" | "animate" | "track" | "scrollspy" | "invokers" | "form" | "map" | "fit-text" | "scroll-effect" | "scroll-motion" | "video-bg" | "overflow" | "carousel" | "state" | "state-view" | "state-compute" | "chat" | "on" | "show" | "refetch" | "actions" | "lightbox" | "date-range" | "agent";
 
 /** What a lazy chunk exports. `init` runs once after load; `mount` runs for every matching element, including ones added later. */
 export interface ChunkModule {
@@ -8,7 +8,7 @@ export interface ChunkModule {
   mount?(el: Element, cfg: RuntimeConfig): void;
 }
 
-/** Selector that makes a chunk necessary. `invokers` is only needed on browsers without the native feature. */
+/** Selector that makes a chunk necessary. `invokers` is only needed on browsers without the native feature, `agent` only on one with a model context (WebMCP). */
 export const CHUNK_SELECTORS: Record<ChunkName, string> = {
   cart: "[data-cart],[data-cart-count]",
   "cart-items": "[data-cart-items]",
@@ -35,6 +35,8 @@ export const CHUNK_SELECTORS: Record<ChunkName, string> = {
   actions: "[data-close-link],[data-print],[data-scroll-by],[data-scroll-to],[data-set-field],[data-key-click],[data-tab-target]",
   lightbox: "[data-lightbox]",
   "date-range": "[data-date-range]",
+  // WebMCP tools: only on a browser with a model context (`core.ts` checks before loading it).
+  agent: "form[toolname],[data-ph-agent]",
 };
 
 export type ChunkLoader = (url: string) => Promise<ChunkModule>;

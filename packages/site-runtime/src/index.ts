@@ -7,6 +7,7 @@ export { readConfig, type RuntimeConfig } from "./config";
 export { loadChunk, setChunkLoader, type ChunkModule, type ChunkName } from "./chunks";
 export { DISMISS_SNIPPET } from "./head/dismiss";
 export { THEME_SNIPPET } from "./head/theme";
+export { agentLoader } from "./head/agent";
 export type { CartAdapter, Cart } from "./chunks/cart";
 export type { TrackAdapter } from "./chunks/track";
 export { CORE_SELECTORS, RUNTIME_SELECTOR, needsRuntime } from "./selector";

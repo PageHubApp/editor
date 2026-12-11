@@ -50,7 +50,7 @@ export const RUNTIME_ATTRIBUTES: readonly string[] = [
   "data-state-src", "data-state-bind", "data-state-in-view", "data-state-compute", "data-chat-send", "data-chat", "data-on", "data-show-on",
   "data-tab-target", "data-autosubmit", "data-copy", "data-dismiss", "data-theme-toggle", "data-refetch", "closedby",
   "data-close-link", "data-print", "data-scroll-by", "data-set-field", "data-key-click", "data-lightbox", "data-date-range",
-  "data-form-id",
+  "data-form-id", "toolname", "data-ph-agent", "data-scroll-motion", "data-scroll-to", "data-video-bg",
 ];
 const RUNTIME_SET: ReadonlySet<string> = new Set(RUNTIME_ATTRIBUTES);
 

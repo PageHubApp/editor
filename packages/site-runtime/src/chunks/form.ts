@@ -1,3 +1,5 @@
+import { agentAnswer, postForm } from "../formPost";
+
 type State = "idle" | "sending" | "sent" | "error";
 
 const FALLBACK_MESSAGE = "Something went wrong and your message was not sent. Please try again.";
@@ -49,19 +51,17 @@ export function mount(el: Element) {
   let busy = false;
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (busy || form.ownerDocument.documentElement.hasAttribute("data-ph-edit")) return;
+    const answer = agentAnswer(form, e);
+    if (busy || form.ownerDocument.documentElement.hasAttribute("data-ph-edit")) return answer?.({ ok: false, message: "The form can't be sent right now." });
     busy = true;
     form.querySelector("[data-form-error]")?.setAttribute("hidden", "");
     show(form, "sending");
-    try {
-      const res = await fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
-      if (res.ok) {
-        show(form, "sent");
-        form.reset();
-      } else fail(form);
-    } catch {
-      fail(form);
-    }
+    const outcome = await postForm(form);
+    if (outcome.ok) {
+      show(form, "sent");
+      form.reset();
+    } else fail(form);
     busy = false;
+    answer?.(outcome);
   });
 }

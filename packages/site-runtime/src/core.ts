@@ -16,7 +16,7 @@ import { themeClick } from "./core/themeToggle";
  * still mount, but author behaviour — `data-on` JS, form submission, tracking, chat, and the delegated
  * click actions (copy / dismiss / theme / closedby) — stays off so a click selects instead of acting.
  */
-const EDIT_SKIP = new Set<ChunkName>(["on", "form", "track", "chat", "actions", "lightbox", "date-range"]);
+const EDIT_SKIP = new Set<ChunkName>(["on", "form", "track", "chat", "actions", "lightbox", "date-range", "agent"]);
 
 const NAMES = Object.keys(CHUNK_SELECTORS) as ChunkName[];
 
@@ -34,8 +34,11 @@ export function start(doc: Document = document, config: RuntimeConfig = readConf
   const mounted = new Map<ChunkName, WeakSet<Element>>();
   const ready = new Map<ChunkName, Promise<ChunkModule | null>>();
 
+  // `invokers` polyfills a missing feature; `agent` (WebMCP tools) is for a browser agent: either only when it applies.
   const needs = (name: ChunkName) =>
-    name !== "invokers" || !win || !("commandForElement" in win.HTMLButtonElement.prototype);
+    name === "invokers"
+      ? !win || !("commandForElement" in win.HTMLButtonElement.prototype)
+      : name !== "agent" || !!((doc as unknown as { modelContext?: unknown }).modelContext ?? (win?.navigator as unknown as { modelContext?: unknown } | undefined)?.modelContext);
 
   const editing = () => root.hasAttribute("data-ph-edit");
 

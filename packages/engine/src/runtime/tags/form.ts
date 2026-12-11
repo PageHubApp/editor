@@ -10,7 +10,8 @@
  *   form.name
  * A handler that returns `null` says the post was for another form of the same name (told apart by `submission.attrs`,
  * the tag's `data-*` arguments): this one renders as if nothing was posted.
- * `class`, `id`, `action` and `data-*` arguments become attributes; others are ignored.
+ * `class`, `id`, `action`, `data-*` and the WebMCP form attributes (`toolname`, `tooldescription`, `toolautosubmit`)
+ * become attributes; others are ignored.
  */
 import { Hash, evalToken, type Context, type Emitter, type Liquid, type Parser, type TagToken, type TopLevelToken } from "liquidjs";
 import { BlockTag } from "./blockTag";
@@ -32,6 +33,8 @@ export interface FormSubmission {
 export type FormHandler = (submission: FormSubmission) => FormResult | Promise<FormResult>;
 
 type Token = Parameters<typeof evalToken>[0];
+/** Tag arguments written onto the `<form>` as they are, besides `data-*`. */
+const FORM_ATTRS = new Set(["class", "id", "toolname", "tooldescription", "toolautosubmit"]);
 
 export function createFormTag(handler: FormHandler): typeof BlockTag {
   return class FormTag extends BlockTag {
@@ -62,7 +65,7 @@ export function createFormTag(handler: FormHandler): typeof BlockTag {
         else values = {}; // another form's post: nothing of it shows here
       }
       const attrs: Record<string, unknown> = { method: "post", action: opts.action ?? request.path ?? "" };
-      for (const [k, v] of Object.entries(opts)) if (k === "class" || k === "id" || k.startsWith("data-")) attrs[k] = v;
+      for (const [k, v] of Object.entries(opts)) if (FORM_ATTRS.has(k) || k.startsWith("data-")) attrs[k] = v;
       emitter.write(`<form${attrString(attrs)}><input type="hidden" name="form_type" value="${escapeHtml(name)}">`);
       // Shopify's `form.errors` is nil unless the post failed: `{% if form.errors %}` must not be true for an empty list.
       ctx.push({ form: { name, "posted_successfully?": posted, errors: errors.length ? errors : null, values } });

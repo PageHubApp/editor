@@ -113,6 +113,12 @@ test("form: renders a post form with hidden form_type and class", async () => {
   assert.equal(out, `<form method="post" action="/contact" class="f"><input type="hidden" name="form_type" value="contact"><input name="email"></form>`);
 });
 
+test("form: WebMCP's toolname / tooldescription pass through; other arguments do not", async () => {
+  const liquid = setup();
+  const out = await liquid.parseAndRender(`{% form 'contact', toolname: "contact_form", tooldescription: 'Ask "us"', agent: false, to: "x@y.z" %}{% endform %}`, { request: { path: "/c", method: "GET" } });
+  assert.equal(out, `<form method="post" action="/c" toolname="contact_form" tooldescription="Ask &quot;us&quot;"><input type="hidden" name="form_type" value="contact"></form>`);
+});
+
 test("form: handler gets posted values; success and errors reach the body", async () => {
   const seen: unknown[] = [];
   const ok = setup((s) => (seen.push(s), { ok: true }));

@@ -212,6 +212,18 @@ Whatever is already on screen when the animate chunk loads is left as painted (m
 <form method="post" action="/submit"><div data-form-state="idle">…fields…</div><p data-form-state="sent" hidden>Thanks.</p><p data-form-state="error" hidden>Could not send. Try again.</p></form>
 ```
 
+`toolname` (with `tooldescription`) on a form, and `data-ph-agent` on `<html>`, are for AI agents in the visitor's browser ([WebMCP](https://webmachinelearning.github.io/webmcp/)). The `agent` chunk loads only in a browser with a model context (`document.modelContext`, or `navigator.modelContext` on older Chrome), never in the editing canvas, and registers:
+
+- one tool per `form[toolname]`, named and described by those attributes, its input schema read from the form's named fields (`toolparamdescription` on a field describes it; radio buttons and `<select>` options become an `enum`, a lone checkbox a boolean). `execute(args)` fills the fields in, checks them, and submits the form with `requestSubmit()`, so the post takes the visitor's path: the submit event and its stamps, the same `action`, the same spam and rate limits. It is sent with fetch either way and the tool resolves with `{ ok, message }` (the server's own message on a refusal). A form with `data-form-state` also shows its states. A visitor's own submit of a form without `data-form-state` still posts natively. A browser that registers the form from its declarative attributes keeps its copy, and its agent-invoked submit is answered the same way, through `SubmitEvent.respondWith`.
+- on `<html data-ph-agent>` (the host sets it when the site is public and open to AI): `list_pages` (the titles, addresses and descriptions in the site's `/llms.txt`, else the addresses in its `/sitemap.xml`) and `read_page({ path })` (a page of the same site, fetched with `Accept: text/markdown`, else its visible text).
+
+```html
+<html data-ph-agent>
+<form method="post" action="/api/submissions" toolname="contact_form" tooldescription="Send an inquiry to Moss &amp; Fern."><label for="email">Email</label><input id="email" name="email" type="email" required toolparamdescription="Email"><button>Send</button></form>
+```
+
+A page that loads no runtime but is open to AI gets the inline `agentLoader(chunkUrl)` script instead (exported from the package): it fetches the chunk only where a model context exists. In a PageHub site, `{% form %}` writes these attributes unless the site turned form tools off or the form says `agent: false`.
+
 `commandfor` on a button is the native invoker attribute. The runtime only adds a polyfill on browsers without it. On any other element (a card, a gallery tile) the runtime runs the command itself when the element, or something inside it, is clicked (this is in the chunk a `popover="manual"`, `data-show-on` or `data-tab-target` loads, so the page needs one of those); an overlay that commands itself acts only on a click that lands on it, its backdrop. An element with content inside the overlay it names (a drawer or modal panel carrying its overlay's command) is ignored, so a click on blank panel space never closes it; a childless one (a click-away strip) still acts.
 
 ```html
