@@ -24,7 +24,7 @@ import { set } from "../state-store";
  * `data-part-by-link="true"`, or the guest picking `payBy=bank` in the form, sets `<name>:link`: no card is saved, the
  * balance comes as a pay link, and the `cardConsent` box isn't needed.
  *
- * Card fee, optional: `data-card-fee-percent` (above 0, up to 10) adds that percent of the stay to the total and sets
+ * Card fee, optional: `data-card-fee-percent` (above 0, up to 3) adds that percent of the stay to the total and sets
  * `<name>:cardFee`, unless the form's `payBy` radio says `bank`. The split scales the fee like every other line.
  */
 export function mount(root: Element) {
@@ -50,7 +50,7 @@ export function mount(root: Element) {
   const monthly = rate("data-monthly-percent");
   const partPercent = rate("data-part-percent");
   const balanceDays = Number(root.getAttribute("data-balance-days")) || 0;
-  const cardFeePercent = Math.min(10, Math.max(0, Number(root.getAttribute("data-card-fee-percent")) || 0));
+  const cardFeePercent = Math.min(3, Math.max(0, Number(root.getAttribute("data-card-fee-percent")) || 0));
   const partByLink = root.getAttribute("data-part-by-link") === "true";
   const payByBank = () => document.querySelector<HTMLInputElement>('input[name="payBy"]:checked')?.value === "bank";
   const flagged = (el: Element | null, attr: string) => el?.getAttribute(attr) === "true";
