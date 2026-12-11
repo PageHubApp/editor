@@ -4,7 +4,9 @@
  * Chrome; `core.ts` checks before asking for this chunk), never in the editing canvas.
  *
  *   <html data-ph-agent>   (on the root only) the host says the site is public and open to AI: `list_pages` (its `/llms.txt`, else its
- *                          `/sitemap.xml`) and `read_page` (a page as Markdown, else its visible text)
+ *                          `/sitemap.xml`) and `read_page` (a page as Markdown, else its visible text); with a
+ *                          `<meta name="agent:endpoint">` in the head (Search for Agents) also `search_site`, which asks
+ *                          the site's own `/.well-known/search`
  *   [data-ph-commerce]     (on the root, with `data-ph-commerce-collections`) the site sells: `search_catalog`,
  *                          `check_dates` (when it rents stays), `add_to_cart`, `checkout`, loaded from `../agentCommerce`
  *                          only on such a page
@@ -129,7 +131,24 @@ async function readPage(doc: Document, args: Json): Promise<Json> {
   return { ok: true, url: url.href, title: page.title, text: text.slice(0, MAX_TEXT) };
 }
 
+async function searchSite(doc: Document, args: Json): Promise<Json> {
+  try {
+    const res = await fetch(`${doc.defaultView!.location.origin}/.well-known/search?q=${encodeURIComponent(String(args.query ?? ""))}`, { headers: { Accept: "text/markdown" } });
+    return res.ok ? { ok: true, markdown: (await res.text()).slice(0, MAX_TEXT) } : { ok: false, message: `The search answered ${res.status}.` };
+  } catch {
+    return { ok: false, message: "The search could not be reached." };
+  }
+}
+
 function siteTools(doc: Document): void {
+  if (doc.querySelector('meta[name="agent:endpoint"]'))
+    register(doc, {
+      name: "search_site",
+      description: "Search this website: the pages that best match the query, as Markdown.",
+      inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] },
+      annotations: { readOnlyHint: true, untrustedContentHint: true },
+      execute: (args) => searchSite(doc, args ?? {}),
+    });
   register(doc, {
     name: "list_pages",
     description: "List the pages of this website: each page's title, address and short description.",

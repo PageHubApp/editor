@@ -252,6 +252,29 @@ describe("site tools", () => {
     assert.ok(!html.text.includes("Menu") && !html.text.includes("x()"));
     assert.deepEqual(await tools.get("read_page").execute({ path: "https://elsewhere.test/" }), { ok: false, message: "Only pages of this website can be read." });
   });
+
+  it("search_site only where the head names a search endpoint; it asks the site's own /.well-known/search", async () => {
+    assert.ok(!tools.has("search_site"));
+    stops.splice(0).forEach((f) => f());
+    agent.stop(document);
+    resetDom("<p>hi</p>");
+    const meta = document.createElement("meta");
+    meta.setAttribute("name", "agent:endpoint");
+    meta.setAttribute("content", "https://example.test/.well-known/search?q={query}");
+    document.head.appendChild(meta);
+    document.documentElement.setAttribute("data-ph-agent", "");
+    go();
+    await tick(5);
+    assert.ok(tools.has("search_site"));
+    const asked: any[] = [];
+    g.fetch = async (url: string, init: any) => (asked.push([url, init]), { ok: true, status: 200, text: async () => '# Search results for: "opening hours"\n' });
+    assert.deepEqual(await tools.get("search_site").execute({ query: "opening hours" }), { ok: true, markdown: '# Search results for: "opening hours"\n' });
+    assert.equal(asked[0][0], "https://example.test/.well-known/search?q=opening%20hours");
+    assert.equal(asked[0][1].headers.Accept, "text/markdown");
+    g.fetch = async () => ({ ok: false, status: 503, text: async () => "" });
+    assert.deepEqual(await tools.get("search_site").execute({ query: "x" }), { ok: false, message: "The search answered 503." });
+    meta.remove();
+  });
 });
 
 describe("agentLoader", () => {
