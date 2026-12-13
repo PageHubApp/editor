@@ -77,6 +77,33 @@ describe("cartApi", () => {
     }
   });
 
+  it("a preview answer shows the summary in a dialog, answers the preview and never navigates", async () => {
+    const assign = stubLocation();
+    const real = globalThis.fetch;
+    const preview = { lines: [{ name: "Fern kit", quantity: 2, amount: 9000 }], dueToday: 9000, dueLater: 0, deposit: 0, currency: "usd" };
+    globalThis.fetch = (async () => ({ json: async () => ({ preview }) })) as any;
+    try {
+      resetDom(`<meta property="og:site_name" content="Moss &amp; Fern"><span data-cart-count>0</span>`);
+      stops.push(cart.init(document, CFG));
+      const api = cart.cartApi(document)!;
+      await tick(5);
+      await api.add(cart.toCartLine(ROW, 2)!);
+      assert.deepEqual(await api.checkout(), { ok: true, preview });
+      assert.equal(assign.mock.calls.length, 0);
+      const dialog = document.getElementById("ph-checkout-preview")!;
+      assert.ok(dialog, "the summary dialog is on the page");
+      assert.match(dialog.textContent!, /This is a preview\. Nothing was charged\./);
+      assert.match(dialog.textContent!, /Buyers pay here once Moss & Fern is live\./);
+      assert.match(dialog.textContent!, /Fern kit × 2\$90\.00/);
+      assert.match(dialog.textContent!, /Due today\$90\.00/);
+      assert.doesNotMatch(dialog.textContent!, /Due later|Refundable hold/);
+      await api.checkout();
+      assert.equal(document.querySelectorAll("#ph-checkout-preview").length, 1, "one summary at a time");
+    } finally {
+      globalThis.fetch = real;
+    }
+  });
+
   it("an empty cart doesn't check out; a refusal comes back as the server's sentence", async () => {
     stubLocation();
     const real = globalThis.fetch;

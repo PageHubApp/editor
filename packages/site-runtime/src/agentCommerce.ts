@@ -317,6 +317,7 @@ export function commerceTools(doc: Document, cfg: RuntimeConfig | undefined, reg
       });
       if (!out.ok) return out;
       if ("embedded" in out) return { ok: true, message: "The payment form is open on this page. The buyer pays there." };
+      if ("preview" in out) return { ok: true, preview: out.preview, message: "This shop isn't live yet, so nothing was charged. The preview shows what the buyer would pay." };
       // Answer first, then go: the payment page carries its own tools for the pay step.
       win.setTimeout(() => win.location.assign(out.url), 0);
       return { ok: true, url: out.url, message: "Checkout is open at this address. The buyer pays there; nothing has been charged yet." };

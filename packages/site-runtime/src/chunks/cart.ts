@@ -2,7 +2,7 @@ import type { RuntimeConfig } from "../config";
 import { trackOverlay, untrackOverlay } from "../overlays";
 import { CART_OPEN as OPEN } from "../state-action";
 import { get, set, subscribe, truthy } from "../state-store";
-import type { EmbeddedPay } from "../checkout";
+import type { CheckoutPreview, EmbeddedPay } from "../checkout";
 
 /** One cart line. `priceId` is the line identity (a payment-provider price id, or the `pd:<rowId>` sentinel); amounts are minor units. Same shape a payment-backed host stores. */
 export interface CartLine {
@@ -35,8 +35,9 @@ export interface CheckoutOptions {
   details?: Record<string, string>;
 }
 /**
- * Where the cart lives and how it checks out. `checkout` resolves to the URL to send the buyer to, or the payment form
- * to show in the page (`EmbeddedPay`), or throws an Error whose message is shown in `cart:error`.
+ * Where the cart lives and how it checks out. `checkout` resolves to the URL to send the buyer to, the payment form
+ * to show in the page (`EmbeddedPay`), or a site's preview (`{ preview }`: it isn't live, nothing is charged), or
+ * throws an Error whose message is shown in `cart:error`.
  */
 export interface CartAdapter {
   get(): Promise<Cart>;
@@ -44,7 +45,7 @@ export interface CartAdapter {
   /** Zero or less removes the line. */
   setQuantity(priceId: string, quantity: number): Promise<Cart>;
   clear(): Promise<Cart>;
-  checkout(cart: Cart, opts: CheckoutOptions): Promise<string | EmbeddedPay>;
+  checkout(cart: Cart, opts: CheckoutOptions): Promise<string | EmbeddedPay | { preview: CheckoutPreview }>;
 }
 
 const KEY = "cart";
@@ -144,8 +145,15 @@ export function localCart(win: Window, cfg: NonNullable<RuntimeConfig["cart"]> =
   };
 }
 
-/** What starting checkout came to: the address to send the buyer to, the payment form shown in the page, or the refusal (also in `cart:error`). */
-export type CheckoutOutcome = { ok: true; url: string } | { ok: true; embedded: true } | { ok: false; message: string };
+/**
+ * What starting checkout came to: the address to send the buyer to, the payment form shown in the page, the preview
+ * summary shown on a site that isn't live (nothing charged), or the refusal (also in `cart:error`).
+ */
+export type CheckoutOutcome =
+  | { ok: true; url: string }
+  | { ok: true; embedded: true }
+  | { ok: true; preview: CheckoutPreview }
+  | { ok: false; message: string };
 
 /**
  * The page's cart for code other than its buttons (the WebMCP commerce tools, `agentCommerce.ts`): the same lines,
@@ -350,6 +358,10 @@ export function init(doc: Document, cfg: RuntimeConfig): () => void {
         details: o.details,
       });
       if (typeof dest === "string") return { ok: true, url: dest };
+      if ("preview" in dest) {
+        (await import("../checkout")).showPreview(win, dest.preview);
+        return { ok: true, preview: dest.preview };
+      }
       await (await import("../checkout")).mountPay(win, dest); // loaded only when a site pays in the page
       return { ok: true, embedded: true };
     } catch (e) {
