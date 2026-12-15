@@ -7,7 +7,7 @@ import { act } from "react";
 import type { CanvasHost } from "../src/features/canvas/canvasHost.ts";
 import { chromeOf } from "../src/shell/chromeState.ts";
 import { canvasPage } from "../src/features/canvas/canvasState.ts";
-import { liveBasePath, liveFrameOrigin, liveFrameSandbox, livePreviewOf, readLiveMessage, routeOfLivePath } from "../src/features/canvas/livePreview.ts";
+import { liveBasePath, liveFrameOrigin, liveFrameSandbox, livePreviewOf, siteHasScripts, readLiveMessage, routeOfLivePath } from "../src/features/canvas/livePreview.ts";
 import { Editor } from "../src/index.ts";
 import { canvasEditor, rendered, wait } from "./canvasHarness.tsx";
 import { actRun, render } from "./harness.tsx";
@@ -80,8 +80,8 @@ afterEach(() => {
   for (const u of mounted.splice(0)) u();
   sent.length = 0;
 });
-async function mount(host: CanvasHost | undefined = HOST) {
-  const e = canvasEditor(FILES);
+async function mount(host: CanvasHost | undefined = HOST, files: Record<string, string> = FILES) {
+  const e = canvasEditor(files);
   const r = render(<Editor editor={e} canvasHost={host} />);
   mounted.push(r.unmount);
   await rendered(r);
@@ -118,6 +118,38 @@ describe("live preview: the mode", () => {
     await r.click(r.get("[data-preview-edit]"));
     assert.equal(chromeOf(e.state).preview, false);
     assert.equal(liveFrame(r), null);
+  });
+
+  it("a site with its own scripts previews with them on; the user's own choice then holds for the session", async () => {
+    const { e, r } = await mount(HOST, { ...FILES, "partials/nav.liquid": `<button onclick="go('about')">About</button>` });
+    assert.equal(liveFrame(r), null, "never in edit mode");
+    actRun(e, "preview.toggle");
+    assert.ok(liveFrame(r), "on without a click");
+    assert.equal(r.get("[data-live-preview-toggle]").getAttribute("aria-pressed"), "true");
+    await r.click(r.get("[data-live-preview-toggle]"));
+    assert.equal(liveFrame(r), null, "one click turns it off");
+    actRun(e, "preview.exit");
+    actRun(e, "preview.toggle");
+    assert.equal(liveFrame(r), null, "and it stays off");
+    actRun(e, "preview.exit");
+    actRun(e, "preview.live");
+    assert.ok(liveFrame(r), "'Preview with site scripts' from edit mode always runs them");
+  });
+
+  it("what counts as the site's own scripts", () => {
+    const has = (path: string, text: string) => siteHasScripts(new Map([[path, text]]) as never);
+    for (const [path, text] of [
+      ["assets/app.js", "go()"],
+      ["partials/inject-footer.liquid", "{% raw %}<script>go()</script>{% endraw %}"],
+      ["pages/index.liquid", `<form class="a"\n onsubmit="sent(event)"></form>`],
+      ["sections/tabs.liquid", "{% javascript %}go(){% endjavascript %}"],
+    ] as const) assert.equal(has(path, text), true, path + text);
+    for (const [path, text] of [
+      ["pages/index.liquid", `<h1>Home</h1><button data-on="click">Based on="x"</button>`],
+      ["pages/index.liquid", `<script type="application/ld+json">{"@type":"Store"}</script>`],
+      ["emails/receipt.liquid", "<script>go()</script>"],
+      ["site.json", `{"inject":{"head":"<script>ga()</script>"}}`],
+    ] as const) assert.equal(has(path, text), false, path + text);
   });
 
   it("a watched AI build's preview ({ watch: true }) has no scripts toggle or live frame; a later preview has them again", async () => {

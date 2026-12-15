@@ -24,26 +24,47 @@ import { chromeField, setChrome } from "../../shell/chromeState";
 
 export const setLivePreview = StateEffect.define<boolean>("livePreview.set");
 
-/** Whether Preview runs the site's scripts (the live frame) instead of showing the inert canvas. Session-only. */
-export const livePreviewField = StateField.define<boolean>({
+/** The user's own choice of "Run site scripts"; null until they make one (`livePreviewOf` decides). Session-only. */
+export const livePreviewField = StateField.define<boolean | null>({
   name: "livePreview",
-  create: () => false,
+  create: () => null,
   update(value, tr) {
     const v = effectsOf(tr, setLivePreview);
     return v.length ? v[v.length - 1]! : value;
   },
 });
 
-export const livePreviewOf = (state: EditorState): boolean => state.hasField(livePreviewField) && state.field(livePreviewField);
+/**
+ * Whether Preview runs the site's scripts (the live frame) instead of showing the inert canvas: the user's choice,
+ * else on when the site has scripts. Without them its menus and tabs look broken.
+ */
+export const livePreviewOf = (state: EditorState): boolean => state.hasField(livePreviewField) && (state.field(livePreviewField) ?? siteHasScripts(state.files));
 
-/** Toggle site scripts in Preview. Turning it on from edit mode enters Preview too (clearing the selection, as Preview does). */
+const DATA_BLOCK = /<script\b[^>]*\btype\s*=\s*["']?(?:application\/(?:ld\+)?json|importmap|speculationrules)\b[^>]*>/gi;
+const SITE_SCRIPT = /<script\b|\{%-?\s*javascript\s*-?%\}|<[a-z][^<>]*\son[a-z]+\s*=\s*["']/i;
+const scripted = new WeakMap<object, boolean>();
+
+/** Whether the site's files carry JavaScript a browser runs: a script file, a `<script>`, an `on*` handler or a `{% javascript %}` block. */
+export function siteHasScripts(files: EditorState["files"]): boolean {
+  const known = scripted.get(files);
+  if (known !== undefined) return known;
+  let found = false;
+  for (const [path, text] of files) {
+    found = path.endsWith(".js") ? path.startsWith("assets/") : path.endsWith(".liquid") && !path.startsWith("emails/") && SITE_SCRIPT.test(text.replace(DATA_BLOCK, ""));
+    if (found) break;
+  }
+  scripted.set(files, found);
+  return found;
+}
+
+/** Toggle site scripts in Preview. From edit mode it enters Preview with them on (clearing the selection, as Preview does). */
 const livePreviewToggle = defineCommand({
   id: "preview.live",
   title: "Preview with site scripts",
   run(ctx) {
     if (!ctx.state.hasField(livePreviewField) || !ctx.state.hasField(chromeField)) return false;
-    const on = !ctx.state.field(livePreviewField);
     const c = ctx.state.field(chromeField);
+    const on = !c.preview || !livePreviewOf(ctx.state);
     ctx.tr.effect(setLivePreview, on);
     if (on && !c.preview) {
       ctx.tr.effect(setChrome, { preview: true, previewSelection: ctx.selection.handles, contextMenu: null, drawer: null, detail: null });

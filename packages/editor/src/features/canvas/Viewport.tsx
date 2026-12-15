@@ -42,7 +42,7 @@ export function Viewport() {
   const locked = useEditorState((s) => s.facet(profileFacet)?.canvasWidth ?? null);
   const zoom = useEditorState((s) => (locked && !chromeOf(s).fit ? 1 : chromeOf(s).zoom));
   const preview = useEditorState((s) => chromeOf(s).preview);
-  const liveOn = useEditorState(livePreviewOf);
+  const liveOn = useEditorState((s) => chromeOf(s).preview && livePreviewOf(s));
   const watching = useEditorState((s) => chromeOf(s).previewWatch);
   const canvasHost = useCanvasHost();
   const root = useRef<HTMLDivElement>(null);
