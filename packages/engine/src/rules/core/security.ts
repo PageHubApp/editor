@@ -2,7 +2,7 @@
  * Rules that keep stored source well-formed for the editor and the renderer. A site's own JavaScript (`<script>`,
  * `on*` handlers, `javascript:` URLs) is the owner's and is kept (docs/action-items/specs/site-js-allowed.md): the
  * editor canvas runs it nowhere, and the site runs it on its own origin. `noInlineJs` is not in the shipped rules; it is
- * for PageHub's own catalogs (library blocks, templates) and for listing a page's scripts.
+ * for a host's own catalogs (library blocks, templates) and for listing a page's scripts.
  */
 import { removeSplices } from "../../edit/ops";
 import { EDITABLE_ATTRIBUTE, EDIT_ATTRIBUTES, isEditAttribute, validateEditAttribute } from "../../attributes/editAttributes";
@@ -54,7 +54,7 @@ export function jsIn(tag: string, attrs: ReadonlyArray<{ name: string; value: st
 }
 
 /**
- * Every piece of JavaScript in a file (`jsIn`). Its sanitize fix removes them. Not a shipped rule: PageHub's own
+ * Every piece of JavaScript in a file (`jsIn`). Its sanitize fix removes them. Not a shipped rule: a host's own
  * catalogs (library blocks, templates, AI sections) add it; a site keeps its JS.
  */
 export const noInlineJs = defineRule({

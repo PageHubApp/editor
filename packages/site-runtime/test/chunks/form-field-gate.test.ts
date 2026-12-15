@@ -7,7 +7,7 @@ import { mountAll, q } from "./chunkHarness.ts";
 
 /**
  * `form-field` visibility conditions: `data-state-show` over a `field:<name>` key, the form control's live value. The
- * converter (pagehub.dev conditions.ts) and the editor's condition builder both write this form.
+ * source converter and the editor's condition builder both write this form.
  */
 describe("field: gates", () => {
   it("shows a node while another field holds a value, and follows the visitor's typing", () => {

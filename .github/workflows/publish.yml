@@ -1,7 +1,11 @@
 name: publish
+# Only when a changeset is added or used up (merging the version PR deletes them), so an ordinary push doesn't try to
+# publish. A first publish of a package that isn't on npm yet needs its trusted publisher set up, then a manual run.
 on:
   push:
     branches: [main]
+    paths: [".changeset/**"]
+  workflow_dispatch:
 permissions:
   contents: write
   pull-requests: write

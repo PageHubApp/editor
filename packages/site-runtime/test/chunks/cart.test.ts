@@ -11,7 +11,7 @@ afterEach(() => stops.splice(0).forEach((f) => f()));
 beforeEach(() => ["cart:count", "cart:total", "cart:items-json", "cart:open", "cart:error", "cart:promo"].forEach((k) => set(k, undefined)));
 
 const ROW = { id: "a1", title: "Fern kit", image: "/i.png", price: { amount: 4500, formatted: "$45.00", currency: "usd" }, metadata: { priceId: "price_fern" } };
-const CFG = { chunkBase: "/c/", cart: { key: "ph-cart-s1", api: "/api/stripe/storefront-checkout", body: { pageId: "s1" } } };
+const CFG = { chunkBase: "/c/", cart: { key: "ph-cart-s1", api: "/api/stripe/storefront-checkout", body: { pageId: "s1" } } }; // names-check:allow
 
 function stubLocation() {
   const assign = mock.fn();

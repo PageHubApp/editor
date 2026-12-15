@@ -1,5 +1,5 @@
 /**
- * The PageHub files API, as the CLI uses it (`/api/v1/sites/:id/files`, `.../source-pages`). One request helper, then a
+ * The PageHub files API, as the CLI uses it (a site's `files` and `source-pages`). One request helper, then a
  * typed method per call. A write answers with a tagged result (`ok` / `conflict` / `lint` / `rejected` / `maintenance`)
  * instead of throwing, so `push` can print each refusal the way it deserves. Everything else that goes wrong throws.
  */
@@ -110,7 +110,7 @@ export function createClient(remote: Remote, fetchImpl: typeof fetch = fetch): C
     return { status: res.status, body: parsed };
   }
 
-  const site = (siteId: string) => `/api/v1/sites/${encodeURIComponent(siteId)}`;
+  const site = (siteId: string) => `/api/v1/sites/${encodeURIComponent(siteId)}`; // names-check:allow
   // A path keeps its slashes; `[handle]` and friends are escaped by encodeURIComponent per segment.
   const filePath = (siteId: string, path: string) => `${site(siteId)}/files/${path.split("/").map(encodeURIComponent).join("/")}`;
   const message = (r: { status: number; body: any }) => String(r.body?.message || r.body?.error || `HTTP ${r.status}`);
@@ -217,7 +217,7 @@ export function createClient(remote: Remote, fetchImpl: typeof fetch = fetch): C
     },
 
     async countSites() {
-      const r = await request("GET", "/api/v1/sites");
+      const r = await request("GET", "/api/v1/sites"); // names-check:allow
       expectOk(r, "Listing sites");
       const sites = r.body?.sites ?? r.body;
       return Array.isArray(sites) ? sites.length : 0;

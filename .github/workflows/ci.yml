@@ -27,7 +27,7 @@ jobs:
       - run: pnpm build
       - run: pnpm check:api
       - run: pnpm check:publish
-      - run: pnpm check:sites -- examples/plain-html/site examples/liquid-store/site
+      - run: pnpm check:sites examples/plain-html/site examples/liquid-store/site
   license:
     runs-on: ubuntu-latest
     steps:
@@ -46,9 +46,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # The CLI, not gitleaks-action: the action needs a paid license on organization repos.
+      - name: Install gitleaks 8.30.1
+        run: |
+          V=8.30.1
+          F=gitleaks_${V}_linux_x64.tar.gz
+          curl -sSfL -o "$F" "https://github.com/gitleaks/gitleaks/releases/download/v${V}/${F}"
+          curl -sSfL -o checksums.txt "https://github.com/gitleaks/gitleaks/releases/download/v${V}/gitleaks_${V}_checksums.txt"
+          grep " ${F}\$" checksums.txt | sha256sum -c -
+          tar -xzf "$F" gitleaks
+          sudo mv gitleaks /usr/local/bin/
+      - run: gitleaks git --redact --no-banner --exit-code 1 .
   dco:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest

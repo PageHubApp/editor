@@ -11,7 +11,7 @@ import { noDanglingClose, noDanglingOpen, noLiquidInAttrList, parseRule, staticA
 
 export const lintRules: readonly Rule<any>[] = [parseRule, noLiquidInAttrList, noDanglingOpen, noDanglingClose, staticAttrName, staticTagName, filterLiteralArgs, noBlankOrTrue, noShownClosedOverlay];
 
-/** The shipped rules. A site's own JavaScript is kept: `noInlineJs` is added only for PageHub's catalogs. */
+/** The shipped rules. A site's own JavaScript is kept: `noInlineJs` is added only for a host's catalogs. */
 export const coreRules: readonly Rule<any>[] = [
   ...lintRules, unknownTag, unknownFilter, noLiquidTagInScript, rawOnlyTrusted, editorAttrValue,
   sectionLiteralArgs, sectionSettingType, sectionUnknownSetting, imgAlt, inputLabel, headingOrder, singleH1,

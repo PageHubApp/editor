@@ -1,6 +1,6 @@
 /**
  * Visibility conditions in their HTML-first forms — the same forms the source converter
- * (pagehub.dev `packages/sdk/src/render/source/conditions.ts`) emits, read back into the old
+ * emits, read back into the old
  * editor's condition model (type + key + operator + value, in all / any groups):
  *
  *   server   `{% if a and b %}…{% endif %}` around the element  url-param, auth, company, item,

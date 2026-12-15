@@ -13,7 +13,7 @@ import { openEditor } from "./open";
 import { pull } from "./pull";
 import { push } from "./push";
 import { createClient } from "./remote/client";
-import { resolveRemote } from "./remote/config";
+import { DEFAULT_BASE_URL, resolveRemote } from "./remote/config";
 import { readState } from "./remote/state";
 import { status } from "./status";
 
@@ -32,7 +32,7 @@ Hosted site (edit it as a folder with your own tools and git):
   status [dir]         what changed here and on the server since the last sync
   push [dir]           send your changes to the site's draft in one atomic write; never publishes
 
-Hosted options (all read PAGEHUB_API_KEY, and PAGEHUB_API_BASE_URL, default https://pagehub.dev):
+Hosted options (all read PAGEHUB_API_KEY, and PAGEHUB_API_BASE_URL, default ${DEFAULT_BASE_URL}):
   --base-url <url>   the server (a pulled folder remembers the one it came from)
   --dry-run          push: print the plan and run the local lint; send nothing
   --force            pull: take the server's text for every file that differs, discarding your edits

@@ -208,7 +208,7 @@
   --sidebar-border: hsl(220 13% 91%);
   --ring: hsl(217.2 91.2% 59.8%);
   /* Re-resolved here: a host's `:root { --color-ring: var(--ring) }` substitutes the HOST's --ring
-   * (pagehub.dev's is near-black), and the inherited value would win over this scope's accent. */
+   * (which may be near-black), and the inherited value would win over this scope's accent. */
   --color-ring: var(--ring);
 }
 

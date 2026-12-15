@@ -2,7 +2,7 @@
  * Where the CLI finds an API key and a base URL.
  *
  *   key       `PAGEHUB_API_KEY`, else the file `pagehub login` wrote
- *   base URL  `--base-url`, else `PAGEHUB_API_BASE_URL`, else the login file, else https://pagehub.dev
+ *   base URL  `--base-url`, else `PAGEHUB_API_BASE_URL`, else the login file, else `DEFAULT_BASE_URL`
  *
  * The login file is `<config dir>/credentials.json`, mode 0600: `$PAGEHUB_CONFIG_DIR`, else `$XDG_CONFIG_HOME/pagehub`,
  * else `~/.config/pagehub`. The key is never printed, logged or written anywhere else (not into a pulled folder).
@@ -11,7 +11,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync }
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-export const DEFAULT_BASE_URL = "https://pagehub.dev";
+export const DEFAULT_BASE_URL = "https://pagehub.dev"; // names-check:allow
 
 export interface Credentials {
   apiKey: string;
@@ -78,7 +78,7 @@ export interface Remote {
 export function resolveRemote({ baseUrl, env = process.env }: { baseUrl?: string; env?: NodeJS.ProcessEnv } = {}): Remote {
   const stored = readCredentials(env);
   const apiKey = env.PAGEHUB_API_KEY || stored?.apiKey;
-  if (!apiKey) throw new Error("No API key. Run `pagehub login`, or set PAGEHUB_API_KEY (and PAGEHUB_API_BASE_URL if it isn't https://pagehub.dev).");
+  if (!apiKey) throw new Error(`No API key. Run \`pagehub login\`, or set PAGEHUB_API_KEY (and PAGEHUB_API_BASE_URL if it isn't ${DEFAULT_BASE_URL}).`);
   const resolved = normalizeBaseUrl(baseUrl || env.PAGEHUB_API_BASE_URL || stored?.baseUrl || DEFAULT_BASE_URL);
   assertSafeBaseUrl(resolved, env);
   // A saved key is bound to the server it was saved for: a `--base-url` flag, or a base URL remembered in a pulled folder's

@@ -8,7 +8,7 @@
  *      Node and npm consumers can load.
  *   2. non-code files under `src` (css, md, json) are copied across;
  *   3. `tsc -p tsconfig.build.json --noCheck` emits the `.d.ts` files, and their relative specifiers get the `.js`
- *      extension Node's ESM type resolution needs (`./x` -> `./x.js`, `./dir` -> `./dir/index.js`). Type errors do not
+ *      extension Node's ESM type resolution needs (`./x` -> `./x.js`, `./dir` -> `./dir/index.js`, `..` -> `../index.js`). Type errors do not
  *      stop the build; `pnpm typecheck` is the type gate.
  *
  *   node ../../scripts/build-package.mjs [--out dist/lib] [--also chunks]
@@ -99,7 +99,7 @@ const tsc = spawnSync(process.execPath, [join(import.meta.dirname, "../node_modu
 if (tsc.status !== 0) process.exit(tsc.status ?? 1);
 
 // Node's ESM type resolution (and so `moduleResolution: node16/nodenext` consumers) needs full relative specifiers.
-const SPEC = /(\bfrom\s*|\bimport\s*\(\s*)(["'])(\.{1,2}\/[^"'\n]*?)\2/g;
+const SPEC = /(\bfrom\s*|\bimport\s*\(\s*)(["'])(\.{1,2}(?:\/[^"'\n]*?)?)\2/g;
 for (const f of (await walk(out)).filter((f) => f.endsWith(".d.ts"))) {
   const text = await readFile(f, "utf8");
   const next = text.replace(SPEC, (m, pre, q, spec) => {

@@ -89,4 +89,4 @@ The dev server does exactly these steps for a local folder (`/~view/<site>/<rout
 - Data-source results must be plain JSON, checked on every call.
 - Tags yield trusted markup; escape visitor data with `ctx.escape`.
 - Editor attributes (`data-edit-*`) are stripped before publishing with `stripEditAttributes`.
-- To report a vulnerability, email security@pagehub.dev.
+- To report a vulnerability, email security@pagehub.dev. <!-- names-check:allow -->

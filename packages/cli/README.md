@@ -52,7 +52,7 @@ The folder uses the hosted layout: `site.json`, `theme.css`, `pages/*.liquid` (`
 - **Push is one atomic write** (`baseVersions` per file) through the server's lint, sanitizer and lock check. A refusal is printed as `file:line:col`. A new `pages/*.liquid` file creates its page; a deleted one deletes it. A file changed on the server since your pull stops the push before anything is sent.
 - **Push never publishes.** It stages in the draft: look at `<server>/view/<siteId>`, then publish from the dashboard or the MCP `publish_site` tool.
 
-The key comes from `PAGEHUB_API_KEY` or `login` (`~/.config/pagehub/credentials.json`, mode 0600); the server is `--base-url`, `PAGEHUB_API_BASE_URL`, or `https://pagehub.dev`. The key is never printed or written into the folder. Page names, SEO, access rules, media and collections are not files: edit them in the dashboard or with the MCP tools. Full guide: `docs/features/local-agent-workflow.md` in the PageHub app repository.
+The key comes from `PAGEHUB_API_KEY` or `login` (`~/.config/pagehub/credentials.json`, mode 0600); the server is `--base-url`, `PAGEHUB_API_BASE_URL`, or `https://pagehub.dev`. The key is never printed or written into the folder. Page names, SEO, access rules, media and collections are not files: edit them in the dashboard or with the MCP tools. Full guide: `docs/features/local-agent-workflow.md` in the PageHub app repository. <!-- names-check:allow -->
 
 ## Use `check` from code
 

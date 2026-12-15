@@ -14,7 +14,7 @@ interface ColorChipProps {
   /** The stored colour ref; `""` shows "Pick color". */
   value: string;
   /** The ref as CSS (`refToCss`). Never name a JSX prop `css`: a host compiling this source with
-   * Emotion's JSX runtime (pagehub.dev) strips it into a className. */
+   * Emotion's JSX runtime strips it into a className. */
   fill: string;
   open: boolean;
   onToggle(): void;

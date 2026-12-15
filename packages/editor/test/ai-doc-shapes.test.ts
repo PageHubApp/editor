@@ -1,4 +1,4 @@
-// The shapes pagehub.dev's AI references teach (utils/htmlFirst/liquidReference.ts, "Lists from the URL" and
+// The shapes the host's AI references teach (utils/htmlFirst/liquidReference.ts, "Lists from the URL" and
 // "Conditions the builder can edit") must be ones the builder reads back, or an AI-written list or condition becomes
 // raw text. The strings below are the reference's own (its render test takes them from the reference text).
 import "./setup.ts";

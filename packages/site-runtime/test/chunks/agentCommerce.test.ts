@@ -11,7 +11,7 @@ import { set } from "../../src/state-store.ts";
 /** The shop's WebMCP tools against a fake `document.modelContext`, a stubbed fetch and the real cart, loaded through the real core. */
 const g = globalThis as any;
 const SITE = "s1";
-const cfg = { chunkBase: "https://cdn.test/c/", cart: { key: `ph-cart-${SITE}`, api: "/api/stripe/storefront-checkout", body: { pageId: SITE } } };
+const cfg = { chunkBase: "https://cdn.test/c/", cart: { key: `ph-cart-${SITE}`, api: "/api/stripe/storefront-checkout", body: { pageId: SITE } } }; // names-check:allow
 const MODULES: Record<string, ChunkModule> = { "agent.js": agent, "cart.js": cart };
 let tools: Map<string, any>;
 let gets: string[];

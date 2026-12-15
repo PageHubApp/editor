@@ -1,5 +1,5 @@
 // Condition / state-attribute models round-trip the exact forms the source converter emits
-// (strings below are from the converted sites under pagehub.dev/.html-first/sites).
+// (strings below are from converted sites).
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { deviceOf, parseServer, parseShow, serializeServer, serializeShow } from "../src/features/inspector/conditions/conditionModel.ts";

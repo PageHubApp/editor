@@ -22,6 +22,7 @@ localHost
 localizeFonts
 makeRead
 mergeEngine
+pagesFromFiles
 parseJson
 renderPreview
 renderSitePage
@@ -36,8 +37,10 @@ DEFAULT_COMPONENTS
 Editor
 Slot
 aiChatFacet
+chromeOf
 defaultCanvasRender
 editorKit
+emailEditorKit
 mountEditor
 useEditorState
 useEditorStore
@@ -65,6 +68,7 @@ ModifiersPanel
 PageSelector
 SaveBanner
 SaveStatus
+ScriptsPanel
 Sidebar
 ThemePanel
 TopBar
@@ -138,12 +142,14 @@ applySplices
 arg
 assertUniqueEditIds
 attr
+autosave
 beforeTransaction
 bindingsFor
 buildTree
 canRun
 checkContentChanges
 checkContentOnly
+checkLockChanges
 childrenOf
 closeHistoryGroup
 cls
@@ -155,9 +161,7 @@ contentMode
 contentSelection
 contributes
 coreRules
-coreRulesWith
 createEditor
-createNoInlineJs
 createParserEnvironment
 createRuleRunner
 createStore
@@ -168,11 +172,13 @@ defineFacet
 definePlugin
 defineRule
 defineStorage
+describeNestingFixes
 diffSplices
 editIdsIn
 effectsOf
 elementName
 elementsFacet
+emptyHints
 escapeLiquid
 escapeText
 evaluateWhen
@@ -182,6 +188,8 @@ filterVariables
 findAttribute
 fingerprint
 flattenTree
+formatSiteFiles
+formatSource
 groupTest
 history
 historyField
@@ -200,6 +208,7 @@ isMarkup
 isSafeExpression
 isStorage
 isStorageError
+jsIn
 keyLabel
 keybindingsFacet
 liftPartials
@@ -214,6 +223,7 @@ menusFacet
 mintEditId
 move
 moveSplices
+noInlineJs
 normalize
 normalizeKey
 normalizersFacet
@@ -235,6 +245,7 @@ redo
 registryOfEngine
 remove
 removeSplices
+repairNesting
 replace
 replaceSplices
 resolveElement
@@ -244,6 +255,7 @@ runCommand
 runKey
 runRules
 sanitizeSource
+scanCss
 segmentsText
 selectAfter
 selectionField
@@ -256,6 +268,7 @@ setTagArgument
 setTagArgumentSplices
 setText
 setTextSplices
+siteLayoutHints
 sortSplices
 splitClass
 storageErrorFromNetwork
@@ -284,14 +297,20 @@ BUILTIN_FILTER_DEFS
 BUILTIN_OBJECTS
 BUILTIN_TAGS
 BUILTIN_TAG_META
+DEFAULT_LIMITS
 DISMISS_KEY_PREFIX
 ENGINE_VERSION
 HTML_SETTING_TYPES
 HostMissingError
+PAGEHUB_BADGE_ATTR
+PAGEHUB_BADGE_HREF
+PAGEHUB_BADGE_LABEL
 PARSER_NATIVE_TAGS
 RESOURCE_TYPES
 RenderTimeoutError
 SCHEMA_INPUT_TYPES
+SEO_FIELDS
+SEO_TYPES
 THEME_KEY
 TRUSTED_HTML_FILTERS
 adaptFilter
@@ -342,6 +361,14 @@ COMPONENT_COMMANDS
 DEFAULT_BREAKPOINT_PX
 DEFAULT_LAYOUT_CLASSES
 DND_COMMANDS
+EMAIL_BLOCKED_LIQUID_TAGS
+EMAIL_BLOCKED_TAGS
+EMAIL_ELEMENTS
+EMAIL_ROLE_ATTRIBUTE
+EMAIL_RULES
+EMAIL_STACK_BREAKPOINT
+EMAIL_TILES
+EMAIL_WIDTH
 HTML_COMMANDS
 HTML_ELEMENTS
 HTML_ID_ELEMENTS
@@ -354,16 +381,23 @@ LIQUID_RULES
 PARTIAL_FILE
 PATTERN_SLUGS
 PATTERN_VARS
+SCRIPTS_PARTIAL
+SCRIPTS_PARTIAL_NAME
+SCRIPT_COMMANDS
+SCRIPT_FILE
+SCRIPT_NAME
 TAILWIND_GROUPS
 TEXT_BLOCK_TAGS
 TEXT_LEAF_TAGS
 THEME_FILE
 addBranch
 addPartial
+addRootDecl
 attrSet
 automaticSnippet
 blockProvenanceFacet
 branchTagRange
+breakpointVar
 canDropInto
 classClipboardFacet
 classGroupsFacet
@@ -380,18 +414,30 @@ convertBlocker
 convertTitle
 copyClasses
 copyable
+defaultGap
 diffSplice
+emailClass
+emailClassProblem
+emailElement
+emailKit
+emailLiquidTag
+emailRuntime
+emailWeakElement
+everywhereNames
 hasPartial
 htmlFragment
 htmlKit
+iconFilterOf
 idElementsFacet
 includeOf
 inlineText
 innerRange
 isCodePartial
 isDocumentElement
+isIconImage
 isRichTextLeaf
 isRichTextNode
+javascriptBlocks
 layoutClasses
 layoutClassesFacet
 liquidKit
@@ -400,6 +446,7 @@ markupRange
 memoryClipboard
 morphKind
 openTagOf
+pagesWithoutScripts
 partialNames
 partialPath
 pasteClasses
@@ -417,6 +464,11 @@ replaceSource
 roleOf
 sanitizeInline
 scopePrefix
+scriptNameProblem
+scriptNames
+scriptPath
+scriptTag
+scriptUses
 setClasses
 setMarkup
 setThemeBreakpoint
@@ -431,12 +483,14 @@ textSetInner
 textSetTag
 themeBreakpoints
 themeSetBreakpoint
+toEmailMarkup
 toSvgColor
 tokenAt
 uniqueIds
 uniqueIdsIn
 uniquePartialName
 unwrap
+withIconRef
 withoutEditIds
 wrapperKind
 
@@ -444,6 +498,7 @@ wrapperKind
 FONT_TABS
 PLACEHOLDER_IMAGE
 blockSourceFacet
+collectionRowsFacet
 defaultFontCatalogue
 defaultThemeColors
 fontCatalogueFacet
@@ -454,11 +509,14 @@ mediaFacet
 mediaKind
 memoryIconCatalogue
 memoryMediaStore
+profileFacet
 themeColorsFacet
 themePresetsFacet
 
 # @pagehub/engine/canvas
 EDIT_SRC_ATTR
+EMPTY_LIST_ATTR
+EMPTY_LIST_TAG
 editSrcOf
 fallbackFaceCss
 fallbackFamily
@@ -492,13 +550,17 @@ createTestEditor
 # @pagehub/site-runtime
 CORE_SELECTORS
 DISMISS_SNIPPET
+LEAFLET
 RUNTIME_SELECTOR
 THEME_SNIPPET
+agentLoader
 loadChunk
 needsRuntime
+parseVideoUrl
 readConfig
 setChunkLoader
 start
+videoEmbedUrl
 
 # @pagehub/site-runtime/head/dismiss
 DISMISS_PREFIX

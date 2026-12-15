@@ -8,7 +8,7 @@ import type { TagClass } from "../defineTag";
 import { attrString } from "../escape";
 
 export const PAGEHUB_BADGE_ATTR = "data-pagehub-badge";
-export const PAGEHUB_BADGE_HREF = "https://pagehub.dev/?ref=badge";
+export const PAGEHUB_BADGE_HREF = "https://pagehub.dev/?ref=badge"; // names-check:allow
 export const PAGEHUB_BADGE_LABEL = "Made with PageHub";
 
 const DEFAULT_CLASS = "text-sm hover:underline";

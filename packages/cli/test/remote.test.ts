@@ -73,8 +73,8 @@ test("the client sends the key as a Bearer header, lists files and reads one by 
   const client = createClient({ baseUrl: "https://x.test", apiKey: KEY }, impl);
   assert.deepEqual(await client.listFiles("s1"), { paths: ["site.json"], versions: { "site.json": "h" }, version: 4, styling: "tailwind-daisy" });
   assert.deepEqual(await client.readFile("s1", "pages/shop/[handle].liquid"), { text: "T", version: "v" });
-  assert.equal(calls[0]!.url, "https://x.test/api/v1/sites/s1/files");
-  assert.equal(calls[1]!.url, "https://x.test/api/v1/sites/s1/files/pages/shop/%5Bhandle%5D.liquid");
+  assert.equal(calls[0]!.url, "https://x.test/api/v1/sites/s1/files"); // names-check:allow
+  assert.equal(calls[1]!.url, "https://x.test/api/v1/sites/s1/files/pages/shop/%5Bhandle%5D.liquid"); // names-check:allow
   assert.equal(calls[0]!.headers.get("authorization"), `Bearer ${KEY}`);
 });
 
@@ -133,7 +133,7 @@ test("a rejected key, a missing site and an unreachable server are errors that n
   await assert.rejects(down.listFiles("s1"), (e: Error) => /Can't reach https:\/\/x\.test: ECONNREFUSED/.test(e.message) && !e.message.includes(KEY));
 });
 
-test("resolveRemote: env key beats the saved one, the flag beats env, and the default is pagehub.dev", () => {
+test("resolveRemote: env key beats the saved one, the flag beats env, and the default is the hosted server", () => {
   const dir = tempDir();
   const env = { PAGEHUB_CONFIG_DIR: dir } as NodeJS.ProcessEnv;
   assert.throws(() => resolveRemote({ env }), /No API key. Run `pagehub login`/);
@@ -143,7 +143,7 @@ test("resolveRemote: env key beats the saved one, the flag beats env, and the de
   assert.throws(() => resolveRemote({ env, baseUrl: "https://flag.test/" }), /saved key is for https:\/\/saved\.test/);
   assert.equal(resolveRemote({ env: { ...env, PAGEHUB_API_KEY: "ph_env" }, baseUrl: "https://flag.test/" }).baseUrl, "https://flag.test");
   const bare = { PAGEHUB_CONFIG_DIR: tempDir(), PAGEHUB_API_KEY: "ph_x" } as NodeJS.ProcessEnv;
-  assert.equal(resolveRemote({ env: bare }).baseUrl, "https://pagehub.dev");
+  assert.equal(resolveRemote({ env: bare }).baseUrl, "https://pagehub.dev"); // names-check:allow
 });
 
 test("login checks the key, saves it with mode 0600, and never prints it", async () => {
