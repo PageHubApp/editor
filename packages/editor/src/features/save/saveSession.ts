@@ -41,8 +41,6 @@ interface SaveSession {
 const IDLE: SaveSessionState = { status: "idle", banner: null };
 const sessions = new WeakMap<object, SaveSession>();
 
-const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e ?? ""));
-
 /** What to tell the person about a failed save: the banner kind, the words, and whether "Try again" can help. */
 export function describeSaveError(error: unknown): { kind: "error" | "paused"; message: string; retry: boolean } {
   if (isStorageError(error)) {
@@ -54,6 +52,8 @@ export function describeSaveError(error: unknown): { kind: "error" | "paused"; m
       case "format_changed":
         return { kind: "error", message: "This site was upgraded while you had it open. Reload the page to keep editing; the changes made here can't be saved.", retry: false };
       case "forbidden":
+        // The server's reason (a locked element, a plan feature, a blocked embed) when it gave one.
+        if (error.detail) return { kind: "error", message: `This change wasn't saved: ${error.detail.replace(/[.\s]+$/, "")}. Your changes are still here.`, retry: false };
         return { kind: "error", message: "You're signed out or no longer allowed to edit this site. Your changes are unsaved.", retry: false };
       case "not-found":
         return { kind: "error", message: "This site no longer exists. Your changes are unsaved.", retry: false };
@@ -63,7 +63,9 @@ export function describeSaveError(error: unknown): { kind: "error" | "paused"; m
         return { kind: "error", message: "The site changed on the server since you opened it. Reload the page to see the latest version.", retry: false };
     }
   }
-  return { kind: "error", message: `Save failed — your changes are unsaved. ${errorText(error)}`.trim(), retry: true };
+  // `message` is for logs (`save: 500 save_failed`), so it never goes on screen.
+  if (isStorageError(error) && error.status === 429) return { kind: "error", message: "Too many saves at once. Your changes are still here. Wait a minute and try again.", retry: true };
+  return { kind: "error", message: "Couldn't save just now. Your changes are still here. Try again.", retry: true };
 }
 
 function createSession(core: Core | null): SaveSession {

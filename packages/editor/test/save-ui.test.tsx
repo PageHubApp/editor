@@ -204,7 +204,9 @@ describe("save failures from the host's storage (StorageError codes)", () => {
     assert.match(d("too-large").message, /too large/);
     assert.match(d("conflict").message, /changed on the server/);
     assert.equal(d("maintenance").kind, "paused");
-    assert.match(describeSaveError(new Error("boom")).message, /Save failed — your changes are unsaved\. boom/);
+    assert.equal(describeSaveError(new Error("boom")).message, "Couldn't save just now. Your changes are still here. Try again.", "the cause is for logs");
+    assert.match(describeSaveError(new StorageError("forbidden", "save: 403 rejected", { status: 403, detail: "Custom email designs are on Pro and up." })).message, /^This change wasn't saved: Custom email designs are on Pro and up\. Your changes are still here\.$/);
+    assert.match(describeSaveError(new StorageError("unknown", "save: 429", { status: 429 })).message, /Too many saves/);
   });
 
   it("a network error is a failed save with a Try again button", async () => {

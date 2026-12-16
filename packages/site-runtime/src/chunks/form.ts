@@ -1,8 +1,8 @@
-import { agentAnswer, postForm } from "../formPost";
+import { agentAnswer, FAILED_MESSAGE, postForm } from "../formPost";
 
 type State = "idle" | "sending" | "sent" | "error";
 
-const FALLBACK_MESSAGE = "Something went wrong and your message was not sent. Please try again.";
+const FALLBACK_MESSAGE = FAILED_MESSAGE;
 const mounted = new WeakSet<HTMLFormElement>();
 
 const slots = (form: HTMLFormElement) => [...form.querySelectorAll<HTMLElement>("[data-form-state]")];
@@ -30,8 +30,10 @@ function errorSlot(form: HTMLFormElement): HTMLElement {
   return p;
 }
 
-function fail(form: HTMLFormElement) {
+/** Shows why: the server's words in the runtime's own message element. An authored error slot keeps the author's. */
+function fail(form: HTMLFormElement, message: string) {
   const msg = errorSlot(form);
+  if (msg.hasAttribute("data-form-error")) msg.textContent = message;
   show(form, "error");
   msg.hidden = false;
   msg.setAttribute("role", "alert");
@@ -60,7 +62,7 @@ export function mount(el: Element) {
     if (outcome.ok) {
       show(form, "sent");
       form.reset();
-    } else fail(form);
+    } else fail(form, outcome.message);
     busy = false;
     answer?.(outcome);
   });

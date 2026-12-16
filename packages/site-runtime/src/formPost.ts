@@ -13,7 +13,7 @@ export interface FormOutcome {
 }
 
 export const SENT_MESSAGE = "Sent.";
-export const FAILED_MESSAGE = "Something went wrong and the form was not sent. Try again later.";
+export const FAILED_MESSAGE = "Your message wasn't sent. Check your connection and try again.";
 
 export async function postForm(form: HTMLFormElement): Promise<FormOutcome> {
   try {
