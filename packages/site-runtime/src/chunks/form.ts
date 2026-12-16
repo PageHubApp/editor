@@ -41,6 +41,28 @@ function fail(form: HTMLFormElement, message: string) {
   msg.focus();
 }
 
+const SIGN_IN: Record<string, string> = {
+  expired: "That sign-in link has expired or was already used. Enter your email to get a new one.",
+  blocked: "This account can't sign in. Contact the business.",
+  failed: "We couldn't sign you in. Enter your email to get a new link.",
+};
+
+/**
+ * A sign-in link that didn't work comes back with `?signin=<why>` (`/api/customer/verify`), or inside `?next=` when a
+ * members-only page sent the visitor on to the sign-in page. Said above the sign-in form's button.
+ */
+function showSignInResult(form: HTMLFormElement) {
+  const win = form.ownerDocument.defaultView;
+  if (!win || !/\/api\/customer\/magic-link$/.test(form.action)) return;
+  const url = new URL(win.location.href);
+  const inNext = /[?&]signin=(\w+)/.exec(url.searchParams.get("next") ?? "")?.[1];
+  const message = SIGN_IN[url.searchParams.get("signin") ?? inNext ?? ""];
+  if (!message) return;
+  fail(form, message);
+  url.searchParams.delete("signin");
+  win.history.replaceState(win.history.state, "", url);
+}
+
 /**
  * A `{% form %}` that has `[data-form-state]` children submits with fetch and swaps those states in place. Without JS the
  * native POST still works. Never in the editing canvas (`data-ph-edit`): that document is the dashboard's origin, so a
@@ -50,6 +72,7 @@ export function mount(el: Element) {
   const form = (el.closest("form") ?? el) as HTMLFormElement;
   if (form.tagName !== "FORM" || form.method.toLowerCase() !== "post" || mounted.has(form)) return;
   mounted.add(form);
+  showSignInResult(form);
   let busy = false;
   form.addEventListener("submit", async (e) => {
     e.preventDefault();

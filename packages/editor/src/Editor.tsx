@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRenderStatus } from "./features/canvas/renderStatus";
 import { createRoot } from "react-dom/client";
-import type { AutosaveOptions, Editor as Core, Store } from "@pagehub/engine";
+import { isStorageError, type AutosaveOptions, type Editor as Core, type Store } from "@pagehub/engine";
 import { ComponentsProvider, Slot, useSlot, type ComponentsMap } from "./components";
 import { useEditorState, useRunCommand } from "./react/bindings";
 import { chromeOf, type ChromePanel, type DetailKind } from "./shell/chromeState";
@@ -85,10 +85,19 @@ export function Editor(props: EditorProps) {
   return <StorageEditor {...props} storage={props.storage} />;
 }
 
+/** Why the site didn't open, for the person: the code's meaning, never `message` (`list: 503`), which is for logs. */
+export function describeOpenError(error: unknown): string {
+  const code = isStorageError(error) ? error.code : "unknown";
+  if (code === "maintenance") return (isStorageError(error) && error.detail) || "Editing is paused while the site is being upgraded. Try again in a few minutes.";
+  if (code === "network") return "Can't reach the server. Check your connection and try again.";
+  if (code === "forbidden" || code === "not-found") return "Couldn't find this site. Check which account you're signed in with.";
+  return "Couldn't open the site. Nothing was changed. Try again.";
+}
+
 /** Opens the core from `storage`; while the files arrive the shell shows as skeletons at once (never a blank frame between the host's ghost and the editor), and an open failure is an inline error with Retry. */
 function StorageEditor(props: EditorProps & { storage: OpenOptions["storage"] }) {
   return (
-    <ErrorBoundary fallback={(error, retry) => <EditorSkeleton className={props.className} error={{ message: `Could not open the site: ${error.message}`, retry }} />}>
+    <ErrorBoundary fallback={(error, retry) => <EditorSkeleton className={props.className} error={{ message: describeOpenError(error), retry }} />}>
       <OpeningEditor {...props} />
     </ErrorBoundary>
   );

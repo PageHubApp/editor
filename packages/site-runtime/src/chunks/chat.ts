@@ -98,7 +98,7 @@ function widget(root: HTMLElement, cfg: RuntimeConfig) {
         if (e.type === "meta" && e.assistantName) name = e.assistantName;
         else if (e.type === "text_delta") live += e.text;
         else if (e.type === "ended") note = e.text;
-        else if (e.type === "error") error = REPLY_FAILED;
+        else if (e.type === "error") error = e.code === "unavailable" && e.message ? e.message : REPLY_FAILED;
         else if (e.type === "done") {
           const reply = note ?? live;
           if (reply) turns.push({ id: "a" + ++n, role: "assistant", content: reply });

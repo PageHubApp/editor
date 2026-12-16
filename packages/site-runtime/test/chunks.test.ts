@@ -252,6 +252,22 @@ describe("form enhance", () => {
     await tick(5);
     assert.deepEqual(shown(), ["error"]);
   });
+  it("says why a sign-in link didn't work, on the sign-in form only, and clears it from the address", () => {
+    const signIn = '<form method="post" action="/api/customer/magic-link"><div data-form-state="idle"><input name="email"><button>go</button></div></form>';
+    for (const query of ["?signin=expired", `?next=${encodeURIComponent("/account?signin=expired")}`]) {
+      history.replaceState(null, "", `/login${query}`);
+      resetDom(signIn);
+      form.mount(document.querySelector("[data-form-state]")!);
+      assert.match(document.querySelector("[data-form-error]")!.textContent!, /expired or was already used/);
+      assert.equal(new URL(location.href).searchParams.get("signin"), null);
+    }
+    history.replaceState(null, "", "/login?signin=expired");
+    resetDom(signIn.replace("/api/customer/magic-link", "/f"));
+    form.mount(document.querySelector("[data-form-state]")!);
+    assert.equal(document.querySelector("[data-form-error]"), null);
+    history.replaceState(null, "", "/");
+  });
+
   it("on error keeps the fields visible with values, shows the authored error as an alert, and resubmits", async () => {
     resetDom('<form method="post" action="/f"><div data-form-state="idle"><input name="a" value="typed"><button>go</button></div><p data-form-state="sending" hidden></p><p data-form-state="sent" hidden></p><p data-form-state="error" hidden>Nope</p></form>');
     g.fetch = async () => ({ ok: false });
