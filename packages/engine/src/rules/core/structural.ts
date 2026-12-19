@@ -52,6 +52,23 @@ function isGatedAction(el: ElementNode, attr: LiquidHtmlNode): boolean {
   return !jsIn("gate", attrs.map((a) => ({ name: a.name, value: a.name.startsWith("on") ? a.value : a.prefix, dynamic: a.dynamic }))).length && !jsIn(elementName(el), []).length;
 }
 
+/**
+ * The error for Liquid in an attribute list: the spot, quoted (a multi-file edit has no line numbers to go by), and the
+ * rewrite for what it was trying to do, so an agent fixes it in one go instead of guessing.
+ */
+function attrListMessage(tag: string, attr: LiquidHtmlNode, source: string): string {
+  const raw = source.slice(attr.position.start, attr.position.end).replace(/\s+/g, " ").trim();
+  const quoted = raw.length > 70 ? `${raw.slice(0, 67)}...` : raw;
+  // What the first branch adds (`selected`, `controls`), for the example; a stand-in when it isn't plain attributes.
+  const branch = /%\}\s*([^{}]*?)\s*\{%/.exec(raw)?.[1] || "the-attribute";
+  const [, kw = "if", cond = "x"] = /^\{%-?\s*(if|unless)\s+(.*?)\s*-?%\}/.exec(raw) ?? [];
+  const fix =
+    attr.type === NodeTypes.LiquidVariableOutput
+      ? `print it inside an attribute's value instead, e.g. <${tag} class="{{ ... }}">`
+      : `Liquid inside a value is fine (<${tag} class="a {% if x %}b{% endif %}">); for a whole attribute, put the whole element in each branch: {% ${kw} ${cond} %}<${tag} ${branch}>…</${tag}>{% else %}<${tag}>…</${tag}>{% end${kw} %}`;
+  return `Liquid in the attribute list of <${tag}> (\`${quoted}\`): ${fix}`;
+}
+
 export const noLiquidInAttrList = defineRule({
   meta: {
     id: "no-liquid-in-attr-list",
@@ -64,7 +81,7 @@ export const noLiquidInAttrList = defineRule({
       for (const attr of el.attributes) {
         if (attr.type === NodeTypes.LiquidTag && isGatedAction(el, attr)) continue;
         if (attr.type === NodeTypes.LiquidTag || attr.type === NodeTypes.LiquidVariableOutput) {
-          ctx.report({ node: attr, message: `Liquid in the attribute list of <${elementName(el)}>` });
+          ctx.report({ node: attr, message: attrListMessage(elementName(el), attr, ctx.source) });
         }
       }
     },

@@ -90,3 +90,13 @@ test("lint: a shown closed overlay names the class and the fix", () => {
   assert.match(issue.message, /ph-overlay hidden/);
   assert.match(issue.message, /inner wrapper/);
 });
+
+test("lint: Liquid in an attribute list quotes the spot and gives the rewrite", () => {
+  const opt = lint(`<select><option value="a" {% if sort == "a" %}selected{% endif %}>A</option></select>`).find((i) => i.rule === "no-liquid-in-attr-list");
+  assert.ok(opt);
+  assert.match(opt.message, /`\{% if sort == "a" %\}selected\{% endif %\}`/);
+  assert.match(opt.message, /\{% if sort == "a" %\}<option selected>…<\/option>\{% else %\}<option>…<\/option>\{% endif %\}/);
+  const out = lint(`<input {{ attrs }} name="q">`).find((i) => i.rule === "no-liquid-in-attr-list");
+  assert.ok(out);
+  assert.match(out.message, /`\{\{ attrs \}\}`.*inside an attribute's value/);
+});
