@@ -341,9 +341,15 @@ export function init(doc: Document, cfg: RuntimeConfig): () => void {
     const line = toCartLine(picked, Math.max(1, Math.floor(qty) || 1));
     if (!line) return void set(ERROR, "This product is not available for purchase");
     set(ERROR, undefined);
+    // `data-cart-then="checkout"` (a booking, a "buy now"): straight to checkout with the form's fields as details. The
+    // line is set to what was picked rather than added, so a second press after a checkout that didn't start doesn't
+    // book the same nights twice or buy two.
+    if (el.getAttribute("data-cart-then") === "checkout") {
+      const inCart = current.items.some((l) => l.priceId === line.priceId);
+      await apply(inCart ? cart.setQuantity(line.priceId, line.quantity) : cart.add(line));
+      return void checkout(el, details);
+    }
     await apply(cart.add(line));
-    // `data-cart-then="checkout"` (a booking, a "buy now"): straight to checkout with the form's fields as details.
-    if (el.getAttribute("data-cart-then") === "checkout") return void checkout(el, details);
     set(OPEN, "true"); // show what was added, as storefront carts usually do
   };
   const begin = async (o: { success: string | null; cancel: string | null; gateway?: string; details?: Record<string, string> }): Promise<CheckoutOutcome> => {

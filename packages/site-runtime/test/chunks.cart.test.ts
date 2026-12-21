@@ -197,6 +197,29 @@ describe("cart", () => {
     assert.equal(assign.mock.calls[0]!.arguments[0], "https://stripe.test/b");
   });
 
+  it("a second booking press after a checkout that didn't start sends the stay once, not twice", async () => {
+    resetDom(
+      '<form data-cart="add" data-cart-then="checkout" data-cart-id-template="pd:abc/calendar={checkIn}..{checkOut}">' +
+        '<input name="checkIn" value="2026-11-02"><input name="checkOut" value="2026-11-05"><button>book</button></form>'
+    );
+    const assign = mock.fn();
+    Object.defineProperty(window, "location", { value: { assign, origin: "https://stay.test", pathname: "/stay/dune", href: "https://stay.test/stay/dune", search: "" }, configurable: true });
+    const calls: any[] = [];
+    let fail = true;
+    g.fetch = async (url: string, init: any) => (
+      calls.push([url, JSON.parse(init.body)]),
+      { json: async () => (fail ? { error: "This shop can't take payments right now." } : { url: "https://stripe.test/c" }) }
+    );
+    stops.push(cart.init(document, { chunkBase: "/c/", cart: { api: "/pay/session", key: "cart-retry", body: { pageId: "pg4" } } }));
+    fire(document.querySelector("form")!, "submit");
+    await tick(8);
+    fail = false;
+    fire(document.querySelector("form")!, "submit");
+    await tick(8);
+    assert.deepEqual(calls[1][1].items, [{ priceId: "pd:abc/calendar=2026-11-02..2026-11-05", quantity: 1 }]);
+    assert.equal(assign.mock.calls[0]!.arguments[0], "https://stripe.test/c");
+  });
+
   it("with a [data-cart-pay] spot, a site that pays in the page shows Stripe's form there instead of leaving", async () => {
     resetDom(
       '<form data-cart="add" data-cart-then="checkout" data-cart-id-template="pd:abc/calendar={checkIn}..{checkOut}">' +
