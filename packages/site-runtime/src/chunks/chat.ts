@@ -80,7 +80,7 @@ function widget(root: HTMLElement, cfg: RuntimeConfig) {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: text, pagePath: doc.defaultView!.location.pathname }),
+        body: JSON.stringify({ content: text, pagePath: doc.defaultView!.location.pathname, ...cfg.visit?.() }),
       });
       if (!res.ok || !res.body) throw { status: res.status };
       const reader = res.body.getReader();

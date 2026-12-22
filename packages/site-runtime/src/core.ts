@@ -1,6 +1,6 @@
 import { CHUNK_SELECTORS, loadChunk, type ChunkModule, type ChunkName } from "./chunks";
 import { readConfig, type RuntimeConfig } from "./config";
-import { attributionSubmit, captureAttribution } from "./core/attribution";
+import { attributionSubmit, captureAttribution, visitTouches } from "./core/attribution";
 import { submitStamp } from "./core/submitStamp";
 import { lockSubmit, openPostedForm, unlockSubmits } from "./core/nativePost";
 import { autosubmitChange, autosubmitInput } from "./core/autosubmit";
@@ -31,6 +31,10 @@ export function start(doc: Document = document, config: RuntimeConfig = readConf
   root.setAttribute("data-runtime", "");
   const win = doc.defaultView;
   if (win) hub(win);
+  config.visit = () => {
+    const seen = visitTouches(doc);
+    return seen ? { attribution: seen.last, ...(seen.first ? { attributionFirst: seen.first } : {}) } : {};
+  };
   const mounted = new Map<ChunkName, WeakSet<Element>>();
   const ready = new Map<ChunkName, Promise<ChunkModule | null>>();
 

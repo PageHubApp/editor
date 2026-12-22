@@ -24,6 +24,11 @@ export interface RuntimeConfig {
    * (programmatic only), for hosts that bundle it. `tiles` / `attribution` are the defaults for maps that set none.
    */
   map?: { leaflet?: { js?: string; css?: string; lib?: unknown }; tiles?: string; attribution?: string };
+  /**
+   * How this visitor found the site, for a chunk that posts to the server (`visitTouches`, core/attribution.ts). Set by `start`, so
+   * the chunks don't carry their own copy.
+   */
+  visit?: () => { attribution?: Record<string, string>; attributionFirst?: Record<string, string> };
   /** Directory URL the lazy chunks are served from, ending in `/`. Defaults to `chunks/` next to the runtime script. */
   chunkBase: string;
 }

@@ -107,7 +107,7 @@ const isLine = (l: any): l is CartLine => !!l && typeof l === "object" && typeof
  * to `cfg.api` and follows the returned `url`; with no `api` there is no hosted checkout, so it goes to `cfg.endpoint`
  * (default `/checkout`) with `?items=priceId:qty,…`.
  */
-export function localCart(win: Window, cfg: NonNullable<RuntimeConfig["cart"]> = {}): CartAdapter {
+export function localCart(win: Window, cfg: NonNullable<RuntimeConfig["cart"]> = {}, visit?: RuntimeConfig["visit"]): CartAdapter {
   const key = cfg.key || KEY;
   const read = (): CartLine[] => {
     try {
@@ -140,7 +140,7 @@ export function localCart(win: Window, cfg: NonNullable<RuntimeConfig["cart"]> =
     async checkout(cart, o) {
       const api = cfg.api;
       if (!api) return (cfg.endpoint ?? "/checkout") + "?items=" + cart.items.map((l) => l.priceId + ":" + l.quantity).join(",");
-      return (await import("../checkout")).requestCheckout(win, api, cfg.body, cart, o);
+      return (await import("../checkout")).requestCheckout(win, api, { ...cfg.body, ...visit?.() }, cart, o);
     },
   };
 }
@@ -258,7 +258,7 @@ export function init(doc: Document, cfg: RuntimeConfig): () => void {
   const ac = new AbortController();
   const { signal } = ac;
   const win = doc.defaultView!;
-  const cart = cfg.cart?.adapter ?? localCart(win, cfg.cart);
+  const cart = cfg.cart?.adapter ?? localCart(win, cfg.cart, cfg.visit);
   let current: Cart = toCart([]);
   const publish = (c: Cart) => {
     current = c;

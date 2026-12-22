@@ -222,7 +222,9 @@ describe("commerce tools: cart and checkout", () => {
     assert.deepEqual(out, { ok: true, url: "https://checkout.stripe.test/c/cs_1", message: "Checkout is open at this address. The buyer pays there; nothing has been charged yet." });
     assert.equal(posts.length, 2);
     assert.deepEqual(posts[1], posts[0]);
-    assert.deepEqual(posts[0]!.body, { pageId: SITE, items: [{ priceId: MIST.priceId, quantity: 1 }], successUrl: "https://example.test/thanks?checkout=success", cancelUrl: "https://example.test/shop?checkout=cancel" });
+    const { attribution, ...sent } = posts[0]!.body as any;
+    assert.equal(attribution.landingPath, "/shop");
+    assert.deepEqual(sent, { pageId: SITE, items: [{ priceId: MIST.priceId, quantity: 1 }], successUrl: "https://example.test/thanks?checkout=success", cancelUrl: "https://example.test/shop?checkout=cancel" });
     await tick(5);
     assert.deepEqual(assign.mock.calls.map((c) => c.arguments[0]), ["https://checkout.stripe.test/c/cs_1", "https://checkout.stripe.test/c/cs_1"]);
   });

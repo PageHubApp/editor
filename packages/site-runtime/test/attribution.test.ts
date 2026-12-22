@@ -11,6 +11,8 @@ const FORM = '<form method="post" data-form-id="f0123456789ab"><input name="emai
 
 beforeEach(() => {
   sessionStorage.clear();
+  localStorage.clear();
+  document.documentElement.removeAttribute("data-ph-ads");
   visit("https://example.test/");
 });
 afterEach(() => stops.splice(0).forEach((f) => f()));
@@ -63,5 +65,73 @@ describe("attribution", () => {
     go();
     assert.equal(sessionStorage.getItem("ph_attribution"), null);
     document.documentElement.removeAttribute("data-ph-edit");
+  });
+
+  const land = (url: string, html = FORM) => {
+    sessionStorage.clear();
+    visit(url);
+    document.body.innerHTML = html;
+    go();
+  };
+  const send = () => {
+    const form = document.querySelector("form")!;
+    fire(form, "submit");
+    const read = (name: string) => {
+      const input = form.querySelector(`input[name="${name}"]`) as HTMLInputElement | null;
+      return input ? JSON.parse(input.value) : null;
+    };
+    const out = { last: read("_ph_attribution"), first: read("_ph_attribution_first") };
+    stops.splice(0).forEach((f) => f());
+    return out;
+  };
+  const ads = (value: string) => document.documentElement.setAttribute("data-ph-ads", value);
+
+  it("keeps nothing past the session, and says so, until the visitor allows it", () => {
+    land("https://example.test/?gclid=abc");
+    const { last, first } = send();
+    assert.equal(last.consent, "denied");
+    assert.equal(last.gclid, "abc");
+    assert.equal(first, null);
+    assert.equal(localStorage.length, 0);
+  });
+
+  it("remembers the first visit and the newest ad click across sessions", () => {
+    ads("open");
+    land("https://example.test/hello");
+    send();
+    land("https://example.test/?gclid=monday");
+    send();
+    land("https://example.test/");
+    const { last, first } = send();
+    assert.equal(last.gclid, "monday");
+    assert.equal(last.consent, undefined);
+    assert.equal(first.landingPath, "/hello");
+  });
+
+  it("counts a yes given after the page loaded, and forgets on a no", () => {
+    land("https://example.test/?fbclid=f1");
+    ads("granted");
+    document.cookie = "_fbp=fb.1.1.2";
+    const { last, first } = send();
+    assert.equal(last.consent, "granted");
+    assert.equal(last.fbp, "fb.1.1.2");
+    assert.equal(first.fbclid, "f1");
+    document.documentElement.removeAttribute("data-ph-ads");
+    localStorage.setItem("ph-cookie-consent", "rejected");
+    land("https://example.test/");
+    assert.equal(localStorage.getItem("ph_attr_first"), null);
+    assert.equal(localStorage.getItem("ph_attr_last"), null);
+  });
+
+  it("ignores a visit older than 90 days", () => {
+    ads("open");
+    localStorage.setItem("ph_attr_last", JSON.stringify({ v: { gclid: "old" }, exp: Date.now() - 1 }));
+    land("https://example.test/");
+    assert.equal(send().last.gclid, undefined);
+  });
+
+  it("rides along on an appointment booking", () => {
+    land("https://example.test/?gclid=abc", '<form method="post" action="/api/site-appointments/s1/book"><input name="email"></form>');
+    assert.equal(send().last.gclid, "abc");
   });
 });
