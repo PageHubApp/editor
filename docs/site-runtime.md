@@ -397,6 +397,14 @@ A native post (no fetch path took it) marks the form `aria-busy` and drops furth
 
 Prefetch needs no attribute. Browsers without Speculation Rules (Safari, Firefox) get a `<link rel="prefetch">` for a same-origin link once the pointer rests on it for 65 ms or a finger touches it, once per URL. It is off under Save-Data and on 2g, and skips links with a query string, `download`, `target`, `rel="nofollow"`, `data-no-prerender`, and the `/account`, `/cart` and `/api` paths.
 
+`config.calls` swaps in a tracking phone number for how the visitor arrived, with no markup: `{ "main": ["5551234567"], "numbers": [{ "tel": "+15550000001", "text": "(555) 000-0001", "when": [{ "gclid": "*" }] }] }`. `main` is the business's own numbers as digits; the first entry of `numbers` with a matching rule wins, and `{}` matches everyone. Every key of a rule must match the visit: `"*"` means it has it, a list means equal to one (any case), and `referrer` is that domain or a subdomain (`google` is `google.<tld>` in any country). Matching `tel:` links get the new `href`, number text and `aria-label`; `sms:` and WhatsApp links, scripts and inputs are left alone. Mark a number that isn't a link with `data-call-number`:
+
+```html
+<span data-call-number>(555) 123-4567</span>
+```
+
+It does not run in the editing canvas.
+
 ### State
 
 A small key-value store shared by the whole page. Keys prefixed `url:` mirror the URL query; `local:` keys persist.

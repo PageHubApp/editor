@@ -1,5 +1,6 @@
 import type { CartAdapter } from "./chunks/cart";
 import type { TrackAdapter } from "./chunks/track";
+import type { CallsConfig } from "./core/callNumber";
 
 export interface RuntimeConfig {
   nonce?: string;
@@ -24,6 +25,8 @@ export interface RuntimeConfig {
    * (programmatic only), for hosts that bundle it. `tiles` / `attribution` are the defaults for maps that set none.
    */
   map?: { leaflet?: { js?: string; css?: string; lib?: unknown }; tiles?: string; attribution?: string };
+  /** Tracking phone numbers: the one matching how this visitor arrived replaces the business's own (core/callNumber.ts). */
+  calls?: CallsConfig;
   /**
    * How this visitor found the site, for a chunk that posts to the server (`visitTouches`, core/attribution.ts). Set by `start`, so
    * the chunks don't carry their own copy.

@@ -1,6 +1,7 @@
 import { CHUNK_SELECTORS, loadChunk, type ChunkModule, type ChunkName } from "./chunks";
 import { readConfig, type RuntimeConfig } from "./config";
 import { attributionSubmit, captureAttribution, visitTouches } from "./core/attribution";
+import { callSwap } from "./core/callNumber";
 import { submitStamp } from "./core/submitStamp";
 import { lockSubmit, openPostedForm, unlockSubmits } from "./core/nativePost";
 import { autosubmitChange, autosubmitInput } from "./core/autosubmit";
@@ -62,7 +63,10 @@ export function start(doc: Document = document, config: RuntimeConfig = readConf
     return p;
   }
 
+  let numbers: ((node: ParentNode) => void) | undefined;
+
   function scan(node: ParentNode) {
+    numbers?.(node);
     dismissScan(node, win);
     for (const name of NAMES) {
       if (!needs(name) || (EDIT_SKIP.has(name) && editing())) continue;
@@ -95,6 +99,7 @@ export function start(doc: Document = document, config: RuntimeConfig = readConf
   doc.addEventListener("change", autosubmitChange, { signal });
   if (!editing()) {
     captureAttribution(doc);
+    if (config.calls) numbers = callSwap(doc, config.calls);
     doc.addEventListener("submit", attributionSubmit, { capture: true, signal });
     doc.addEventListener("submit", submitStamp, { capture: true, signal });
     doc.addEventListener("submit", lockSubmit, { signal });
