@@ -377,6 +377,25 @@ A native post (no fetch path took it) marks the form `aria-busy` and drops furth
 <button data-copy="SAVE10">Copy code</button>
 ```
 
+`data-steps` on a form shows its `[data-step]` children (siblings) one at a time. `data-step-next` checks the step on screen, then moves on; `data-step-back` goes back. Outside the steps, Back is hidden on the first one, and Next gives way to the submit button on the last. `data-step-if` leaves a step out unless it holds (the `data-state-show` syntax, usually `field:<name>=<value>`): its fields are disabled, so they aren't required, sent or counted. `data-steps="auto"` also moves on when a pointer picks a radio in a step that asks nothing else. `data-step-label` prints "Step 2 of 4" (its value can be another wording with `{n}` and `{total}`) and `data-step-progress` fills a `<progress>`. Hide the later steps before the runtime loads with `@media (scripting:enabled){form[data-steps]:not([data-steps-on]) [data-step]~[data-step]{display:none}}`.
+
+`data-calc` is a number or word worked out from the form's answers. On a hidden input it is sent with the form, and later formulas can use its `name`; any other element shows it. A name is a field's `name` (`roof-size` is written `roof_size`); a choice also has `<name>_amount` (the `data-amount` of what's picked, added up) and `<name>_count`, a date `<name>_days`. The language is arithmetic, comparisons, `a ? b : c`, `round`, `min`, `max`, `ceil`, `floor` and `most(a, b, c)` (the answer picked most). `data-calc-format` is `money` (with `data-currency` on it or a parent, default USD) or `percent`. `field:<name>` reads a formatted field as its plain number. It runs in the visitor's browser: show it, never charge it. A form with a `data-calc` keeps its answers after a fetch send, so the result can be shown then.
+
+```html
+<form method="post" action="/submit" data-steps>
+  <p data-step-label>Step 1</p> <progress data-step-progress></progress>
+  <fieldset data-step><legend>What needs painting?</legend>
+    <label><input type="radio" name="room" value="Bedroom" data-amount="400" required> Bedroom</label>
+    <label><input type="radio" name="room" value="House" data-amount="3000"> The whole house</label>
+  </fieldset>
+  <fieldset data-step data-step-if="field:room=House"><legend>How many square feet?</legend><input type="number" name="sqft" required></fieldset>
+  <fieldset data-step><legend>Where should we send it?</legend><input type="email" name="email" required></fieldset>
+  <input type="hidden" name="estimate" data-calc="room_amount + sqft * 1.5" data-calc-format="money">
+  <p>About <strong data-calc="estimate" data-calc-format="money"></strong></p>
+  <button type="button" data-step-back>Back</button> <button type="button" data-step-next>Next</button> <button type="submit">Send</button>
+</form>
+```
+
 `data-dismiss` names a banner. A `data-dismiss-close` button inside hides it and remembers that on this browser.
 
 ```html

@@ -16,6 +16,25 @@ export const readFieldsWith = (fn: (name: string) => string | undefined) => void
 /** Tell every subscriber something outside the store changed (a form field the visitor typed in). */
 export const notify = () => subs.forEach((f) => f());
 
+/**
+ * `work`, safe to run from a store notification it sets off itself: a call made while it runs makes it run once more
+ * afterwards. Answers that keep changing each other (a step shown only while the price it changes is low) stop at 8.
+ */
+export function settling(work: () => void): () => void {
+  let busy = false;
+  let again = false;
+  return () => {
+    again = true;
+    if (busy) return;
+    busy = true;
+    for (let i = 0; again && i < 8; i++) {
+      again = false;
+      work();
+    }
+    busy = false;
+  };
+}
+
 /** Current value of a state key, or `undefined`. `local:` keys come from localStorage (namespaced), `ls:` keys are a RAW localStorage key (what `set-local-storage` writes), `url:` keys from the query string, `field:` keys a form control's live value. */
 export function get(key: string): string | undefined {
   if (key.startsWith("field:")) return fieldReader?.(key.slice(6));

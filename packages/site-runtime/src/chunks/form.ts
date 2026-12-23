@@ -84,7 +84,8 @@ export function mount(el: Element) {
     const outcome = await postForm(form);
     if (outcome.ok) {
       show(form, "sent");
-      form.reset();
+      // A worked-out result is read after the send, so its answers stay.
+      if (!form.querySelector("[data-calc]")) form.reset();
     } else fail(form, outcome.message);
     busy = false;
     answer?.(outcome);

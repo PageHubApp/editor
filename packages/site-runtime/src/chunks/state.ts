@@ -1,15 +1,17 @@
 import { parseDuration } from "../duration";
+import { CALC_VALUE, STEP_OFF } from "../fieldMarks";
 import { runStateAction } from "../state-action";
 import { get, getPath, notify, readFieldsWith, set, subscribe, test } from "../state-store";
 
 /**
  * A form control's current value, for a `field:<name>` key: the control named `<name>` (else the element with that
  * id or `data-anchor`). A checkbox counts only while ticked (its value, or "true"); a radio group is its ticked
- * option. Read live from the page, never cached, so a gate on it follows what the visitor types or picks.
+ * option, a worked-out field (`data-calc`) its plain number, and a skipped step's field nothing. Read live from the
+ * page, never cached, so a gate on it follows what the visitor types or picks.
  */
 function fieldValue(name: string): string | undefined {
   const esc = name.replace(/["\\]/g, "\\$&");
-  const named = [...document.querySelectorAll<HTMLInputElement>(`[name="${esc}"]`)];
+  const named = [...document.querySelectorAll<HTMLInputElement>(`[name="${esc}"]`)].filter((e) => !e.hasAttribute(STEP_OFF));
   const els = named.length ? named : [...document.querySelectorAll<HTMLInputElement>(`[id="${esc}"],[data-anchor="${esc}"]`)];
   const ticks = els.filter((e) => e.type === "checkbox" || e.type === "radio");
   if (ticks.length) {
@@ -18,13 +20,15 @@ function fieldValue(name: string): string | undefined {
   }
   // A `data-anchor` / `id` match can be any element: read its value when it has one, else its text.
   const first: Element | undefined = els[0];
+  const raw = first?.getAttribute(CALC_VALUE);
+  if (raw != null) return raw || undefined;
   const v = first && ("value" in first ? String(first.value) : first.textContent);
   return v || undefined;
 }
 
 let watching = false;
-/** A page that gates on a form field: install the reader, and re-test every gate while the visitor types or picks. */
-function watchFields() {
+/** A page that reads form fields live (a `field:` gate, `data-steps`, `data-calc`): install the reader, and re-test every gate while the visitor types or picks. */
+export function watchFields() {
   if (watching) return;
   watching = true;
   readFieldsWith(fieldValue);

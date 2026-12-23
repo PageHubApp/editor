@@ -75,6 +75,15 @@ export const componentEntries: PropEntry[] = [
   at("form.novalidate", "form", C, "Skip the browser's built-in validation.", "`novalidate` attribute", 'attr("novalidate", t.boolean())'),
   rt("view", "form", C, "Which state is being edited: form, sending, sent.", "the `[data-form-state=\"sending|sent|error\"]` child blocks (existing form enhance)", 'attr("data-form-state", t.enum(["sending","sent","error"]))', { aliases: ["formSettings"] }),
 
+  rt("form.steps", "form", C, "Ask one step at a time (`auto`: picking an answer moves on).", "`data-steps` on the `<form>`, `data-step` on each part", 'attr("data-steps", t.enum(["on","auto"]))', { runtime: "steps" }),
+  rt("form.step", "container", C, "This part is one step of a multi-step form.", "`data-step`", 'attr("data-step", t.boolean())', { runtime: "steps" }),
+  rt("form.stepIf", "container", C, "Only ask this step when an earlier answer matches, like `field:service=roof`.", "`data-step-if`", 'attr("data-step-if", t.string())', { runtime: "steps" }),
+  rt("form.stepNext", "button", C, "Goes to the form's next step.", "`data-step-next`", 'attr("data-step-next", t.boolean())', { runtime: "steps" }),
+  rt("form.stepBack", "button", C, "Goes back a step.", "`data-step-back`", 'attr("data-step-back", t.boolean())', { runtime: "steps" }),
+  rt("calc", "form-control text", C, "A number worked out from the form's answers, like `sqft * 2 + size_amount`.", "`data-calc`", 'attr("data-calc", t.string())', { runtime: "calc" }),
+  rt("calcFormat", "form-control text", C, "Show the worked-out number as money or a percent.", "`data-calc-format`", 'attr("data-calc-format", t.enum(["money","percent"]))', { runtime: "calc" }),
+  rt("form-control.amount", "form-control", C, "What this choice adds to a worked-out number.", "`data-amount` on the radio, checkbox or `<option>`", 'attr("data-amount", t.number())', { runtime: "calc" }),
+
   // ── FormElement ──
   at("name", "form-control", C, "Field name.", "`name` attribute", 'attr("name", t.string())'),
   at("placeholder", "form-control", C, "Placeholder text.", "`placeholder` attribute", 'attr("placeholder", t.string())'),

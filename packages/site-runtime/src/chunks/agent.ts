@@ -158,7 +158,7 @@ function siteTools(doc: Document): void {
   });
   register(doc, {
     name: "read_page",
-    description: "Read one page of this website as Markdown (or its visible text). Pass its path, such as /about, or a full address on this site.",
+    description: "Read one page of this website as Markdown, or its visible text.",
     inputSchema: { type: "object", properties: { path: { type: "string", description: "The page's path (/about) or full address on this site." } }, required: ["path"] },
     annotations: { readOnlyHint: true, untrustedContentHint: true },
     execute: (args) => readPage(doc, args ?? {}),
@@ -175,7 +175,7 @@ const SKIP_TYPES = new Set(["hidden", "submit", "button", "reset", "image", "fil
 function fieldsOf(form: HTMLFormElement): Map<string, Control[]> {
   const out = new Map<string, Control[]>();
   for (const el of form.querySelectorAll<Control>("input[name],select[name],textarea[name]")) {
-    if (el.form !== form || RESERVED.test(el.name) || el.disabled || (el.tagName === "INPUT" && SKIP_TYPES.has((el as HTMLInputElement).type))) continue;
+    if (el.form !== form || RESERVED.test(el.name) || el.matches(":disabled:not([data-step-if] *)") || SKIP_TYPES.has(el.type)) continue;
     (out.get(el.name) ?? out.set(el.name, []).get(el.name)!).push(el);
   }
   return out;
@@ -201,7 +201,8 @@ function schemaFor(fields: Map<string, Control[]>): Json {
     else if (type === "number" || type === "range") prop = { type: "number" };
     else prop = { type: "string", ...(FORMATS[type] ? { format: FORMATS[type] } : {}) };
     properties[name] = { ...prop, description: describe(first) };
-    if (els.some((e) => e.required)) required.push(name);
+    // A step asked only sometimes can't be demanded every time.
+    if (els.some((e) => e.required && !e.matches("[data-step-if] *"))) required.push(name);
   }
   return { type: "object", properties, ...(required.length ? { required } : {}) };
 }

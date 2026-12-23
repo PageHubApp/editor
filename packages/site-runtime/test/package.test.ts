@@ -41,7 +41,7 @@ describe("build output and manifest", () => {
 
 describe("package exports", () => {
   it("exposes ., head snippets, ./bundle and ./assets/*", () => {
-    assert.deepEqual(Object.keys(pkg.exports).sort(), [".", "./assets/*", "./bundle", "./head/dismiss", "./head/theme"]);
+    assert.deepEqual(Object.keys(pkg.exports).sort(), [".", "./assets/*", "./bundle", "./formula", "./head/dismiss", "./head/theme"]);
     assert.equal(pkg.exports["./assets/*"], "./dist/*");
   });
   it("ships dist, src, the README and the licence", () => assert.deepEqual(pkg.files, ["dist", "src", "README.md", "LICENSE"]));

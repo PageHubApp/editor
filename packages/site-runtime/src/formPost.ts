@@ -38,6 +38,9 @@ export function expectAgentSubmit(form: HTMLFormElement): Promise<FormOutcome> {
   return new Promise((resolve) => pending.set(form, resolve));
 }
 
+/** Inside a `submit` listener: this submit is an agent's, not the visitor's. */
+export const isAgentSubmit = (form: HTMLFormElement, e: Event): boolean => pending.has(form) || !!(e as Event & { agentInvoked?: boolean }).agentInvoked;
+
 /** After `requestSubmit()`: drops an answer no submit listener took, and says whether there was one (nothing was sent). */
 export function cancelAgentSubmit(form: HTMLFormElement): boolean {
   return pending.delete(form);

@@ -29,6 +29,11 @@
       "types": "./dist/lib/index.d.ts",
       "import": "./dist/lib/index.js"
     },
+    "./formula": {
+      "pagehub-source": "./src/formula.ts",
+      "types": "./dist/lib/formula.d.ts",
+      "import": "./dist/lib/formula.js"
+    },
     "./head/dismiss": {
       "pagehub-source": "./src/head/dismiss.ts",
       "types": "./dist/lib/head/dismiss.d.ts",
