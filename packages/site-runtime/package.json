@@ -32,7 +32,7 @@
     "./formula": {
       "pagehub-source": "./src/formula.ts",
       "types": "./dist/lib/formula.d.ts",
-      "import": "./dist/lib/formula.js"
+      "default": "./dist/lib/formula.js"
     },
     "./head/dismiss": {
       "pagehub-source": "./src/head/dismiss.ts",
