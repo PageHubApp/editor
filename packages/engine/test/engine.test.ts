@@ -153,3 +153,26 @@ test("capture: rendered markup prints as markup (also through a render partial);
   // A capture holding an escaped untrusted value stays escaped.
   assert.equal(await eng.parseAndRender(`{% capture c %}{{ item.note }}{% endcapture %}{{ c }}`, data), "&lt;script&gt;alert(1)&lt;/script&gt;");
 });
+
+test("echo and cycle print as {{ }} does: escaped, unless the last filter returns markup", async () => {
+  const eng = createEngine({ filters: { icon: { handler: () => "<svg></svg>", raw: true } as never } });
+  const data = { v: `<img src=x onerror="a()">`, price: { amount: 5, currency: "usd", formatted: "$5" } };
+  const safe = await eng.parseAndRender("{{ v }}", data);
+  assert.ok(!safe.includes("<"));
+  const same: [string, string][] = [
+    ["{% echo v %}", safe],
+    ["{% liquid\n echo v %}", safe],
+    ["{% cycle v, 'b' %}", safe],
+    ["{% cycle 'g': v, 'b' %}", safe],
+    ["{% capture c %}{% echo v %}{% endcapture %}{{ c }}", safe],
+    ["{% capture c %}<b>{{ v }}</b>{% endcapture %}{% echo c %}", `<b>${safe}</b>`],
+    ["{% echo v | upcase %}", await eng.parseAndRender("{{ v | upcase }}", data)],
+    ["{% echo v | escape %}", await eng.parseAndRender("{{ v | escape }}", data)],
+    ["{% echo 'x' | icon %}", "<svg></svg>"],
+    ["{% echo price %}", "5"],
+    ["[{% echo nope %}{% echo %}]", "[]"],
+    ["{% for i in (1..3) %}{% cycle 'odd', 'even' %} {% endfor %}", "odd even odd "],
+  ];
+  for (const [source, out] of same) assert.equal(await eng.parseAndRender(source, data), out, source);
+  assert.equal(eng.parseAndRenderSync("{% echo v %}{% cycle v %}", data), safe + safe);
+});

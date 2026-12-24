@@ -5,6 +5,7 @@
  *  - `outputEscape: "escape"` — liquidjs does NOT escape output by default. With this,
  *    `{{ value }}` is HTML-escaped and only `| raw` (for filters that return trusted HTML,
  *    such as `icon` or `image_tag`) writes markup.
+ *    `{% echo %}` and `{% cycle %}`, which liquidjs prints as they are, go through the same escaping (`escapePrintingTags`).
  *  - A `{% capture %}` result prints as markup: its body was rendered through the same escaping, so every value in it is
  *    already safe. `trustCaptures` remembers each captured string for the render and `outputEscape` lets exactly those
  *    through. A string that merely looks like markup (a collection field, a query param) is not in the set and is escaped.
@@ -96,6 +97,34 @@ function trustCaptures(engine: Liquid): void {
   engine.registerTag("capture", TrustedCapture as unknown as TagClass);
 }
 
+type Print = (this: { context: unknown }, v: unknown) => unknown;
+interface EchoValue {
+  filters: { raw?: boolean }[];
+  value(ctx: unknown, lenient: boolean): unknown;
+}
+
+/** `{% echo v %}` (also inside `{% liquid %}`) and `{% cycle v, … %}` print as `{{ v }}` does. */
+function escapePrintingTags(engine: Liquid): void {
+  const print = (ctx: unknown, v: unknown) => (engine.options.outputEscape as unknown as Print).call({ context: ctx }, v);
+  const tags = engine.tags as unknown as Record<string, new (...a: unknown[]) => { value?: EchoValue; render(ctx: unknown, emitter: { write(v: unknown): void }): Generator }>;
+  const Echo = tags.echo!;
+  const Cycle = tags.cycle!;
+  class EscapedEcho extends Echo {
+    *render(ctx: unknown, emitter: { write(v: unknown): void }): Generator {
+      if (!this.value) return;
+      const v = yield this.value.value(ctx, false);
+      emitter.write(this.value.filters.at(-1)?.raw ? v : print(ctx, v));
+    }
+  }
+  class EscapedCycle extends Cycle {
+    *render(ctx: unknown, emitter: { write(v: unknown): void }): Generator {
+      return print(ctx, yield* super.render(ctx, emitter));
+    }
+  }
+  engine.registerTag("echo", EscapedEcho as unknown as TagClass);
+  engine.registerTag("cycle", EscapedCycle as unknown as TagClass);
+}
+
 export function createEngine(options: EngineOptions = {}): Liquid {
   const limits = { ...DEFAULT_LIMITS, ...options.limits };
   const engine = new Liquid({
@@ -117,6 +146,7 @@ export function createEngine(options: EngineOptions = {}): Liquid {
     return coreOutput.call(this, printedValue(v));
   };
   trustCaptures(engine);
+  escapePrintingTags(engine);
   // `| escape` (a habit from Shopify themes) already returns safe text: written as the last filter it is not escaped a second
   // time by outputEscape, which would print `&amp;lt;` for `<`.
   engine.registerFilter("escape", { handler: (v: unknown) => escapeHtml(printedValue(v)), raw: true } as unknown as FilterImplOptions);
