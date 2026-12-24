@@ -3,7 +3,7 @@
  *
  *   1. esbuild bundles the package's entry points into ESM with shared chunks (`splitting`), dependencies left external.
  *      The entries come from `package.json`: every `exports` subpath whose `pagehub-source` is a .ts(x) file (its `import`
- *      path names the output file) and every `bin`. `--also <dir>` adds every `.ts` file in `src/<dir>` as an entry too.
+ *      path, or `default` for one CommonJS loads too, names the output file) and every `bin`. `--also <dir>` adds every `.ts` file in `src/<dir>` as an entry too.
  *      The source uses extensionless relative specifiers (bundler resolution); bundling is what turns that into ESM that
  *      Node and npm consumers can load.
  *   2. non-code files under `src` (css, md, json) are copied across;
@@ -52,8 +52,9 @@ const entryName = (distPath) => {
 const entries = {};
 for (const [sub, target] of Object.entries(pkg.exports ?? {})) {
   if (!target || typeof target !== "object" || !/\.tsx?$/.test(target["pagehub-source"] ?? "")) continue; // stylesheets build separately
-  if (!target.import) throw new Error(`${pkg.name}: export "${sub}" has a pagehub-source but no import path`);
-  entries[entryName(target.import)] = join(root, target["pagehub-source"]);
+  const built = target.import ?? target.default;
+  if (!built) throw new Error(`${pkg.name}: export "${sub}" has a pagehub-source but no import or default path`);
+  entries[entryName(built)] = join(root, target["pagehub-source"]);
 }
 const bins = typeof pkg.bin === "string" ? [pkg.bin] : Object.values(pkg.bin ?? {});
 for (const bin of bins) {

@@ -557,6 +557,8 @@ agentLoader
 loadChunk
 needsRuntime
 parseVideoUrl
+phoneDigits
+phonePattern
 readConfig
 setChunkLoader
 start
