@@ -186,9 +186,7 @@ function parse(src: string, bare = false): Node {
     if (!MATH_FNS.has(name)) throw bad();
     const args = callArgs();
     const math = (fn: string, ...a: Node[]): Node => ({ k: "call", obj: { k: "math" }, name: fn, args: a });
-    if (name !== "round" || args.length !== 2) return math(name, ...args);
-    const scale = math("pow", { k: "lit", v: 10 }, args[1]!);
-    return { k: "bin", op: "/", a: math("round", { k: "bin", op: "*", a: args[0]!, b: scale }), b: scale };
+    return math(name === "round" && args.length === 2 ? "roundTo" : name, ...args);
   }
 
   function primary(): Node {
@@ -240,6 +238,10 @@ function most(args: unknown[]): unknown {
 
 function callMethod(obj: unknown, name: string, args: unknown[]): unknown {
   if (obj === MATH) {
+    if (name === "roundTo") {
+      const scale = 10 ** (args[1] as number);
+      return Math.round((args[0] as number) * scale) / scale;
+    }
     if (!MATH_FNS.has(name)) throw bad();
     if (name === "most") return most(args);
     return (Math as any)[name](...args);

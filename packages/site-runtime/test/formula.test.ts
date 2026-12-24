@@ -80,3 +80,12 @@ test("a tool's formula writes names bare, and rounds to a number of decimals", (
   assert.deepEqual(formulaNames("round(sqft * service.price, 2) + (rush ? extras.length : -sqft)"), ["sqft", "service.price", "rush", "extras.length"]);
   assert.equal(formulaNames("sqft *"), null);
 });
+
+test("rounding inside rounding is read once a level, so a long formula can't hold up a page", () => {
+  const nested = `${"round(1.26,".repeat(40)}1${")".repeat(40)}`;
+  const start = performance.now();
+  assert.deepEqual(formulaNames(nested), []);
+  assert.equal(typeof evalFormula(nested, {}), "number");
+  assert.ok(performance.now() - start < 200);
+  assert.equal(evalFormula("round(2.345, 2)", {}), Math.round(2.345 * 100) / 100);
+});

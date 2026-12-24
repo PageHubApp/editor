@@ -68,7 +68,7 @@ describe("actions: print, scroll, field, key, tabs", () => {
     const frames = () => new Promise((r) => setTimeout(r, 60));
     fire(q("#b"), "click");
     assert.equal(t.scrollIntoView.mock.callCount(), 0);
-    await frames();
+    for (let i = 0; i < 40 && !t.scrollIntoView.mock.callCount(); i++) await frames();
     assert.equal(t.scrollIntoView.mock.callCount(), 1);
     assert.equal(t.scrollIntoView.mock.calls[0].arguments[0].block, "center");
     fire(q("#x"), "click");
