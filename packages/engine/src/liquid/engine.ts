@@ -20,7 +20,7 @@
  *    `render`, and liquidjs's `layout` / `block` mean template inheritance, not Shopify's
  *    tags of the same names.
  */
-import { defaultOperators, Liquid, type FilterImplOptions, type Operators } from "liquidjs";
+import { defaultOperators, Liquid, TokenKind, type FilterImplOptions, type Operators } from "liquidjs";
 import type { TagClass } from "../runtime/defineTag";
 import { escapeHtml } from "../runtime/escape";
 import { PaginateTag } from "./tags/paginate";
@@ -103,10 +103,13 @@ interface EchoValue {
   value(ctx: unknown, lenient: boolean): unknown;
 }
 
-/** `{% echo v %}` (also inside `{% liquid %}`) and `{% cycle v, … %}` print as `{{ v }}` does. */
+/**
+ * `{% echo v %}` (also inside `{% liquid %}`) and `{% cycle v, … %}` print as `{{ v }}` does. Quoted text written in the
+ * `cycle` tag itself is the page author's markup (`{% cycle '<div class="row">', '' %}`), so it prints as written.
+ */
 function escapePrintingTags(engine: Liquid): void {
   const print = (ctx: unknown, v: unknown) => (engine.options.outputEscape as unknown as Print).call({ context: ctx }, v);
-  const tags = engine.tags as unknown as Record<string, new (...a: unknown[]) => { value?: EchoValue; render(ctx: unknown, emitter: { write(v: unknown): void }): Generator }>;
+  const tags = engine.tags as unknown as Record<string, new (...a: unknown[]) => { value?: EchoValue; candidates: { kind: number; content?: string }[]; render(ctx: unknown, emitter: { write(v: unknown): void }): Generator }>;
   const Echo = tags.echo!;
   const Cycle = tags.cycle!;
   class EscapedEcho extends Echo {
@@ -118,7 +121,8 @@ function escapePrintingTags(engine: Liquid): void {
   }
   class EscapedCycle extends Cycle {
     *render(ctx: unknown, emitter: { write(v: unknown): void }): Generator {
-      return print(ctx, yield* super.render(ctx, emitter));
+      const v = yield* super.render(ctx, emitter);
+      return this.candidates.some(c => c.kind === TokenKind.Quoted && c.content === v) ? v : print(ctx, v);
     }
   }
   engine.registerTag("echo", EscapedEcho as unknown as TagClass);

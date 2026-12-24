@@ -164,6 +164,7 @@ test("echo and cycle print as {{ }} does: escaped, unless the last filter return
     ["{% liquid\n echo v %}", safe],
     ["{% cycle v, 'b' %}", safe],
     ["{% cycle 'g': v, 'b' %}", safe],
+    ["{% cycle '<i class=\"a\">', v %}{% cycle '<i class=\"a\">', v %}", `<i class="a">${safe}`],
     ["{% capture c %}{% echo v %}{% endcapture %}{{ c }}", safe],
     ["{% capture c %}<b>{{ v }}</b>{% endcapture %}{% echo c %}", `<b>${safe}</b>`],
     ["{% echo v | upcase %}", await eng.parseAndRender("{{ v | upcase }}", data)],
