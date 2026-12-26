@@ -87,6 +87,8 @@ export interface FallbackFace {
   ascentOverride: number;
   descentOverride: number;
   lineGapOverride: number;
+  /** CSS `unicode-range`: only these characters use this face (capitals scaled apart from lowercase). */
+  unicodeRange?: string;
 }
 
 export const fallbackFamily = (family: string) => `${family} Fallback`;
@@ -97,7 +99,8 @@ const cssString = (s: string) => `"${s.replace(/["\\\n<]/g, "")}"`;
 export function fallbackFaceCss(f: FallbackFace): string {
   return (
     `@font-face{font-family:${cssString(fallbackFamily(f.family))};src:${f.local.map((l) => `local(${cssString(l)})`).join(",")};` +
-    `size-adjust:${pct(f.sizeAdjust)};ascent-override:${pct(f.ascentOverride)};descent-override:${pct(f.descentOverride)};line-gap-override:${pct(f.lineGapOverride)}}`
+    `size-adjust:${pct(f.sizeAdjust)};ascent-override:${pct(f.ascentOverride)};descent-override:${pct(f.descentOverride)};line-gap-override:${pct(f.lineGapOverride)}` +
+    (f.unicodeRange ? `;unicode-range:${f.unicodeRange.replace(/[^\dA-Fa-fUu+,\-? ]/g, "")}}` : "}")
   );
 }
 

@@ -118,7 +118,7 @@ can be re-rendered when the engine changes. A test keeps it equal to `package.js
 `subset` (the `/* latin */` comment Google Fonts writes), `family`, `style`, `weight`, `display`,
 `unicodeRange` and `sources: [{ url, format }]`; `css` keeps the rule as written so a host can rewrite one `url(…)`
 and emit the rest unchanged. `fontHeadTags(urls, local)` takes `local.fallbacks`, metric-matched fallback faces
-(`{ family, local: ["Arial"], sizeAdjust, ascentOverride, descentOverride, lineGapOverride }`, in percent) and
+(`{ family, local: ["Arial"], sizeAdjust, ascentOverride, descentOverride, lineGapOverride, unicodeRange? }`, in percent) and
 writes them as `"<Family> Fallback"` rules in the same `<style>`; the host computes the numbers.
 
 ## Storage

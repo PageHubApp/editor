@@ -141,6 +141,7 @@ test("parseFontFaces reads subset, descriptors and sources", () => {
 test("fontHeadTags: fallback faces ride in the same style", () => {
   const fb = { family: "Inter", local: ["Arial"], sizeAdjust: 107.4, ascentOverride: 90.2, descentOverride: 22.5, lineGapOverride: 0 };
   assert.equal(fallbackFaceCss(fb), `@font-face{font-family:"Inter Fallback";src:local("Arial");size-adjust:107.4%;ascent-override:90.2%;descent-override:22.5%;line-gap-override:0%}`);
+  assert.match(fallbackFaceCss({ ...fb, unicodeRange: "U+41-5A" }), /line-gap-override:0%;unicode-range:U\+41-5A\}$/);
   const tags = fontHeadTags(["https://fonts.googleapis.com/css2?family=Inter"], { css: "/*x*/", preload: ["/f/a.woff2"], fallbacks: [fb] });
   assert.match(tags, /<link rel="preload" as="font"[^>]*href="\/f\/a\.woff2">/);
   assert.match(tags, /<style data-site-font>\/\*x\*\/@font-face\{font-family:"Inter Fallback"/);
