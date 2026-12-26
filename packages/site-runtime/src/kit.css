@@ -6,6 +6,7 @@
 
 /* ── marquee (the track holds its children twice; it travels half its width) ── */
 .ph-marquee { animation: ph-marquee var(--marquee-speed, 40s) linear infinite; }
+.ph-marquee:dir(rtl) { animation-name: ph-marquee-rtl; } /* a right-to-left track overflows to the left */
 .ph-marquee-reverse { animation-direction: reverse; }
 
 /* ── loops ── */
@@ -23,6 +24,7 @@
 .ph-loop-grid-spotlight-4 { animation: ph-grid-spotlight-4 12s linear infinite; }
 
 @keyframes ph-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes ph-marquee-rtl { from { transform: translateX(0); } to { transform: translateX(50%); } }
 @keyframes ph-spin { to { transform: rotate(360deg); } }
 @keyframes ph-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 @keyframes ph-wiggle { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }

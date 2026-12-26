@@ -1,3 +1,4 @@
+import { inlineSign } from "../direction";
 import { sceneProgress } from "../scrollProgress";
 
 /**
@@ -28,6 +29,7 @@ export function mount(el: Element) {
   const [runway, speed] = [Math.max(num("data-scroll-runway", 3), 1), num("data-scroll-speed", 1)];
   const smooth = Math.min(Math.max(num("data-scroll-smoothing", 0), 0), 0.98);
   const sign = /reverse|rtl|left/.test(section.getAttribute("data-scroll-direction") ?? "") ? -1 : 1;
+  const panSign = sign * (track ? inlineSign(track) : 1); // a right-to-left track overflows to the left
   section.style.height = runway * 100 + "vh";
   section.setAttribute("data-scroll-pinned", "");
   Object.assign(pin.style, { position: "sticky", top: "0", height: "100vh", overflow: "hidden" });
@@ -39,7 +41,7 @@ export function mount(el: Element) {
   const paint = () => {
     if (mode === "horizontal" && track) {
       const span = Math.max(track.scrollWidth - pin.clientWidth, 0) * speed;
-      track.style.transform = `translate3d(${-cur * span * sign}px,0,0)`;
+      track.style.transform = `translate3d(${-cur * span * panSign}px,0,0)`;
     } else section.style.setProperty("--scroll-progress", cur.toFixed(4));
   };
   const frame = () => {

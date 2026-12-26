@@ -96,7 +96,7 @@ export async function renderPreview(engine: DevEngine, { siteDir, reqPath, runti
       `<script type="module" src="${escHtml(runtimeSrc)}"></script>\n`
     : "";
   const html =
-    `<!doctype html>\n<html lang="${escHtml(files.site.lang || "en")}" data-theme="light">\n<head>\n` +
+    `<!doctype html>\n<html lang="${escHtml(files.site.lang || "en")}" data-theme="light"${engine.langDir(files.site.lang) === "rtl" ? ' dir="rtl"' : ""}>\n<head>\n` +
     `<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n` +
     `${engine.fontHeadTags(fontUrls, fonts)}\n<title>${escHtml(String(title))}</title>\n<link rel="icon" href="data:,">\n` +
     `<link rel="stylesheet" href="${escHtml(siteCssHref)}">\n` +

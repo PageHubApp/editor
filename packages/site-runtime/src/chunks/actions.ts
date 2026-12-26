@@ -1,3 +1,4 @@
+import { inlineSign } from "../direction";
 /**
  * Small click behaviours native HTML has no attribute for; each is one data attribute on the element that is clicked.
  *  - `data-close-link="<selector>"` on an overlay (popover or dialog): a click on a matching element inside closes it (`a` for a link).
@@ -51,7 +52,7 @@ export function mount(el: Element) {
     el.addEventListener("click", () => {
       const t = doc.getElementById(scrollBy);
       const smooth = !win.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-      t?.scrollBy?.({ left: (Number(attr("data-scroll-step")) || 1) * t.clientWidth, behavior: smooth ? "smooth" : "auto" });
+      t?.scrollBy?.({ left: (Number(attr("data-scroll-step")) || 1) * t.clientWidth * inlineSign(t), behavior: smooth ? "smooth" : "auto" });
     });
   }
 

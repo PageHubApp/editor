@@ -283,4 +283,13 @@ describe("the canvas gives a detail page a sample row", () => {
     const html = await defaultCanvasRender(e)(e.state, F);
     assert.match(html, /<h1[^>]*>Fern pot<\/h1>/);
   });
+
+  it("a site in a right-to-left language gets a right-to-left canvas; any other gets no <html> tag", async () => {
+    const canvas = async (site: string) => {
+      const e = pageEditor({ [F]: `<h1>x</h1>`, "site.json": site }, [liquidKit()]);
+      return defaultCanvasRender(e)(e.state, F);
+    };
+    assert.match(await canvas('{"lang":"he"}'), /^<html dir="rtl">/);
+    for (const other of ['{"lang":"pt-BR"}', "{}", '{"lang":']) assert.doesNotMatch(await canvas(other), /<html/);
+  });
 });

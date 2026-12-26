@@ -11,6 +11,8 @@
  * on the page wins. The colours are the site's theme tokens (`--color-primary`, `--color-base-content`). Controls the
  * author placed are never styled here.
  */
+import { inlineSign } from "../direction";
+
 const STYLE_ID = "ph-carousel-style";
 const FG = "var(--color-base-content, var(--base-content, currentColor))";
 const ACCENT = "var(--color-primary, var(--primary, currentColor))";
@@ -29,6 +31,7 @@ const CSS = [
   `${rule(ARROWS)}{display:inline-flex;align-items:center;justify-content:center;width:2.25rem;height:2.25rem;padding:0;border:1px solid color-mix(in oklab,${FG} 18%,transparent);border-radius:9999px;cursor:pointer;color:${FG};background:color-mix(in oklab,${FG} 6%,transparent);transition:background-color .2s}`,
   `${rule("[data-carousel-prev]:hover,[data-carousel-next]:hover")}{background:color-mix(in oklab,${FG} 14%,transparent)}`,
   `${NAV} :where(svg){width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}`,
+  `${NAV} :where(svg:dir(rtl)){transform:scaleX(-1)}`,
   `${rule(":focus-visible")}{outline:2px solid ${ACCENT};outline-offset:2px}`,
   `${OVER}{position:absolute;padding:0;pointer-events:none;z-index:2}`,
   `${OVER} :where([data-carousel-dots]){position:absolute;bottom:1rem;left:50%;transform:translateX(-50%);pointer-events:auto}`,
@@ -36,8 +39,8 @@ const CSS = [
   `${OVER} button:where([data-carousel-dot][aria-current="true"]){background:#fff}`,
   `${OVER} button:where(${ARROWS}){position:absolute;top:50%;transform:translateY(-50%);pointer-events:auto;color:#fff;background:rgb(0 0 0/.35);border-color:rgb(255 255 255/.35)}`,
   `${OVER} button:where([data-carousel-prev]:hover,[data-carousel-next]:hover){background:rgb(0 0 0/.55)}`,
-  `${OVER} button:where([data-carousel-prev]){left:1rem}`,
-  `${OVER} button:where([data-carousel-next]){right:1rem}`,
+  `${OVER} button:where([data-carousel-prev]){inset-inline-start:1rem}`,
+  `${OVER} button:where([data-carousel-next]){inset-inline-end:1rem}`,
   `@media (prefers-reduced-motion:reduce){${rule("*")}{transition:none}}`,
 ].join("\n");
 const CHEVRON = { prev: "M15 6l-6 6l6 6", next: "M9 6l6 6l-6 6" };
@@ -62,17 +65,20 @@ export function mount(el: Element) {
     b.addEventListener("click", onClick);
     return b;
   };
+  const sign = inlineSign(track);
+  /** The `scrollLeft` that puts a slide's start edge at the track's (right to left: its right edge, a negative number). */
+  const at = (s: HTMLElement) => (sign === 1 ? s.offsetLeft - track.offsetLeft : s.offsetLeft + s.offsetWidth - (track.offsetLeft + track.offsetWidth));
   const current = () => {
     const x = track.scrollLeft;
     let best = 0;
-    slides().forEach((s, i) => Math.abs(s.offsetLeft - track.offsetLeft - x) < Math.abs(slides()[best]!.offsetLeft - track.offsetLeft - x) && (best = i));
+    slides().forEach((s, i) => Math.abs(at(s) - x) < Math.abs(at(slides()[best]!) - x) && (best = i));
     return best;
   };
   const go = (i: number) => {
     const s = slides();
     const t = s[wrap ? (i + s.length) % s.length : Math.max(0, Math.min(s.length - 1, i))];
     if (!t) return;
-    const left = t.offsetLeft - track.offsetLeft;
+    const left = at(t);
     const smooth = !win.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     track.scrollTo ? track.scrollTo({ left, behavior: smooth ? "smooth" : "auto" }) : (track.scrollLeft = left);
   };

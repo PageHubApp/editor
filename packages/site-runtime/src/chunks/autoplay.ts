@@ -1,3 +1,4 @@
+import { inlineSign } from "../direction";
 import { parseDuration } from "../duration";
 
 /** `data-autoplay="5s"` on a scroll-snap track: step one item per tick, wrap at the end. */
@@ -14,8 +15,8 @@ export function mount(el: Element) {
     if (win.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const [a, b] = [track.children[0] as HTMLElement | undefined, track.children[1] as HTMLElement | undefined];
     if (!a) return;
-    const step = (b ? b.offsetLeft - a.offsetLeft : 0) || a.offsetWidth;
-    const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 1;
+    const step = (b ? b.offsetLeft - a.offsetLeft : 0) || a.offsetWidth * inlineSign(track);
+    const atEnd = Math.abs(track.scrollLeft) + track.clientWidth >= track.scrollWidth - 1;
     track.scrollLeft = atEnd ? 0 : track.scrollLeft + step;
   }, ms);
 }

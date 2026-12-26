@@ -1,3 +1,4 @@
+import { inlineSign } from "../direction";
 import { parseDuration } from "../duration";
 
 /**
@@ -45,22 +46,23 @@ export function mount(el: Element) {
     let target = 0;
     let raf = 0;
     const horiz = horizontal;
+    const sign = horiz ? inlineSign(box) : 1; // positions and distances below run from the start edge, 0 to max
     const frame = () => {
-      const pos = horiz ? box.scrollLeft : box.scrollTop;
+      const pos = horiz ? box.scrollLeft * sign : box.scrollTop;
       const next = pos + (target - pos) * smooth;
-      horiz ? (box.scrollLeft = next) : (box.scrollTop = next);
+      horiz ? (box.scrollLeft = next * sign) : (box.scrollTop = next);
       raf = Math.abs(target - next) > 0.5 ? win.requestAnimationFrame(frame) : 0;
     };
     box.addEventListener(
       "wheel",
       (e) => {
         const w = e as WheelEvent;
-        const d = horiz && Math.abs(w.deltaY) >= Math.abs(w.deltaX) ? w.deltaY : horiz ? w.deltaX : w.deltaY;
+        const d = horiz && Math.abs(w.deltaY) >= Math.abs(w.deltaX) ? w.deltaY : horiz ? w.deltaX * sign : w.deltaY;
         const max = horiz ? box.scrollWidth - box.clientWidth : box.scrollHeight - box.clientHeight;
-        const cur = horiz ? box.scrollLeft : box.scrollTop;
+        const cur = horiz ? box.scrollLeft * sign : box.scrollTop;
         if (max <= 0 || (d < 0 && cur <= 0) || (d > 0 && cur >= max)) return;
         e.preventDefault();
-        if (!smooth || reduce()) return void (horiz ? (box.scrollLeft += d) : (box.scrollTop += d));
+        if (!smooth || reduce()) return void (horiz ? (box.scrollLeft += d * sign) : (box.scrollTop += d));
         target = Math.min(Math.max((raf ? target : cur) + d, 0), max);
         raf ||= win.requestAnimationFrame(frame);
       },

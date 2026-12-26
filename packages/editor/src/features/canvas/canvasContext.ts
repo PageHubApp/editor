@@ -9,7 +9,7 @@ import { createContext, useContext } from "react";
 import type { EditorState, Path, Store } from "@pagehub/engine";
 import { createRendererFromConfiguration, type HostProviders } from "@pagehub/engine/render";
 import { PLACEHOLDER_IMAGE } from "@pagehub/engine/host";
-import { renderCanvas, splitThemeFonts, fontHeadTags, type LocalFonts } from "@pagehub/engine/canvas";
+import { renderCanvas, splitThemeFonts, fontHeadTags, langDir, type LocalFonts } from "@pagehub/engine/canvas";
 import type { CanvasHost } from "./canvasHost";
 import { sampleRequest } from "./sampleParams";
 import { canvasOf } from "./canvasState";
@@ -118,6 +118,16 @@ function knownZone(tz: string | null | undefined): string | undefined {
   }
 }
 
+/** The site's language (`site.json` `lang`); undefined while the file is missing or half-typed. */
+function siteLang(state: EditorState): string | undefined {
+  try {
+    const lang = JSON.parse(state.files.get("site.json") ?? "{}")?.lang;
+    return typeof lang === "string" ? lang : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** The default: the core's configuration (tags, filters, data sources) over `editor.data`, styled by the host's `canvasHost`. */
 export function defaultCanvasRender(store: Store, canvasHost: CanvasHost | null = null): CanvasRender {
   const a = assetsOf(store, canvasHost);
@@ -157,7 +167,9 @@ export function defaultCanvasRender(store: Store, canvasHost: CanvasHost | null 
     html = html.replace(/(<img\b[^>]*\bsrc=)(""|'')/g, `$1"${PLACEHOLDER_IMAGE}"`);
     const { css: theme, urls: fontUrls } = splitThemeFonts(store.state.files.get("theme.css") ?? "");
     const fonts = await localFontsFor(a, fontUrls);
+    // The fragment has no <html> of its own; the parser puts this one's attribute on the canvas root.
     return (
+      (langDir(siteLang(state)) === "rtl" ? `<html dir="rtl">` : "") +
       fontHeadTags(fontUrls, fonts) +
       (css ? `<style id="site-css">${css}</style>` : "") +
       (theme ? `<style id="site-theme">${theme}</style>` : "") +
