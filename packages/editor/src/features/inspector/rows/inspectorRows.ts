@@ -44,6 +44,8 @@ export interface RowDef {
   whenPositioned?: boolean;
   /** Shown only on elements with this tag (a container row that belongs to one tag). */
   whenTag?: string;
+  /** Shown only on a box whose form can keep its answer private. */
+  whenPrivateForm?: boolean;
   /** Help text (the "+" tooltip). */
   help: string;
 }
@@ -131,7 +133,7 @@ const PARTS: Readonly<Record<string, readonly string[]>> = {
 
 const LABELS: Readonly<Record<string, string>> = {
   color: "Color", background: "Background", bgImage: "Image", bgVideo: "Video", bgPattern: "Pattern", borderRadius: "Radius", className: "Classes",
-  formName: "Name",
+  formName: "Name", "form-control.private": "Encrypt answer",
   "image.src": "Source", alt: "Description",
   "effects.transform": "Transform", "hover.background": "Background", "hover.textColor": "Text color", "hover.border": "Border",
   layoutPreset: "Layout", typographyPreset: "Text style", "preset-items": "Items", zIndex: "Stack order",
@@ -194,6 +196,7 @@ export function inspectorRows(): readonly RowDef[] {
       ...b,
       ...(e.key === "inset" ? { whenPositioned: true } : {}),
       ...(e.key === "details.open" ? { whenTag: "details" } : {}),
+      ...(e.key === "form-control.private" ? { whenPrivateForm: true } : {}),
       help: e.does,
     } satisfies RowDef;
   });

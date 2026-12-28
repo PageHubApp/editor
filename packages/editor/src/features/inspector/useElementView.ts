@@ -10,6 +10,7 @@ import { classGroupsFacet } from "@pagehub/engine/kits";
 import { useEditorState } from "../../react/bindings";
 import type { RowDef } from "./rows/inspectorRows";
 import { wrapperOf, WRAPPER_ROWS } from "../liquid/markup";
+import { privateFormOf } from "./controls/element/privateBoxes";
 import type { ElementView } from "./rowRules";
 
 const POSITIONED = new Set(["relative", "absolute", "fixed", "sticky"]);
@@ -39,6 +40,7 @@ export function elementView(h: NodeHandle, groups: ReadonlyMap<string, ClassGrou
     hidden: new Set(spec.hide ?? []),
     componentTitles: spec.sections ?? [],
     positioned: classes.some((c) => POSITIONED.has(splitClass(c)[1])),
+    privateForm: !!privateFormOf(h),
     items: !!spec.items && !!h.parent(),
     hasValue: (row) => rowHasValue(row, h, groups),
   };

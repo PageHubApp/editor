@@ -20,6 +20,7 @@ import { FORM_TAGS } from "./element/formMarkup";
 import { FormElementLabelControl, FormElementOptionsControl, FormElementTagControl } from "./element/FormElementControls";
 import { IconValueControl } from "./element/IconValueControl";
 import { MapPathLabelControl, MapPointDescriptionControl, MapPointTitleControl } from "./element/MapControls";
+import { PrivateAnswerControl } from "./element/PrivateAnswerControl";
 import { TextValueControl } from "./element/TextValueControl";
 import { VideoProviderControl } from "./element/VideoProviderControl";
 import { VideoSourceControl } from "./element/VideoSourceControl";
@@ -55,6 +56,7 @@ export function elementControlFor(id: string, handle: NodeHandle): FC<ElementCon
   if ((id === "tagName" || id === "options" || id === "form-control.label") && (FORM_TAGS as readonly string[]).includes(liveTag(handle))) {
     return id === "tagName" ? FormElementTagControl : id === "options" ? FormElementOptionsControl : FormElementLabelControl;
   }
+  if (id === "form-control.private") return PrivateAnswerControl;
   // Map children: a pin's title / description and a route's label live in the element's inner text.
   // These rows only appear on a MapPoint / MapPath, so no tag gate is needed.
   if (id === "map-pin.title") return MapPointTitleControl;

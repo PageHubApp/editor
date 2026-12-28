@@ -24,6 +24,8 @@ export interface ElementView {
   tag?: string;
   hasValue(row: RowDef): boolean;
   positioned: boolean;
+  /** A form box whose answer can be encrypted (`privateFormOf`). */
+  privateForm: boolean;
   /** The element has an Items template (preset `addChild`) and isn't the page root. */
   items: boolean;
   /** Component-tab section titles (element definition `inspector.sections`). */
@@ -53,6 +55,7 @@ export function rowEligible(row: RowDef, el: ElementView): boolean {
   if (!c.includes("*") && !(el.type && c.includes(el.type))) return false;
   if (row.hideKey && el.hidden.has(row.hideKey)) return false;
   if (row.whenPositioned && !el.positioned) return false;
+  if (row.whenPrivateForm && !el.privateForm) return false;
   if (row.whenTag && el.tag !== row.whenTag) return false;
   if (row.section === "preset-items" && !el.items) return false;
   return true;

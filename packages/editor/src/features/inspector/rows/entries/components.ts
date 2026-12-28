@@ -90,6 +90,7 @@ export const componentEntries: PropEntry[] = [
   at("form-control.type", "form-control", C, "Input type: text, email, number, select, textarea, checkbox, radio ...", "tag + `type` attribute", 'attr("type", t.enum(["text","email","number","search","tel","url","password","checkbox","radio"])) + tagName(["input","select","textarea"])'),
   nt("options", "form-control", C, "Select / radio options.", "child `<option value>` elements", "text()"),
   at("required", "form-control", C, "Must be filled.", "`required`", 'attr("required", t.boolean())'),
+  nt("form-control.private", "form-control", C, "Encrypt this answer: it stays out of emails and webhooks, and an owner opens it with a code.", "the box's name in the form tag's `private: 'license_number'` list", "text()"),
   at("disabled", "form-control", C, "Disabled field.", "`disabled`", 'attr("disabled", t.boolean())'),
   at("readOnly", "form-control", C, "Read-only field.", "`readonly`", 'attr("readonly", t.boolean())'),
   at("defaultChecked", "form-control", C, "Pre-checked.", "`checked`", 'attr("checked", t.boolean())'),
