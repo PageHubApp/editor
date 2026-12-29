@@ -45,10 +45,21 @@ test("rules: the registry comes from the configured tags and filters (unknown-ta
   const badge = defineFilter({ name: "badge", returns: "html", describe: "A badge.", args: [], run: (v) => `<b>${v}</b>` });
   const src = `{{ a | shout }}\n{{ a | badge | raw }}\n{{ a | shout | raw }}\n{% foo %}\n{% include 'x' %}\n{% map lat: 1, lng: 2 %}{% endmap %}\n`;
   const e = await createEditor({ storage: { [P]: src }, extensions: [htmlKit(), liquidKit(), shout, badge] });
-  const errs = e.diagnostics.filter((d) => d.severity === "error").map((d) => `${d.rule}@${src.slice(0, d.range.start).split("\n").length}`);
-  assert.deepEqual(errs.sort(), ["raw-only-trusted@3", "unknown-tag@4", "unknown-tag@5"]);
+  const at = (severity: string) => e.diagnostics.filter((d) => d.severity === severity).map((d) => `${d.rule}@${src.slice(0, d.range.start).split("\n").length}`).sort();
+  assert.deepEqual(at("error"), ["unknown-tag@4", "unknown-tag@5"]);
+  assert.deepEqual(at("warning"), ["raw-only-trusted@3"]);
   const plain = await createEditor({ storage: { [P]: src } });
   assert.ok(plain.diagnostics.some((d) => d.rule === "unknown-filter" && d.message.includes("shout")));
+});
+
+test("rules on save: a page that prints a collection's rich text with | raw saves, with a warning", async () => {
+  const src = `{% assign b = collections.book | first %}\n<div class="letter">{{ b.letter | raw }}</div>\n`;
+  const e = await createEditor({ storage: { [P]: src }, extensions: [htmlKit(), liquidKit()] });
+  e.dispatch((tr) => tr.setAttr(e.find(P, "div")[0]!, "class", "letter text-center"));
+  const r = await e.save();
+  assert.deepEqual(r.blocked, []);
+  assert.equal((await e.storage.read(P))!.text, src.replace(`"letter"`, `"letter text-center"`));
+  assert.deepEqual(e.diagnostics.map((d) => [d.rule, d.severity]), [["raw-only-trusted", "warning"]]);
 });
 
 test("rules: an editor configured without kits runs no rules", async () => {

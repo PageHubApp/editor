@@ -86,8 +86,13 @@ export const noLiquidTagInScript = defineRule({
   }),
 });
 
+/**
+ * A warning, never a blocked save: a collection's rich-text field prints with `| raw`, and nothing in the source says
+ * which fields are rich text. Other writers (`lint()`) accept the same file, so an error here would make a page they
+ * wrote impossible to save in the editor.
+ */
 export const rawOnlyTrusted = defineRule({
-  meta: { id: "raw-only-trusted", severity: "error", description: "| raw only directly after a trusted-HTML filter, or on a section setting of a trusted-HTML type." },
+  meta: { id: "raw-only-trusted", severity: "warning", description: "| raw only directly after a trusted-HTML filter, or on a section setting of a trusted-HTML type." },
   create(ctx) {
     let htmlSettings: Set<string> | undefined;
     const settingIds = () => (htmlSettings ??= new Set(inputSettings(readSchema(ctx.source).schema ?? { name: "" }).filter((s) => HTML_SETTING_TYPES.has(s.type)).map((s) => s.id)));
