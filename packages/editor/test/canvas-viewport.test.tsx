@@ -1,3 +1,4 @@
+import { liquidKit } from "@pagehub/engine/kits";
 import "./setup.ts";
 import { describe, it, afterEach } from "node:test";
 import assert from "node:assert/strict";
@@ -345,7 +346,7 @@ describe("canvas overlays: chips and badges", () => {
   });
 
   it("lint badge: a 12px dot at the element's top-left −6px (red = error, yellow = warning), always shown; hover lists the issues; Fix applies the rule's fix", async () => {
-    const e = canvasEditor({ "index.liquid": '<main>\n  <img src="/b.png" class="w-10">\n  <p data-edit-src="x#1">Hi</p>\n</main>\n' });
+    const e = canvasEditor({ "index.liquid": '<main>\n  <img src="/b.png" class="w-10">\n  <p data-edit-src="x#1">Hi</p>\n  <b {% if show %}title="B"{% endif %}>B</b>\n</main>\n' }, [liquidKit()]);
     const { r, doc } = await mountCanvas(e);
     cleanup = r.unmount;
     setRect(r.get("[data-canvas-frame]"), { left: 0, top: 0, width: 1000, height: 800 });
@@ -361,9 +362,9 @@ describe("canvas overlays: chips and badges", () => {
     await fireIn(warn.parentElement!, "mouseover");
     assert.match(r.get("[data-lint-card]").textContent!, /alt/i);
     await fireIn(warn.parentElement!, "mouseout");
-    await fireIn(r.get('[data-lint-dot="error"]').parentElement!, "mouseover");
+    await fireIn(r.all('[data-lint-dot="warning"]')[1]!.parentElement!, "mouseover");
     await r.click(r.get("[data-lint-fix]"));
-    assert.equal(e.text(), '<main>\n  <img src="/b.png" class="w-10">\n  <p>Hi</p>\n</main>\n');
+    assert.equal(e.text(), '<main>\n  <img src="/b.png" class="w-10">\n  <p>Hi</p>\n  <b {% if show %}title="B"{% endif %}>B</b>\n</main>\n');
     e.undo();
     assert.match(e.text(), /data-edit-src="x#1"/, "one undo step");
     await rendered(r, 3); // let the re-renders settle before unmount

@@ -2,6 +2,7 @@
  * Canvas test helpers: happy-dom with iframe documents enabled, an editor with the canvas kit,
  * and waits for the frame's render. Import `./setup.ts` first.
  */
+import type { Extension } from "@pagehub/engine";
 import { mock } from "node:test";
 import { act } from "react";
 import { htmlKit, tailwindKit } from "@pagehub/engine/kits";
@@ -27,8 +28,8 @@ export const PAGE =`<main class="flex flex-col gap-4 p-4">
 `;
 export const HEADER = `<header class="p-2"><a href="/">Home</a></header>\n`;
 
-export function canvasEditor(files: Record<string, string> = { "index.liquid": PAGE, "partials/header.liquid": HEADER }): TestEditor {
-  return createTestEditor({ files, extensions: [htmlKit(), tailwindKit(), editorKit(), canvasKit()], data: { items: ["a", "b", "c"], show: true } });
+export function canvasEditor(files: Record<string, string> = { "index.liquid": PAGE, "partials/header.liquid": HEADER }, more: Extension[] = []): TestEditor {
+  return createTestEditor({ files, extensions: [htmlKit(), tailwindKit(), editorKit(), canvasKit(), ...more], data: { items: ["a", "b", "c"], show: true } });
 }
 
 export const frameEl = (r: Rendered) => r.container.querySelector("[data-canvas-frame]") as HTMLIFrameElement;

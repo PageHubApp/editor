@@ -72,6 +72,15 @@ test("rules on save: a page whose JSON script is written by a Liquid loop saves,
   assert.ok(e.diagnostics.every((d) => d.rule === "no-liquid-tag-in-script" && d.severity === "warning"));
 });
 
+test("rules on save: a note for the AI, a name filled in by Liquid and an unknown data-edit-* attribute never block the save", async () => {
+  const src = `<p data-edit-name="Photo {{ forloop.index }}" data-edit-mood="calm">x</p>\n`;
+  const e = await createEditor({ storage: { [P]: src }, extensions: [htmlKit(), liquidKit()] });
+  e.dispatch((tr) => tr.setAttr(e.find(P, "p")[0]!, "data-edit-note", "Swap once the page exists."));
+  const r = await e.save();
+  assert.deepEqual(r.blocked, []);
+  assert.match((await e.storage.read(P))!.text, /data-edit-name="Photo \{\{ forloop\.index \}\}" data-edit-mood="calm" data-edit-note="Swap once the page exists\."/);
+});
+
 test("rules: an editor configured without kits runs no rules", async () => {
   const e = await createEditor({ storage: { [P]: `<img src="a">` }, extensions: [onBatchComplete("noop", () => {})] });
   assert.deepEqual(e.diagnostics, []);

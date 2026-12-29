@@ -24,6 +24,8 @@ export const EDIT_ATTRIBUTES = {
   block: "data-edit-block",
   /** Label in layers / outline. */
   name: "data-edit-name",
+  /** The author's note to the AI about this element (the inspector's "Notes for AI"). Any text. */
+  note: "data-edit-note",
   /** Canvas-only source offset (`<file>#<offset>`); never stored. */
   src: "data-edit-src",
   /**
@@ -67,6 +69,8 @@ export function validateEditAttribute(name: string, value: string): string | nul
       return /^[a-z0-9][a-z0-9-]*$/.test(value) ? null : `${name} must be a block slug`;
     case EDIT_ATTRIBUTES.name:
       return value.trim() ? null : `${name} must not be empty`;
+    case EDIT_ATTRIBUTES.note:
+      return null;
     case EDIT_ATTRIBUTES.src:
     case EDIT_ATTRIBUTES.row:
     case EDIT_ATTRIBUTES.field:

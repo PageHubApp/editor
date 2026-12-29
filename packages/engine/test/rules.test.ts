@@ -97,7 +97,10 @@ test("raw-only-trusted", () => {
 
 test("editor-attr-value", () => {
   RuleTester.run(security.editorAttrValue, {
-    valid: [`<p data-edit-id="abc123" data-editable="text" data-edit-lock="drag delete">x</p>`],
+    valid: [
+      `<p data-edit-id="abc123" data-editable="text" data-edit-lock="drag delete">x</p>`,
+      `<p data-edit-note="Hours are 8 to 6. Keep it short.">x</p>`,
+    ],
     invalid: [
       { code: `<p data-edit-id="NOPE">x</p>`, errors: 1, output: null },
       { code: `<p data-editable="video">x</p>`, errors: 1 },

@@ -526,6 +526,7 @@ includeTagFor
 includeTarget
 instrumentFile
 instrumentFiles
+langDir
 parseEditSrc
 parseFontFaces
 renderCanvas

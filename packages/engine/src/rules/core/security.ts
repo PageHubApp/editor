@@ -126,8 +126,12 @@ export const rawOnlyTrusted = defineRule({
 /** Attributes only the canvas copy carries; stored, they are removed by the fix. */
 const CANVAS_ONLY = new Set<string>([EDIT_ATTRIBUTES.src, EDIT_ATTRIBUTES.row, EDIT_ATTRIBUTES.field]);
 
+/**
+ * A warning, never a blocked save: publishing strips these attributes, so a bad one can't break the page, and other
+ * writers (`lint()`) accept it. The canvas-only ones are still removed on save.
+ */
 export const editorAttrValue = defineRule({
-  meta: { id: "editor-attr-value", severity: "error", fixKind: "sanitize", description: "data-edit-* and data-editable attributes must carry valid values; data-edit-src, -row and -field are never stored." },
+  meta: { id: "editor-attr-value", severity: "warning", fixKind: "sanitize", description: "data-edit-* and data-editable attributes must carry valid values; data-edit-src, -row and -field are never stored." },
   create: (ctx) => ({
     Element(el: ElementNode) {
       for (const a of attrsOf(el)) {
