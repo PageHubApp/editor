@@ -62,6 +62,16 @@ test("rules on save: a page that prints a collection's rich text with | raw save
   assert.deepEqual(e.diagnostics.map((d) => [d.rule, d.severity]), [["raw-only-trusted", "warning"]]);
 });
 
+test("rules on save: a page whose JSON script is written by a Liquid loop saves, the script unchanged", async () => {
+  const src = `<p>x</p>\n<script type="application/json" id="cal">[{% for n in item.calendar %}{"a":{% if n.available %}1{% else %}0{% endif %}}{% unless forloop.last %},{% endunless %}{% endfor %}]</script>\n`;
+  const e = await createEditor({ storage: { [P]: src }, extensions: [htmlKit(), liquidKit()] });
+  e.dispatch((tr) => tr.setAttr(e.find(P, "p")[0]!, "class", "lead"));
+  const r = await e.save();
+  assert.deepEqual(r.blocked, []);
+  assert.equal((await e.storage.read(P))!.text, src.replace("<p>", `<p class="lead">`));
+  assert.ok(e.diagnostics.every((d) => d.rule === "no-liquid-tag-in-script" && d.severity === "warning"));
+});
+
 test("rules: an editor configured without kits runs no rules", async () => {
   const e = await createEditor({ storage: { [P]: `<img src="a">` }, extensions: [onBatchComplete("noop", () => {})] });
   assert.deepEqual(e.diagnostics, []);

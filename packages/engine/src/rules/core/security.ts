@@ -71,8 +71,12 @@ export const noInlineJs = defineRule({
   }),
 });
 
+/**
+ * A warning, never a blocked save: a loop that writes a page's JSON data renders correctly, the editor keeps script
+ * text as written, and other writers (`lint()`) accept it.
+ */
 export const noLiquidTagInScript = defineRule({
-  meta: { id: "no-liquid-tag-in-script", severity: "error", description: "No {% %} inside <script> or <style>; outputs only in JSON scripts and {% style %}." },
+  meta: { id: "no-liquid-tag-in-script", severity: "warning", description: "No {% %} inside <script> or <style>; outputs only in JSON scripts and {% style %}." },
   create: (ctx) => ({
     HtmlRawNode(el: Extract<ElementNode, { type: NodeTypes.HtmlRawNode }>) {
       const name = elementName(el).toLowerCase();
