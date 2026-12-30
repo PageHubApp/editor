@@ -161,15 +161,14 @@ describe("keymap on the DOM", () => {
     assert.equal(press("Tab"), false, "no selection: Tab keeps moving focus");
   });
 
-  it("Backspace / Delete delete the selected node and select its parent; no confirmation, no text-editing", () => {
+  it("Backspace / Delete delete the selected node and leave nothing selected; no confirmation, no text-editing", () => {
     e.select(e.get("p"));
     assert.equal(press("Backspace", input()), false, "a field keeps Backspace");
     assert.ok(e.text().includes("World"));
     assert.equal(press("Backspace"), true);
     assert.ok(!e.text().includes("World"));
-    assert.equal(e.state.selection.handles[0], e.get("section"), "the parent is selected");
-    e.select([]);
-    assert.equal(press("Delete"), false, "nothing selected: not prevented");
+    assert.equal(e.state.selection.handles.length, 0, "the parent is not selected");
+    assert.equal(press("Delete"), false, "nothing selected: a second press is not handled");
   });
 
   it("Escape clears the selection when nothing is open, and keeps it while an overlay closes first", () => {

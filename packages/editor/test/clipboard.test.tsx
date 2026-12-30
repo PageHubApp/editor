@@ -132,7 +132,7 @@ describe("copy / duplicate / delete rules on the page", () => {
     assert.match(e.text(), /<p class="text-base">World<\/p>\s*<h1 class="text-xl">Hello<\/h1>/);
   });
 
-  it("Delete selects the parent, asks nothing, and a node the user is typing in dies without a stale write", () => {
+  it("Delete leaves nothing selected, asks nothing, and a node the user is typing in dies without a stale write", () => {
     mount();
     e.select(e.get("h1"));
     assert.ok(e.run("richtext.edit"));
@@ -140,7 +140,7 @@ describe("copy / duplicate / delete rules on the page", () => {
     assert.ok(e.run("element.remove"), "the toolbar button works while the text is open");
     assert.equal(richTextOf(e.state).editing, null, "the editing session ends with its node");
     assert.equal(e.find("index.liquid", "h1").length, 0);
-    assert.equal(e.state.selection.primary, e.get("section"));
+    assert.equal(e.state.selection.handles.length, 0);
     assert.equal(document.querySelector('[role="dialog"], [role="alertdialog"]'), null, "no confirmation");
   });
 });

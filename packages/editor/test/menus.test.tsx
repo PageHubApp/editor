@@ -72,6 +72,7 @@ describe("context menu", () => {
     await openAt();
     await r.click(item("element.remove"));
     assert.ok(!e.text().includes("World"));
+    e.select(e.get("h1"));
     await openAt();
     await r.click(item("selection.clear"));
     assert.equal(e.state.selection.handles.length, 0);

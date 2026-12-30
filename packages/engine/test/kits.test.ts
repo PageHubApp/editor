@@ -40,13 +40,13 @@ test("kits: duplicate (mod+d) inserts the copy after the node and selects it; on
   assert.equal(e.text(), PAGE);
 });
 
-test("kits: delete selects the parent; pass-through with nothing selected, in text, or on a locked node", () => {
+test("kits: delete leaves nothing selected; pass-through with nothing selected, in text, or on a locked node", () => {
   const e = ed();
   assert.equal(e.press("backspace").handled, false);
   e.select(e.get("h2"));
   assert.equal(e.press("delete", { ui: { textEditing: true } }).handled, false);
   assert.equal(e.press("backspace").handled, true);
-  assert.equal(e.state.selection.primary, e.get("section"));
+  assert.equal(e.state.selection.handles.length, 0);
   assert.ok(!e.text().includes("<h2>"));
   const l = ed({ [P]: `<div><p data-edit-lock="delete">x</p></div>` });
   l.select(l.get("p"));

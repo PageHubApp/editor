@@ -3,7 +3,8 @@
  * clipboard (copy / cut / paste as source text). Every command is pure: `can()` (no
  * `ctx.dispatch`) builds and validates the same edit and changes nothing, so a key whose
  * command can't run passes through. Selection follows: a duplicate / paste / insert
- * selects what it created, a remove selects the parent.
+ * selects what it created, a cut selects the parent (so a paste lands beside it), and a delete
+ * selects nothing, so pressing Delete again can't take the parent, then its parent, up to the whole page.
  */
 import { defineCommand, selectAfter, type CommandContext } from "../../commands/defineCommand";
 import { EDIT_ATTRIBUTES, validateEditAttribute } from "../../attributes/editAttributes";
@@ -18,7 +19,7 @@ import { setSelection } from "../../state/state";
 import type { InsertPoint } from "../../state/builder";
 import type { NodeHandle } from "../../state/handles";
 import type { TreeNode } from "../../parse/tree";
-import { copyable, isDocumentElement, removable } from "./access";
+import { copyable, deletable, isDocumentElement } from "./access";
 import { withPeerClasses } from "./peerInherit";
 import { clipboardFacet } from "./clipboard";
 import { CLASS_CLIPBOARD } from "./classClipboard";
@@ -210,11 +211,10 @@ export const removeElement = defineCommand({
   title: "Delete",
   run(ctx) {
     const h = primary(ctx);
-    if (!h || !removable(h)) return false;
-    const parent = h.parent();
+    if (!h || !deletable(h, ctx.registry)) return false;
     return edit(ctx, (tr) => {
       tr.remove(h);
-      tr.effect(setSelection, { handles: parent && parent.kind === "element" ? [parent] : [] });
+      tr.effect(setSelection, { handles: [] });
     });
   },
 });
@@ -258,7 +258,7 @@ export const cut = defineCommand({
   title: "Cut",
   run(ctx) {
     const h = copyable(ctx);
-    if (!h) return false;
+    if (!h || !deletable(h, ctx.registry)) return false;
     const text = withoutEditIds(snippetOf(ctx.state, h));
     const parent = h.parent();
     const ok = edit(ctx, (tr) => {

@@ -2,11 +2,11 @@
  * What the layers panel reads and runs. A row is an element or a Liquid block of the page file;
  * text, outputs and comments are content, not rows. Each row action is one command, so one undo
  * step: `layers.toggleHidden` (the `hidden` attribute, or a `hidden` class token being cleared),
- * `layers.remove` (refused under a `data-edit-lock` delete lock), renames through `attr.set`
+ * `layers.remove` (refused under a `data-edit-lock` delete lock, and on the file's only page), renames through `attr.set`
  * (`data-edit-name`), moves through `element.move` (the drop rules decide what is allowed).
  */
-import { EDIT_ATTRIBUTES, StateEffect, StateField, contributes, defineCommand, effectsOf, setSelection, type CommandContext, type EditorState, type ElementDef, type InsertPoint, type NodeHandle, type Store } from "@pagehub/engine";
-import { locked } from "@pagehub/engine/kits";
+import { EDIT_ATTRIBUTES, StateEffect, StateField, contributes, defineCommand, effectsOf, setSelection, type CommandContext, type EditorState, type ElementDef, type HandleRegistry, type InsertPoint, type NodeHandle, type Store } from "@pagehub/engine";
+import { deletable } from "@pagehub/engine/kits";
 import { readJSON, writeJSON } from "../../primitives/storage";
 import { nodeName } from "../../state/nodeName";
 
@@ -39,7 +39,7 @@ export const rowRole = (h: NodeHandle): RowRole => (h.kind === "element" && (h.t
 /** Hidden: the `hidden` attribute or a `hidden` class token. */
 export const isHidden = (h: NodeHandle): boolean => h.kind === "element" && (h.attr("hidden") !== undefined || h.classes().includes("hidden"));
 
-export const canRemove = (h: NodeHandle): boolean => h.alive && !locked(h, "delete");
+export const canRemove = (h: NodeHandle, registry: HandleRegistry | undefined): boolean => h.alive && deletable(h, registry);
 
 /** Siblings among the rows (the parent's rows, or the file's top level). */
 function rowSiblings(store: Store, h: NodeHandle): NodeHandle[] {
@@ -109,17 +109,16 @@ const layersToggleHidden = defineCommand<{ at: NodeHandle }>({
   },
 });
 
-/** Delete one row (any row, not only the selection); the parent element is selected after. */
+/** Delete one row (any row, not only the selection); nothing is selected after, like `element.remove`. */
 const layersRemove = defineCommand<{ at: NodeHandle }>({
   id: "layers.remove",
   title: "Delete",
   run(ctx, args) {
     const h = args?.at;
-    if (!h || !canRemove(h)) return false;
-    const parent = h.parent();
+    if (!h || !canRemove(h, ctx.registry)) return false;
     return apply(ctx, () => {
       ctx.tr.remove(h);
-      ctx.tr.effect(setSelection, { handles: parent && parent.kind === "element" ? [parent] : [] });
+      ctx.tr.effect(setSelection, { handles: [] });
     });
   },
 });

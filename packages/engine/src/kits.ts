@@ -6,7 +6,7 @@ export { HTML_ELEMENTS } from "./kits/html/elements";
 export { iconFilterOf, isIconImage, withIconRef, type IconFilterRef } from "./kits/html/iconFilter";
 export { HTML_COMMANDS, blockProvenanceFacet, type InsertArgs } from "./kits/html/commands";
 export { CLASS_CLIPBOARD, classClipboardFacet, storedClassClipboard, sharedClassClipboard, copyClasses, pasteClasses, type ClassClipboard } from "./kits/html/classClipboard";
-export { removable, copyable, isDocumentElement } from "./kits/html/access";
+export { removable, deletable, copyable, isDocumentElement } from "./kits/html/access";
 export { layoutClassesFacet, DEFAULT_LAYOUT_CLASSES, layoutClasses, roleOf, wrapperKind, type LayoutClasses, type AlignIntent, type AlignZone, type AlignAxis, type BesideSide, type SectionRole, type WrapperKind } from "./kits/html/dnd/layout";
 export { planBeside, type BesidePlan, type BesideLabel } from "./kits/html/dnd/beside";
 export type { DropTo } from "./kits/html/dnd/dropEdits";

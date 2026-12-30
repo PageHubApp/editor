@@ -145,7 +145,7 @@ export function LayerTree() {
             {...dropOf(indicator, h)}
             canMove={MOVES.reduce((m, k) => ({ ...m, [k]: canMoveRow(store, h, k, selected === h || armed === h) }), {} as Record<RowMove, boolean>)}
             onHover={() => setArmed(h)}
-            canDelete={canRemove(h)}
+            canDelete={canRemove(h, store.registry)}
             drag={row(h, depth)}
             onSelect={() => store.select(h)}
             onToggle={() => toggle(h)}

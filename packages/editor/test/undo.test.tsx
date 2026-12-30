@@ -41,7 +41,7 @@ describe("undo / redo", () => {
     const after = e.text();
     assert.ok(e.run("history.undo"));
     assert.equal(e.text(), before);
-    assert.equal(e.state.selection.primary, e.get("section"), "the parent the delete selected stays selected; nothing selected stays 'the page'");
+    assert.equal(e.state.selection.handles.length, 0, "the delete left nothing selected, and undo keeps it so");
     assert.ok(e.run("history.redo"));
     assert.equal(e.text(), after);
     assert.equal(e.state.field(historyField).done.length, 1);

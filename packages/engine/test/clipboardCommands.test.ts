@@ -25,16 +25,40 @@ test("copy rules: html, head, body and delete-locked elements can be neither cop
   assert.equal(e.press("backspace", { ui: { textEditing: true } }).handled, false, "typing keeps Backspace");
 });
 
-test("delete: one undo step, no confirmation, the parent is selected; a top-level node leaves nothing selected", () => {
+test("delete: one undo step, no confirmation, nothing is selected after", () => {
   const e = ed({ [P]: `<section>\n  <p>A</p>\n</section>\n<footer>F</footer>\n` });
   e.select(e.get("p"));
   assert.ok(e.run("element.remove"));
-  assert.equal(e.state.selection.primary, e.get("section"));
+  assert.equal(e.state.selection.handles.length, 0);
   assert.ok(e.undo());
   assert.ok(e.text().includes("<p>A</p>"));
   e.select(e.get("footer"));
   assert.ok(e.run("element.remove"));
-  assert.equal(e.state.selection.handles.length, 0, "no parent element: nothing is selected");
+  assert.equal(e.state.selection.handles.length, 0, "a top-level node too");
+});
+
+test("delete: pressing Delete again and again removes one element, never its parents up to the whole page", () => {
+  const page = `<main>\n  <article>\n    <section>\n      <div><h1>A</h1><p>B</p></div>\n    </section>\n  </article>\n</main>\n`;
+  const e = ed({ [P]: page });
+  e.select(e.get("p"));
+  assert.equal(e.press("backspace").handled, true);
+  const once = e.text();
+  for (let i = 0; i < 6; i++) assert.equal(e.press("backspace").handled, false);
+  assert.equal(e.text(), once);
+  assert.ok(once.includes("<h1>A</h1>") && !once.includes("<p>B</p>"));
+});
+
+test("delete: a file's only page can't be deleted or cut, but can be copied; with two pages, one can go", () => {
+  const one = ed({ [P]: `<main><p>A</p></main>\n` });
+  one.select(one.get("main"));
+  assert.equal(one.can("element.remove"), false);
+  assert.equal(one.can("element.cut"), false);
+  assert.equal(one.can("element.copy"), true);
+  assert.equal(one.can("element.duplicate"), true);
+  const two = ed({ [P]: `<main><p>A</p></main>\n<main><p>B</p></main>\n` });
+  two.select(two.find(P, "main")[0]!);
+  assert.ok(two.run("element.remove"));
+  assert.equal(two.find(P, "main").length, 1);
 });
 
 test("delete: removing an element that renders a partial leaves the partial file and the other instances alone", () => {

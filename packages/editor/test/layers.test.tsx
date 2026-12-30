@@ -168,7 +168,8 @@ describe("layers tree", () => {
     assert.ok(rowOf("Text", 1).querySelector("[data-layer-actions]")!.className.includes("group-hover:opacity-100"));
     await r.click(action(rowOf("Text", 1), "delete"));
     assert.equal(e.text(), `<main>\n  <p data-edit-lock="delete">Keep</p>\n</main>\n`);
-    assert.equal(e.state.selection.primary?.tag, "main");
+    assert.equal(e.state.selection.handles.length, 0, "nothing is selected after a delete");
+    assert.equal(action(rowOf("Page"), "delete"), null, "the file's only page has no trash");
   });
 
   it("lint issues → a dot (red for an error), the messages in its tooltip", async () => {
