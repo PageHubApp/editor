@@ -41,6 +41,7 @@ export function elementView(h: NodeHandle, groups: ReadonlyMap<string, ClassGrou
     componentTitles: spec.sections ?? [],
     positioned: classes.some((c) => POSITIONED.has(splitClass(c)[1])),
     privateForm: !!privateFormOf(h),
+    fileBox: h.kind === "element" && h.tag === "input" && h.attr("type") === "file",
     items: !!spec.items && !!h.parent(),
     hasValue: (row) => rowHasValue(row, h, groups),
   };

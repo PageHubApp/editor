@@ -379,6 +379,15 @@ A native post (no fetch path took it) marks the form `aria-busy` and drops furth
 
 `data-steps` on a form shows its `[data-step]` children (siblings) one at a time. `data-step-next` checks the step on screen, then moves on; `data-step-back` goes back. Outside the steps, Back is hidden on the first one, and Next gives way to the submit button on the last. `data-step-if` leaves a step out unless it holds (the `data-state-show` syntax, usually `field:<name>=<value>`): its fields are disabled, so they aren't required, sent or counted. `data-steps="auto"` also moves on when a pointer picks a radio in a step that asks nothing else. `data-step-label` prints "Step 2 of 4" (its value can be another wording with `{n}` and `{total}`) and `data-step-progress` fills a `<progress>`. Hide the later steps before the runtime loads with `@media (scripting:enabled){form[data-steps]:not([data-steps-on]) [data-step]~[data-step]{display:none}}`.
 
+A form with an `<input type="file">` needs no attribute (`files` chunk). On submit the runtime asks `<action>/upload` for a place for each picked file, sends the files there, then submits the form with their tickets in `_ph_files` and without the files. The submit button counts up in percent; a refusal shows above it in `[data-file-error]`. Off in the editing canvas. The chunk loads for a `type` of `file`.
+
+```html
+<form method="post" action="/submit" data-form-id="f0123456789ab">
+  <input type="file" name="artwork" accept=".pdf,.ai,image/*" multiple>
+  <button type="submit">Send</button>
+</form>
+```
+
 `data-calc` is a number or word worked out from the form's answers. On a hidden input it is sent with the form, and later formulas can use its `name`; any other element shows it. A name is a field's `name` (`roof-size` is written `roof_size`); a choice also has `<name>_amount` (the `data-amount` of what's picked, added up) and `<name>_count`, a date `<name>_days`. The language is arithmetic, comparisons, `a ? b : c`, `round`, `min`, `max`, `ceil`, `floor` and `most(a, b, c)` (the answer picked most). `data-calc-format` is `money` (with `data-currency` on it or a parent, default USD) or `percent`. `field:<name>` reads a formatted field as its plain number. It runs in the visitor's browser: show it, never charge it. A form with a `data-calc` keeps its answers after a fetch send, so the result can be shown then.
 
 ```html

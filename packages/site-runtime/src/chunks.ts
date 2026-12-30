@@ -1,6 +1,6 @@
 import type { RuntimeConfig } from "./config";
 
-export type ChunkName = "cart" | "cart-items" | "autoplay" | "animate" | "track" | "scrollspy" | "invokers" | "form" | "map" | "fit-text" | "scroll-effect" | "scroll-motion" | "video-bg" | "overflow" | "carousel" | "state" | "state-view" | "state-compute" | "chat" | "on" | "show" | "refetch" | "actions" | "lightbox" | "date-range" | "steps" | "calc" | "agent";
+export type ChunkName = "cart" | "cart-items" | "autoplay" | "animate" | "track" | "scrollspy" | "invokers" | "form" | "map" | "fit-text" | "scroll-effect" | "scroll-motion" | "video-bg" | "overflow" | "carousel" | "state" | "state-view" | "state-compute" | "chat" | "on" | "show" | "refetch" | "actions" | "lightbox" | "date-range" | "steps" | "calc" | "files" | "agent";
 
 /** What a lazy chunk exports. `init` runs once after load; `mount` runs for every matching element, including ones added later. */
 export interface ChunkModule {
@@ -37,6 +37,7 @@ export const CHUNK_SELECTORS: Record<ChunkName, string> = {
   "date-range": "[data-date-range]",
   steps: "[data-steps]",
   calc: "[data-calc]",
+  files: '[type="file"]',
   // WebMCP tools: only on a browser with a model context (`core.ts` checks before loading it).
   agent: "form[toolname],[data-ph-agent]",
 };

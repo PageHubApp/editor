@@ -15,10 +15,10 @@ export function privateNames(form: NodeHandle): string[] {
 /** A name the form tag can list: written in the page, and free of what would end the list or the string. */
 const listable = (name: string | undefined): name is string => !!name && !/[{},'"]/.test(name);
 
-/** The form a box can be private in, or null: a named box in a `{% form %}` that goes to the inbox. */
+/** The form a box can be private in, or null: a named box in a `{% form %}` that goes to the inbox. Files can't be encrypted. */
 export function privateFormOf(box: NodeHandle): NodeHandle | null {
   if (!box.alive || box.kind !== "element" || !listable(box.attr("name") ?? undefined)) return null;
-  if (["hidden", "submit", "button", "reset", "image"].includes(box.attr("type") ?? "")) return null;
+  if (["hidden", "submit", "button", "reset", "image", "file"].includes(box.attr("type") ?? "")) return null;
   let p = box.parent();
   while (p && !(p.kind === "liquid-block" && p.tag === "form")) p = p.parent();
   // A form that writes a collection row or takes a booking request can't have them.

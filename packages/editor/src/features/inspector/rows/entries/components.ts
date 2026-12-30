@@ -87,7 +87,9 @@ export const componentEntries: PropEntry[] = [
   // ── FormElement ──
   at("name", "form-control", C, "Field name.", "`name` attribute", 'attr("name", t.string())'),
   at("placeholder", "form-control", C, "Placeholder text.", "`placeholder` attribute", 'attr("placeholder", t.string())'),
-  at("form-control.type", "form-control", C, "Input type: text, email, number, select, textarea, checkbox, radio ...", "tag + `type` attribute", 'attr("type", t.enum(["text","email","number","search","tel","url","password","checkbox","radio"])) + tagName(["input","select","textarea"])'),
+  at("form-control.type", "form-control", C, "Input type: text, email, number, select, textarea, checkbox, radio ...", "tag + `type` attribute", 'attr("type", t.enum(["text","email","number","search","tel","url","password","checkbox","radio","file"])) + tagName(["input","select","textarea"])'),
+  at("form-control.accept", "form-control", C, "Which files it takes, like `.pdf, .ai, image/*`. Empty takes any.", "`accept`", 'attr("accept", t.string())'),
+  at("form-control.multiple", "form-control", C, "Let people pick more than one file.", "`multiple`", 'attr("multiple", t.boolean())'),
   nt("options", "form-control", C, "Select / radio options.", "child `<option value>` elements", "text()"),
   at("required", "form-control", C, "Must be filled.", "`required`", 'attr("required", t.boolean())'),
   nt("form-control.private", "form-control", C, "Encrypt this answer: it stays out of emails and webhooks, and an owner opens it with a code.", "the box's name in the form tag's `private: 'license_number'` list", "text()"),
