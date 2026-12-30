@@ -20,6 +20,7 @@ import { NodeTypes, parseSource, type Range } from "../parse/parse";
 import { buildTree, type TreeNode } from "../parse/tree";
 import { EDITABLE_ATTRIBUTE, EDIT_ATTRIBUTES } from "../attributes/editAttributes";
 import { readSchema, sectionSettingsFromArgs } from "../runtime/tags/schema";
+import { liftImageTags } from "../parse/liftImageTags";
 import type { Environment } from "../parse/environment";
 import type { Files, Path } from "../state/changes";
 
@@ -145,6 +146,9 @@ function cleanArg(slot: Slot, bundle: ContentCheckOptions["bundle"]): string | n
 
 /** True when `next` differs from `prev` only in editable values, each of them clean. */
 export function checkContentOnly(prev: string, next: string, opts: ContentCheckOptions = {}): ContentCheck {
+  // The editor holds `image_tag` pictures as `<img>` elements, so a client's save carries them that way: the same page.
+  prev = liftImageTags(prev, opts.env);
+  next = liftImageTags(next, opts.env);
   if (prev === next) return { ok: true };
   let nextSlots: Slot[];
   try {

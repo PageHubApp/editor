@@ -19,6 +19,7 @@ import { memoryStorage } from "../storage/memory";
 import { diffSplices, fileDiff, type FileDiff } from "../storage/diff";
 import { commandsFacet, elementsFacet, keybindingsFacet, parserTagsFacet } from "../extensions/facets";
 import { parseSource } from "../parse/parse";
+import { liftImageTags } from "../parse/liftImageTags";
 import { repairNesting, type NestingFix } from "../parse/repairNesting";
 import { EDIT_ATTRIBUTES } from "../attributes/editAttributes";
 import type { Extension } from "../extensions/extension";
@@ -156,7 +157,8 @@ export class Editor extends Store {
     this.data = opts.data ?? {};
     this.blockProvenance = opts.blockProvenance ?? false;
     this.mint = opts.mint;
-    this.baseline = new Map(init.files);
+    this.liftOnOpen();
+    this.baseline = new Map(this.state.files);
     this.repairOnOpen();
     if (identity === "persisted") this.normalizeOnOpen();
     this.subscribe((st) => st.files, () => this.scheduleChange());
@@ -187,13 +189,30 @@ export class Editor extends Store {
     this.dispatch(Transaction.create(this.state, { changes, versions, annotations: { history: false, ...annotations } }));
   }
 
+  /**
+   * Pictures written as `image_tag` open as `<img>` elements (`liftImageTags`), so they can be selected and swapped. Not a
+   * change of the user's: the file isn't dirty, and storage gets the new spelling when they next save it.
+   */
+  private liftOnOpen(): void {
+    for (const [path, text] of [...this.state.files]) {
+      const lifted = isMarkup(path) ? liftImageTags(text, this.env) : text;
+      if (lifted !== text) this.replaceText(path, lifted, { origin: "plugin", system: true });
+    }
+  }
+
+  /** A stored file as this editor holds it (see `liftOnOpen`). */
+  private async readForEditing(path: Path) {
+    const r = await this.storage.read(path);
+    return r && isMarkup(path) ? { ...r, text: liftImageTags(r.text, this.env) } : r;
+  }
+
   /** A stored file with invalid nesting opens repaired (a browser would read it the same way); `repairs` and `repaired` say so. */
   private repairOnOpen(): void {
     for (const path of [...this.state.files.keys()].filter(isMarkup).sort()) {
       const text = this.state.files.get(path)!;
       const r = repairNesting(text, this.env);
       if (!r.fixes.length) continue;
-      this.replaceText(path, r.source, { origin: "plugin", system: true });
+      this.replaceText(path, liftImageTags(r.source, this.env), { origin: "plugin", system: true });
       this.repairs.push({ path, fixes: r.fixes });
     }
     // Listeners attach after the constructor: tell them on the next tick.
@@ -301,7 +320,7 @@ export class Editor extends Store {
    * version. Both re-read storage first, so the newest version wins the race.
    */
   async resolveConflict(path: Path, how: ConflictResolution): Promise<SaveResult> {
-    const r = await this.storage.read(path);
+    const r = await this.readForEditing(path);
     this.conflicts.delete(path);
     if (r && how === "reload") {
       this.baseline.set(path, r.text);
@@ -429,7 +448,7 @@ export class Editor extends Store {
 
   /** Apply a storage change as an `origin: "remote"` transaction, rebased over local edits. */
   private async pull(path: Path): Promise<void> {
-    const r = await this.storage.read(path);
+    const r = await this.readForEditing(path);
     const current = this.state.files.get(path);
     const base = this.baseline.get(path);
     if (!r || current === undefined || base === undefined) return; // added / deleted files: reload

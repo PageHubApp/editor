@@ -17,6 +17,7 @@ export {
   type DocumentNode,
   type LiquidHtmlNode,
 } from "./parse/parse";
+export { liftImageTags } from "./parse/liftImageTags";
 export { repairNesting, describeNestingFixes, type NestingFix, type RepairResult } from "./parse/repairNesting";
 export {
   buildTree,

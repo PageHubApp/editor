@@ -35,7 +35,8 @@ test("email rules: the runtime attribute list is exactly the site runtime's", as
   const { RUNTIME_SELECTOR } = await import("@pagehub/site-runtime");
   const names = new Set([...RUNTIME_SELECTOR.replace(/:not\([^)]*\)/g, "").matchAll(/\[([a-z][a-z0-9-]*)/g)].map((m) => m[1]));
   // `popover` and `commandfor` are refused as browser-native interactivity (NATIVE_INTERACTIVE).
-  for (const n of ["popover", "commandfor"]) names.delete(n);
+  // `type` is there for a file box (`[type="file"]`): an ordinary attribute, and the whole form is refused already.
+  for (const n of ["popover", "commandfor", "type"]) names.delete(n);
   assert.deepEqual([...RUNTIME_ATTRIBUTES].sort(), [...names].sort());
 });
 

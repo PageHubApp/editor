@@ -44,7 +44,8 @@ export const link_to: BuiltinFilter = {
   },
 };
 
-const IMG_ATTRS = ["alt", "class", "id", "width", "height", "loading", "decoding", "sizes", "srcset", "fetchpriority", "style"];
+/** The `image_tag` arguments that become attributes. */
+export const IMG_ATTRS = ["alt", "class", "id", "width", "height", "loading", "decoding", "sizes", "srcset", "fetchpriority", "style"];
 
 /** https://shopify.dev/docs/api/liquid/filters/image_tag — takes a URL (usually from `image_url`). */
 export const image_tag: BuiltinFilter = {
