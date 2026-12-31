@@ -2,7 +2,8 @@
  * Reads the lists on a page from the markup alone, with no per-component description:
  * - siblings of the same kind are a list (tab buttons, questions, slides, rows, cards);
  * - an item that points at another element by id (a tab's button) owns that element too;
- * - a second list with the same names in the same order is the same list shown twice (a menu bar and its phone menu).
+ * - a second list with the same names in the same order is the same list shown twice when one of them is hidden some of
+ *   the time (a menu bar and its phone menu); two that both show are two lists (a copied accordion).
  * `listAt(root)` answers for the smallest element holding all of a list's columns, so selecting it, or anything in it,
  * finds the list. Read once per parsed file (cached by tree node).
  */
@@ -78,12 +79,20 @@ function targetsOf(scope: NodeHandle, list: readonly NodeHandle[]): NodeHandle[]
 
 const names = (list: readonly NodeHandle[]) => list.map((h) => titleText(titleOf(h)));
 
-/** Another list under `scope` with the same names in the same order. */
+/** `h`, or something around it inside `scope`, is out of sight at some size or until it is opened. */
+function sometimesHidden(h: NodeHandle, scope: NodeHandle): boolean {
+  for (let a: NodeHandle | null = h; a && a !== scope; a = a.parent()) if (isHiddenPart(a) || a.classes().some((c) => /(?:^|:)hidden$/.test(c))) return true;
+  return false;
+}
+
+/** Another list under `scope` with the same names in the same order, one of the two hidden some of the time. */
 function mirrorOf(scope: NodeHandle, list: readonly NodeHandle[]): NodeHandle[] | null {
   const want = names(list);
   if (want.some((n) => !n)) return null;
+  const mine = list[0]!.parent()!;
+  const hidden = sometimesHidden(mine, scope);
   const same = (p: NodeHandle) => {
-    const other = p === list[0]!.parent() ? null : repeated(p);
+    const other = p === mine || !(hidden || sometimesHidden(p, scope)) ? null : repeated(p);
     return !!other && other.length === want.length && names(other).every((n, i) => n === want[i]);
   };
   const p = find(scope, same);

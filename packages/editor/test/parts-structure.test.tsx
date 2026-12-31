@@ -1,7 +1,7 @@
 import "./setup.ts";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { listAround } from "../src/features/parts/structure.ts";
+import { listAround, listFor } from "../src/features/parts/structure.ts";
 import { TOOLBOX_PRESETS } from "../src/features/add/toolboxPresets.generated.ts";
 import { pageEditor } from "./inspectorFixture.tsx";
 
@@ -30,6 +30,16 @@ describe("lists read from the page's structure", () => {
     const list = listAround(open(preset("Navbar")).get("a"))!;
     assert.deepEqual(list.items.map((i) => i.label), ["Home", "Features", "Pricing", "Get started"]);
     assert.ok(list.items.every((i) => i.nodes.length === 2 && i.titles.length === 2));
+  });
+
+  it("two copies of an accordion on one page are two lists, and nothing near them shows either", () => {
+    const e = open(`<main><div id="t">${preset("Tabs")}</div><div id="one">${preset("Accordion")}</div><div id="two">${preset("Accordion")}</div></main>`);
+    for (const at of ["#one", "#two"]) {
+      const list = listAround(e.get(`${at} details`))!;
+      assert.ok(list.items.length > 1 && list.items.every((i) => i.nodes.length === 1), at);
+      assert.ok(e.get(at).range.from <= list.root.range.from && list.root.range.to <= e.get(at).range.to, `${at}: its own questions`);
+    }
+    assert.deepEqual(listFor(e.get("#t"))!.items.map((i) => i.label), ["Overview", "Features", "Pricing"], "the box around the tabs shows the tabs");
   });
 
   it("list points, dropdown options and boxes in a grid", () => {
