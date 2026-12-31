@@ -6,6 +6,7 @@
  * Blocks home tile ("N blocks · M types", "X of N" and dimmed at 0 when a style filter is on).
  * The Quick Look is the hovered block at 0.65, min(900px, 85vw) wide, zoomed from its card.
  */
+import { AutoHideScrollbar } from "../../primitives/AutoHideScrollbar";
 import { useEffect, useRef, useState } from "react";
 import { useEditorState, useEditorStore } from "../../react/bindings";
 import { useInsertDrag } from "../dnd/useInsertDrag";
@@ -128,9 +129,9 @@ export function QuickLook({ block, origin, onClose }: { block: BlockItem; origin
           <span className="text-base-content flex-1 text-sm font-medium">{block.name}</span>
           <kbd className="bg-base-200 text-base-content/60 rounded px-1.5 py-0.5 text-[10px] font-medium">Space</kbd>
         </div>
-        <div className="h-[60vh] min-h-0 overflow-x-hidden scrollbar overflow-y-auto">
+        <AutoHideScrollbar className="h-[60vh] min-h-0">
           <LazyBlockPreview block={block} scale={0.65} now />
-        </div>
+        </AutoHideScrollbar>
       </div>
     </div>
   );

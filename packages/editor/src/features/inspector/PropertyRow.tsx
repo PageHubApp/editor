@@ -12,6 +12,7 @@
  * Popover rows always mount (an open request — "+", a header click — shows the popover even
  * while the chip itself is hidden).
  */
+import { AutoHideScrollbar } from "../../primitives/AutoHideScrollbar";
 import { forwardRef, useRef, type ReactNode, type Ref, type RefObject } from "react";
 import { groupTest, splitClass, type ClassGroup, type NodeHandle } from "@pagehub/engine";
 import { classGroupsFacet } from "@pagehub/engine/kits";
@@ -208,9 +209,9 @@ function PopoverRow({ row, handle, visible }: { row: RowDef; handle: NodeHandle;
         <span ref={anchor as Ref<HTMLSpanElement>} aria-hidden className="block h-0 w-full" />
       )}
       <AnchoredPopover open={open} onOpenChange={(o) => !o && openRow(null, null)} anchor={anchor as RefObject<HTMLElement | null>} immediate maxHeightCeiling={POPOVER_MAX_HEIGHT} className="flex flex-col">
-        <div className={`bg-base-100 border-base-300 grid min-h-0 ${WIDE_POPOVERS.has(row.id) ? "w-80" : "w-64"} gap-2 scrollbar overflow-y-auto overscroll-contain rounded-xl border p-3 shadow-xl`} data-row-popover-body={row.id}>
+        <AutoHideScrollbar className={`bg-base-100 border-base-300 min-h-0 ${WIDE_POPOVERS.has(row.id) ? "w-80" : "w-64"} overscroll-contain rounded-xl border shadow-xl`} data-row-popover-body={row.id}><div className="grid gap-2 p-3">
           {isColor ? <ColorPanelControl prop={row.id} /> : <RowControl row={row} handle={handle} />}
-        </div>
+        </div></AutoHideScrollbar>
       </AnchoredPopover>
     </div>
   );

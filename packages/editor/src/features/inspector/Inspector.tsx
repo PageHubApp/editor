@@ -19,6 +19,7 @@
  * - A Liquid block with a panel (`for`, `if`, `section` …) → that panel (`LiquidBlockPanel`);
  *   a typed one (`{% form %}`) keeps its element tabs below it.
  */
+import { AutoHideScrollbar } from "../../primitives/AutoHideScrollbar";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { type NodeHandle } from "@pagehub/engine";
 import { isRichTextLeaf } from "@pagehub/engine/kits";
@@ -177,10 +178,10 @@ export function Inspector() {
           <LinkedInstance handle={handle} name={linked} />
         ) : hasLiquidPanel(handle) ? (
           // a Liquid block's own panel; a typed one (`{% form %}`) keeps its element tabs below
-          <div className="flex min-h-0 flex-1 flex-col scrollbar overflow-y-auto" data-liquid-inspector={handle.tag}>
+          <AutoHideScrollbar className="flex min-h-0 flex-1 flex-col" data-liquid-inspector={handle.tag}>
             <LiquidBlockPanel handle={handle} />
             {view.type && <Tabs handle={handle} view={view} />}
-          </div>
+          </AutoHideScrollbar>
         ) : (
           <Tabs handle={handle} view={view} />
         )}

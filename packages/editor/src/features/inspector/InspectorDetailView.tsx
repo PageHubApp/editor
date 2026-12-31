@@ -6,6 +6,7 @@
  *   <SectionEditor kind="conditions" handle={h} />
  *   <InspectorDetailView kind="html" onClose={close} />
  */
+import { AutoHideScrollbar } from "../../primitives/AutoHideScrollbar";
 import type { NodeHandle } from "@pagehub/engine";
 import type { DetailKind } from "../../shell/chromeState";
 import { useInspectedHandle } from "../../react/bindings";
@@ -56,8 +57,8 @@ export function InspectorDetailView({ kind }: { kind: DetailKind; onClose(): voi
     return <p data-slot="InspectorDetail" className="text-base-content/60 p-3 text-xs">Select an element to edit this.</p>;
   }
   return (
-    <div data-slot="InspectorDetail" className="flex min-h-0 flex-1 flex-col gap-2 scrollbar overflow-y-auto p-3" data-inspector-detail={kind}>
+    <AutoHideScrollbar data-slot="InspectorDetail" className="min-h-0 flex-1" data-inspector-detail={kind}><div className="flex min-h-full flex-col gap-2 p-3">
       {kind === "html" ? <CodeEditor handle={handle} /> : <SectionEditor kind={kind} handle={handle} />}
-    </div>
+    </div></AutoHideScrollbar>
   );
 }

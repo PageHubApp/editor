@@ -13,6 +13,7 @@
  * the stored href never goes blank by looking at another tab. The picker re-reads `href` only
  * when it changes from outside (undo, another editor), never from its own emits.
  */
+import { AutoHideScrollbar } from "../../primitives/AutoHideScrollbar";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useEditorState } from "../../react/bindings";
 import { useCanvasHost } from "../canvas/canvasHost";
@@ -152,7 +153,7 @@ function PageTab({ pages, value, files, current, onChange, idPrefix }: PageTabPr
         <Icon name="search" className="text-base-content/50 size-3.5 shrink-0" />
         <input type="search" data-link-search="" aria-label="Search pages" placeholder="Choose a page" value={query} onChange={(e) => setQuery(e.target.value)} className="input-plain min-w-0 flex-1 text-xs" autoComplete="off" />
       </div>
-      <div role="listbox" aria-label="Pages" className="scrollbar min-h-0 flex-1 overflow-y-auto">
+      <AutoHideScrollbar role="listbox" aria-label="Pages" className="min-h-0 flex-1">
         {shown.map((p) => {
           const selected = value.value === p.route;
           return (
@@ -165,7 +166,7 @@ function PageTab({ pages, value, files, current, onChange, idPrefix }: PageTabPr
           );
         })}
         {!shown.length && <div className="text-base-content/60 px-2 py-4 text-center text-xs">{q ? "No pages found" : "No pages to link to"}</div>}
-      </div>
+      </AutoHideScrollbar>
       {ids.length > 0 && (
         <ToolbarItemView key={`${value.value}#${value.anchor ?? ""}`} label="Section" inputId={`${idPrefix}-section`} type="select" value={value.anchor ?? ""} valueLabels={ids} formatLabel={(v) => `#${v}`} onChange={(v) => onChange({ kind: "page", value: value.value, ...(v ? { anchor: String(v) } : {}) })} />
       )}

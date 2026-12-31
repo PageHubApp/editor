@@ -7,6 +7,7 @@
  *   toggles a favourite (`icon-favorites`, max 100); picks feed Recents (`icon-recents`, max 30).
  * - The caption under the grid names the hovered (else selected) icon.
  */
+import { AutoHideScrollbar } from "../../primitives/AutoHideScrollbar";
 import { useEffect, useMemo, useState } from "react";
 import { iconCatalogueFacet, type IconCategory, type IconSet } from "@pagehub/engine/host";
 import { useEditorState } from "../../react/bindings";
@@ -155,7 +156,7 @@ export function IconPicker({ value, onChange, onClose, anchor }: ValuePickerProp
               </div>
             </div>
             {search && <div className="text-neutral-content shrink-0 px-3 pb-1 text-[10px]">{`${found.length} result${found.length === 1 ? "" : "s"}`}</div>}
-            <div className="min-h-0 flex-1 scrollbar overflow-y-auto">
+            <AutoHideScrollbar className="min-h-0 flex-1">
               {search ? (
                 virtual(found, "Icons grid", true)
               ) : (
@@ -185,7 +186,7 @@ export function IconPicker({ value, onChange, onClose, anchor }: ValuePickerProp
                   )}
                 </>
               )}
-            </div>
+            </AutoHideScrollbar>
             <div className="border-base-300 bg-neutral text-neutral-content flex h-10 shrink-0 items-center gap-2 border-t px-3 text-xs">
               {shown ? (
                 <>

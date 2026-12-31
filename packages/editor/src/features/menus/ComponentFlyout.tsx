@@ -3,6 +3,7 @@
  * category headers and "Open components tab". Picking inserts as the last child when the
  * target is a container, otherwise after it, then closes the menu.
  */
+import { AutoHideScrollbar } from "../../primitives/AutoHideScrollbar";
 import { useEffect, useRef, useState } from "react";
 import { useEditorStore } from "../../react/bindings";
 import { searchTiles, useToolCategories, type ToolTile } from "../add/ComponentsTab";
@@ -31,7 +32,7 @@ export function ComponentFlyout({ onPicked }: { onPicked(): void }) {
         aria-label="Search elements"
         className="border-base-300 bg-base-100 m-2 shrink-0 rounded-md border px-2 py-1 text-xs outline-none"
       />
-      <div className="min-h-0 flex-1 scrollbar overflow-y-auto pb-1">
+      <AutoHideScrollbar className="min-h-0 flex-1 pb-1">
         {cats.length === 0 && <p className="text-base-content/60 px-3 py-2 text-xs">No components found</p>}
         {cats.map((c) => (
           <div key={c.title}>
@@ -43,7 +44,7 @@ export function ComponentFlyout({ onPicked }: { onPicked(): void }) {
             ))}
           </div>
         ))}
-      </div>
+      </AutoHideScrollbar>
       <button type="button" data-flyout-open-tab="" className={`${MENU_ITEM} border-base-300 shrink-0 border-t`} onClick={() => (store.run("insert.open", { tab: "components" }), onPicked())}>
         Open components tab
       </button>

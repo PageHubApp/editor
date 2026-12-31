@@ -9,6 +9,7 @@
  * opacity fade, so the tint layer fades opacity (no blur) and a separate blur layer stays at
  * opacity 1 and animates its radius.
  */
+import { AutoHideScrollbar } from "./AutoHideScrollbar";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useFocusTrap, useScrollLock } from "./a11y";
@@ -162,7 +163,7 @@ export function Modal({
               </button>
             </div>
           )}
-          {surface ? <div className="min-h-0 flex-1 scrollbar overflow-auto">{children}</div> : children}
+          {surface ? <AutoHideScrollbar className="min-h-0 flex-1">{children}</AutoHideScrollbar> : children}
         </div>
       </div>
     </>,

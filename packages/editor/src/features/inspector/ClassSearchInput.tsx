@@ -11,6 +11,7 @@
  * - A bare class is added at the current scope (`scopeLabel`); a class the user prefixes keeps its
  *   prefix. Clicking a suggestion card adds it immediately.
  */
+import { AutoHideScrollbar } from "../../primitives/AutoHideScrollbar";
 import { useMemo, useRef, useState } from "react";
 import { classGroupsFacet } from "@pagehub/engine/kits";
 import { useEditorState } from "../../react/bindings";
@@ -91,7 +92,7 @@ export function ClassSearchInput({ present, onAdd, scopeLabel }: { present: read
 
       <AnchoredPopover open={input.length >= 2 && matches.length > 0} onOpenChange={() => setInput("")} anchor={wrap} fitContent={280} zIndex={Z_LISTBOX} immediate disableDismiss className="flex flex-col">
         <div className="border-base-300 bg-base-100 flex min-h-0 flex-col overflow-hidden rounded-lg border shadow-xl" style={{ width: wrap.current?.offsetWidth }} data-class-suggestions="">
-          <div className="scrollbar flex min-h-0 flex-wrap gap-1 overflow-auto p-1.5">
+          <AutoHideScrollbar className="min-h-0"><div className="flex flex-wrap gap-1 p-1.5">
             {matches.map((m, k) => (
               <button
                 key={m}
@@ -104,7 +105,7 @@ export function ClassSearchInput({ present, onAdd, scopeLabel }: { present: read
                 {m}
               </button>
             ))}
-          </div>
+          </div></AutoHideScrollbar>
           <div className="border-base-300 text-base-content/55 flex flex-wrap gap-x-2 gap-y-0.5 border-t px-2 py-1.5 text-[10px]">
             <span>
               <kbd className="bg-base-200 border-base-300 rounded border px-1">Tab</kbd> complete

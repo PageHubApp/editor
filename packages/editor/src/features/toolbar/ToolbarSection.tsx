@@ -21,6 +21,7 @@
  * Enter / Space handler checks `defaultPrevented` before calling `preventDefault()`, so the
  * keyboard can toggle a section.
  */
+import { AutoHideScrollbar } from "../../primitives/AutoHideScrollbar";
 import { useEffect, useId, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { Icon } from "../../primitives/icons";
 import { TOOLTIP_ID } from "../../primitives/tooltip";
@@ -134,12 +135,12 @@ export function ToolbarSection({
       {open &&
         (scrollHeight ? (
           <div className={body} style={{ maxHeight: scrollHeight, height: scrollHeight }}>
-            <div className="scrollbar h-full overflow-y-auto">
+            <AutoHideScrollbar className="h-full">
               <div className={nested ? "p-2" : "p-3"} style={{ ...grid, display: "grid", gap: nested ? "0.5rem" : "0.75rem", alignItems: "end" }} role="group" aria-labelledby={labelId}>
                 {children}
               </div>
               {footer && <div className={nested ? "p-2" : "p-3"}>{footer}</div>}
-            </div>
+            </AutoHideScrollbar>
           </div>
         ) : (
           <div className={body} style={grid} role="group" aria-labelledby={labelId}>

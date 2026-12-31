@@ -5,6 +5,7 @@
  * results grouped by category "(n)", paged 6 at a time, or "No blocks found for "q"". A card
  * opens its category. Loading shows skeleton cards the size of the real ones.
  */
+import { AutoHideScrollbar } from "../../primitives/AutoHideScrollbar";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useEditorState, useRunCommand } from "../../react/bindings";
 import { addPanelOf } from "./addPanelState";
@@ -51,7 +52,7 @@ export function BlocksTab() {
           <FilterDropdown label="Style" icon="palette" value={style} autoApplied={!panel.style && !!style} open={styleOpen} onOpenChange={setStyleOpen} items={styles} onSelect={(n) => (run("insert.set", { style: n, styleCleared: false }), setStyleOpen(false))} onClear={() => run("insert.set", { style: null, styleCleared: true })} />
         )}
       </PanelHeaderRow>
-      <div className="scrollbar flex-1 overflow-y-auto">
+      <AutoHideScrollbar className="min-h-0 flex-1">
         {searching ? (
           results.length === 0 ? (
             <div data-block-results="none" className="text-base-content/60 flex h-32 items-center justify-center px-4 text-center text-sm">No blocks found for "{panel.query.trim()}"</div>
@@ -84,7 +85,7 @@ export function BlocksTab() {
           </div>
         )}
         <PanelScrollSpacer />
-      </div>
+      </AutoHideScrollbar>
       {quick.overlay}
       {searching && quick.hint}
     </div>

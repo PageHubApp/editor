@@ -9,6 +9,7 @@
  * "Previewing: <entry>" switcher (`DetailPreviewPicker`). When the host supports them, each row of the list has a
  * page settings button (`canvasHost.pageSettings`; always shown on the current page's row, not in the pill) and the list ends with "Add page" (`canvasHost.addPage`).
  */
+import { AutoHideScrollbar } from "../../primitives/AutoHideScrollbar";
 import { useRef, useState } from "react";
 import type { Path } from "@pagehub/engine";
 import { useEditorState, useEditorStore, useRunCommand } from "../../react/bindings";
@@ -95,7 +96,7 @@ export function PageSelector() {
           ) : (
             <div className="border-base-300 text-base-content/60 border-b px-3 py-2 text-[10px] font-medium tracking-wide uppercase">Pages</div>
           )}
-          <div className="scrollbar bg-base-100 text-base-content flex-1 overflow-y-auto" role="listbox" aria-label="Pages">
+          <AutoHideScrollbar className="bg-base-100 text-base-content min-h-0 flex-1" role="listbox" aria-label="Pages">
             {shown.map((p) => {
               const { route: r, name } = infoOf(p);
               const selected = p === current;
@@ -124,7 +125,7 @@ export function PageSelector() {
               );
             })}
             {!shown.length && query && <div className="text-base-content/60 px-3 py-4 text-center text-sm">No pages found</div>}
-          </div>
+          </AutoHideScrollbar>
           {addPage && <AddPageRow addPage={addPage} onAdded={close} />}
         </div>
       </AnchoredPopover>

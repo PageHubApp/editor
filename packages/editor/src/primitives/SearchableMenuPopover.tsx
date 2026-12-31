@@ -12,6 +12,7 @@
  * - Empty list → `emptyMessage`; nothing matches → `noResultsMessage(query)`.
  * - Closing by an outside click keeps the query and picks.
  */
+import { AutoHideScrollbar } from "./AutoHideScrollbar";
 import { Combobox, ComboboxInput, ComboboxOption, ComboboxOptions } from "@headlessui/react";
 import { forwardRef, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import { AnchoredPopover } from "./AnchoredPopover";
@@ -129,7 +130,7 @@ function Inner<T>(
               className="text-base-content placeholder:text-base-content/50 min-w-0 flex-1 bg-transparent text-xs outline-none"
             />
           </div>
-          <ComboboxOptions static as="div" className="scrollbar max-h-60 overflow-y-auto">
+          <AutoHideScrollbar className="max-h-60"><ComboboxOptions static as="div">
             {filtered.length === 0 ? (
               <div className="text-base-content/60 px-3 py-4 text-center text-xs italic">{items.length === 0 ? emptyMessage : noResultsMessage(query)}</div>
             ) : (
@@ -147,7 +148,7 @@ function Inner<T>(
                 );
               })
             )}
-          </ComboboxOptions>
+          </ComboboxOptions></AutoHideScrollbar>
           {multiSelect && (
             <div className="border-base-300/60 mt-1 flex items-center justify-between gap-2 border-t px-2 py-1.5">
               <span className="text-base-content/60 text-[10px]">{picked.length ? `${picked.length} selected` : "Pick one or more"}</span>

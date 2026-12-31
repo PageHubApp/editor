@@ -7,6 +7,7 @@
  * sees the editor's focus, not the palette's. Disabled rows (the command can't run now) are
  * greyed and inert. ↑↓ stop at the ends; Home / End jump.
  */
+import { AutoHideScrollbar } from "../../primitives/AutoHideScrollbar";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { useEditorState, useEditorStore } from "../../react/bindings";
 import { chromeOf } from "../../shell/chromeState";
@@ -77,7 +78,7 @@ function PaletteBody() {
           onKeyDown={onKeyDown}
         />
       </div>
-      <div ref={list} id="ph-palette-list" role="listbox" className="min-h-0 flex-1 scrollbar overflow-auto py-1">
+      <AutoHideScrollbar ref={list} id="ph-palette-list" role="listbox" className="min-h-0 flex-1 py-1">
         {rows.length === 0 && (
           <div className="px-4 py-6 text-center text-xs opacity-60">{query.trim() ? `No commands found for “${query.trim()}”` : "No commands available in this context."}</div>
         )}
@@ -102,7 +103,7 @@ function PaletteBody() {
             </div>
           </Fragment>
         ))}
-      </div>
+      </AutoHideScrollbar>
       <div className="border-base-300 flex items-center justify-between border-t px-4 py-2 text-[11px] opacity-60">
         <span>↑↓ navigate · ↵ select · esc close</span>
         <span>

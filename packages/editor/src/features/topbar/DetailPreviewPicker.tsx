@@ -4,6 +4,7 @@
  * (sampleParams.ts); this lists the collection's entries, from the data the canvas rendered with, and switches which
  * one the page shows. The pick is canvas-only and kept per page for the session (`canvas.previewParams`).
  */
+import { AutoHideScrollbar } from "../../primitives/AutoHideScrollbar";
 import { useMemo, useRef, useState } from "react";
 import { useEditorState, useEditorStore, useRunCommand } from "../../react/bindings";
 import { AnchoredPopover } from "../../primitives/AnchoredPopover";
@@ -76,13 +77,13 @@ export function DetailPreviewPicker() {
       </button>
       <AnchoredPopover open={open} onOpenChange={setOpen} anchor={anchor} immediate placement="bottom-start" mainAxisOffset={6} maxHeightCeiling={400} className="ph-panel bg-base-100 text-base-content border-base-300 flex min-w-[220px] flex-col overflow-hidden rounded-lg border shadow-lg">
         <div className="border-base-300 text-base-content/60 border-b px-3 py-2 text-[10px] font-medium tracking-wide uppercase">{target.info.name}</div>
-        <div className="scrollbar flex-1 overflow-y-auto" role="listbox" aria-label={`${target.info.name} entries`}>
+        <AutoHideScrollbar className="min-h-0 flex-1" role="listbox" aria-label={`${target.info.name} entries`}>
           {entries.map((e) => (
             <button key={e.value} type="button" role="option" aria-selected={e.value === current} data-preview-option={e.value} onClick={() => pick(e.value)} className={`flex w-full items-center gap-2 border-l-2 px-3 py-2 text-left text-sm transition-colors ${e.value === current ? "border-primary bg-base-200 font-medium" : "hover:bg-base-200/60 border-transparent"}`}>
               <span className="truncate">{e.title}</span>
             </button>
           ))}
-        </div>
+        </AutoHideScrollbar>
       </AnchoredPopover>
     </>
   );

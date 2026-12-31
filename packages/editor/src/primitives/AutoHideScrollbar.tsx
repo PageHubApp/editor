@@ -169,6 +169,8 @@ export const AutoHideScrollbar = React.forwardRef<HTMLDivElement, AutoHideScroll
             >
               <div
                 onPointerDown={onPointerDown}
+                // a press on the thumb keeps the focus where it is: a field closes its list on blur
+                onMouseDown={(e) => e.preventDefault()}
                 style={{
                   position: "absolute",
                   right: isVertical ? 1 : "auto",

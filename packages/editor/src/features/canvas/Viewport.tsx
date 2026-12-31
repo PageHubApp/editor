@@ -9,6 +9,7 @@
  * (`CanvasOverlays`, `NodeTools`, `InlineTextToolbar`) and drag and drop (`CanvasDnd`)
  * render in one layer above.
  */
+import { AutoHideScrollbar } from "../../primitives/AutoHideScrollbar";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Slot } from "../../components";
 import { profileFacet } from "@pagehub/engine/host";
@@ -97,7 +98,7 @@ export function Viewport() {
       {scoped && <ScopeBand view={view} multiScope={multiScope} bp={bp} />}
       {scoped && <ScopeCoachmark view={view} />}
       <div className="flex min-h-0 flex-1 flex-row">
-      <div id="viewport" data-viewport="" className={`scrollbar relative min-h-0 flex-1 overflow-x-hidden ${frameSpec ? "overflow-y-auto" : "overflow-y-hidden"} ${width != null ? "bg-neutral/50" : ""}`}>
+      <AutoHideScrollbar id="viewport" data-viewport="" className={`relative min-h-0 flex-1 ${width != null ? "bg-neutral/50" : ""}`} style={{ overflowY: frameSpec ? "auto" : "hidden" }}>
         <CanvasFrameContext.Provider value={info}>
           <div ref={host} data-canvas-host="" className="relative mx-auto h-full" style={frameSpec ? undefined : canvasBoxStyle(width, canvas.responsive, zoom)}>
             {/* one nesting for both modes, so switching device frames never remounts the iframe */}
@@ -129,7 +130,7 @@ export function Viewport() {
           </div>
           {canvas.guides && <DeviceGuides zoom={zoom} />}
         </CanvasFrameContext.Provider>
-      </div>
+      </AutoHideScrollbar>
       {canvas.mirror && !canvas.device && !preview && <MirrorFrame view={canvas.mirror} main={info.doc} />}
       </div>
       {preview && <PreviewEditButton onExit={() => run("preview.exit")} before={canLive ? <LivePreviewToggle on={liveOn} /> : null} />}

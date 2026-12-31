@@ -6,6 +6,7 @@
  *
  *   <PartsPanel handle={handle} />
  */
+import { AutoHideScrollbar } from "../../primitives/AutoHideScrollbar";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { NodeHandle } from "@pagehub/engine";
 import { editSrcOf } from "@pagehub/engine/canvas";
@@ -106,7 +107,7 @@ function PartList({ list, handle }: { list: StructureList; handle: NodeHandle })
       <button type="button" data-parts-title="" aria-pressed={handle === root} className="text-base-content hover:text-primary self-start text-xs font-semibold" {...tooltip(`Select the whole ${nodeName(root).toLowerCase()}`, "bottom")} onClick={() => store.select(root)}>
         {listWord(list) || nodeName(root)}
       </button>
-      <ul className="flex max-h-72 flex-col scrollbar overflow-y-auto">
+      <AutoHideScrollbar className="max-h-72"><ul className="flex flex-col pr-1.5">
         {items.map((item, i) => (
           <li
             key={i}
@@ -132,7 +133,7 @@ function PartList({ list, handle }: { list: StructureList; handle: NodeHandle })
             </button>
           </li>
         ))}
-      </ul>
+      </ul></AutoHideScrollbar>
       <button type="button" data-parts-add="" className="border-base-300 hover:bg-base-200 text-base-content flex items-center justify-center gap-1 rounded-md border border-dashed px-2 py-1 text-xs font-medium" onClick={() => run("parts.add", { root })}>
         <Icon name="plus" className="size-3.5" />
         Add {noun}

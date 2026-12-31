@@ -114,6 +114,6 @@ describe("colour popover", () => {
   it("every popover row body is scrollable and its popover is collision-capped", async () => {
     const src = (await import("node:fs")).readFileSync(new URL("../src/features/inspector/PropertyRow.tsx", import.meta.url), "utf8");
     assert.match(src, /maxHeightCeiling=\{POPOVER_MAX_HEIGHT\}/);
-    assert.match(src, /overflow-y-auto/);
+    assert.match(src, /<AutoHideScrollbar [^\n]*data-row-popover-body/);
   });
 });

@@ -11,6 +11,7 @@
  *
  *   <Slot name="ScriptsPanel" open onClose={close} />   // mounted inside <Drawer> by RightDrawer
  */
+import { AutoHideScrollbar } from "../../primitives/AutoHideScrollbar";
 import { useState } from "react";
 import { everywhereNames, javascriptBlocks, scriptNameProblem, scriptNames } from "@pagehub/engine/kits";
 import { useEditorState } from "../../react/bindings";
@@ -123,7 +124,7 @@ export function ScriptsPanel({ open }: ScriptsPanelProps) {
 
       <section className="flex flex-col gap-2" data-script-list="">
         <h3 className={HEADING}>Your scripts</h3>
-        <ul className="border-base-300/60 divide-base-300/60 h-36 divide-y scrollbar overflow-y-auto rounded-md border">
+        <AutoHideScrollbar className="border-base-300/60 h-36 rounded-md border"><ul className="divide-base-300/60 h-full divide-y">
           {names.length === 0 ? (
             <li className="text-base-content/60 flex h-full items-center justify-center px-4 text-center text-xs">No scripts yet. Add one, then load it on every page or paste its tag into one page.</li>
           ) : (
@@ -143,7 +144,7 @@ export function ScriptsPanel({ open }: ScriptsPanelProps) {
               </li>
             ))
           )}
-        </ul>
+        </ul></AutoHideScrollbar>
         <NewScript onCreated={setPicked} />
       </section>
 

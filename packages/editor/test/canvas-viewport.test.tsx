@@ -293,10 +293,11 @@ describe("viewport", () => {
     assert.match(doc.getElementById("pagehub-canvas-chrome")!.textContent!, /\[data-show-hidden="true"\] \.hidden \{ display: flex !important; border: 1px dotted currentColor; \}/);
   });
 
-  it("#viewport is overflow-x-hidden scrollbar; overflow-y-hidden on the plain canvas (the frame scrolls itself), overflow-y-auto in a device frame", async () => {
+  it("#viewport never scrolls sideways; it stays still on the plain canvas (the frame scrolls itself) and scrolls in a device frame", async () => {
     const { r } = await mountCanvas();
     cleanup = r.unmount;
-    for (const c of ["overflow-y-hidden", "overflow-x-hidden", "scrollbar"]) assert.match(r.get("#viewport").className, new RegExp(`\\b${c}\\b`));
+    const box = r.get("#viewport") as HTMLElement;
+    assert.deepEqual([box.style.overflowX, box.style.overflowY], ["hidden", "hidden"]);
   });
 });
 

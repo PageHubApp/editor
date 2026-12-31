@@ -17,6 +17,7 @@
  * screen, so moving between them never resizes it. An outside pointerdown or Escape closes (through the shared
  * `AnchoredPopover` / overlay stack).
  */
+import { AutoHideScrollbar } from "../../primitives/AutoHideScrollbar";
 import { useState, type RefObject } from "react";
 import { commandsFacet, keyLabel, menusFacet, type EditorState, type MenuItem } from "@pagehub/engine";
 import { useEditorState, useEditorStore } from "../../react/bindings";
@@ -206,8 +207,10 @@ export function MoreMenu({ anchor, hover }: { anchor?: RefObject<HTMLElement | n
 
   return (
     <AnchoredPopover open onOpenChange={(next) => !next && close()} anchor={anchor} placement="bottom-end" maxHeightCeiling={0.7 * window.innerHeight} className="bg-base-100 text-base-content border-base-300 w-72 rounded-xl border shadow-lg">
-      <nav role="navigation" aria-label="Editor menu" data-more-menu="" data-more-screen={screen} onMouseEnter={hover?.enter} onMouseLeave={hover?.leave} className="scrollbar h-64 overflow-y-auto p-2">
+      <nav role="navigation" aria-label="Editor menu" data-more-menu="" data-more-screen={screen} onMouseEnter={hover?.enter} onMouseLeave={hover?.leave} className="flex h-64 flex-col">
+        <AutoHideScrollbar className="min-h-0 flex-1 p-2">
         {screen === "home" ? home : screen === "view" ? viewScreen : layoutScreen}
+        </AutoHideScrollbar>
       </nav>
     </AnchoredPopover>
   );

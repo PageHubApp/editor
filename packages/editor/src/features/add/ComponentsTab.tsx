@@ -8,6 +8,7 @@
  * (`useInsertDrag`, accent while pressed) or is added by a click or Enter (`clickToAdd`; a tile is a focusable button named by its
  * label); its tooltip (500ms, right) is the description plus "Click to add · Drag to place".
  */
+import { AutoHideScrollbar } from "../../primitives/AutoHideScrollbar";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { elementsFacet } from "@pagehub/engine";
 import { escapeHtml } from "@pagehub/engine/render";
@@ -145,7 +146,7 @@ export function ComponentsTab() {
         <SearchInput ref={input} value={query} onChange={(q) => run("insert.set", { query: q })} placeholder="Search elements..." />
         <FilterDropdown label="Category" icon="category" value={filter} open={filterOpen} onOpenChange={setFilterOpen} items={cats.map((c) => ({ name: c.title, count: c.tiles.length }))} onSelect={(n) => (setFilter(n), setFilterOpen(false))} onClear={() => setFilter(null)} />
       </PanelHeaderRow>
-      <div className="scrollbar flex-1 overflow-y-auto">
+      <AutoHideScrollbar className="min-h-0 flex-1">
         {list.map((c) => (
           <div key={c.title} data-tile-category={c.title} className="border-base-300">
             <div className="text-base-content/70 mt-3 mb-1 ml-4 text-xs font-bold">{c.title}</div>
@@ -159,7 +160,7 @@ export function ComponentsTab() {
           </div>
         ))}
         <PanelScrollSpacer />
-      </div>
+      </AutoHideScrollbar>
     </div>
   );
 }

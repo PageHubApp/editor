@@ -5,6 +5,7 @@
  *
  *   <DiffView diffs={editor.pendingDiff()} actions={<button>Save</button>} />
  */
+import { AutoHideScrollbar } from "../../primitives/AutoHideScrollbar";
 import type { ReactNode } from "react";
 import type { FileDiff } from "@pagehub/engine";
 
@@ -39,7 +40,7 @@ const MARK: Record<DiffLineKind, string> = { add: "+", del: "−", ctx: " ", hun
 export function DiffView({ diffs, actions, empty = "No unsaved changes." }: { diffs: readonly FileDiff[]; actions?: ReactNode; empty?: string }) {
   return (
     <div data-diff-view="" className="bg-base-100 border-base-300 flex h-[60vh] flex-col overflow-hidden rounded-md border text-xs">
-      <div className="min-h-0 flex-1 scrollbar overflow-auto">
+      <AutoHideScrollbar className="min-h-0 flex-1">
         {diffs.length === 0 ? (
           <p className="text-base-content/60 p-3" data-diff-empty="">
             {empty}
@@ -57,7 +58,7 @@ export function DiffView({ diffs, actions, empty = "No unsaved changes." }: { di
                     <span className="text-success">+{added}</span> <span className="text-error">−{removed}</span>
                   </span>
                 </header>
-                <pre className="m-0 font-mono leading-5">
+                <pre className="m-0 overflow-x-auto font-mono leading-5">
                   {lines.map((l, i) => (
                     <div key={i} data-diff-line={l.kind} className={`flex px-3 whitespace-pre ${LINE[l.kind]}`}>
                       <span aria-hidden className="w-4 shrink-0 select-none">
@@ -71,7 +72,7 @@ export function DiffView({ diffs, actions, empty = "No unsaved changes." }: { di
             );
           })
         )}
-      </div>
+      </AutoHideScrollbar>
       {actions && <footer className="border-base-300 flex justify-end gap-1 border-t p-2">{actions}</footer>}
     </div>
   );

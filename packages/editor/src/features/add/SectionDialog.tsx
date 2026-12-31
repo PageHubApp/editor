@@ -6,6 +6,7 @@
  * dialog, and the insert scrolls the canvas smoothly to the new block. "Custom" marks the
  * author's own blocks.
  */
+import { AutoHideScrollbar } from "../../primitives/AutoHideScrollbar";
 import { useMemo, useState } from "react";
 import { useEditorState, useEditorStore, useRunCommand } from "../../react/bindings";
 import { addPanelOf } from "./addPanelState";
@@ -41,19 +42,19 @@ export function SectionDialog() {
     <Modal isOpen={open} onClose={close} ariaLabel="Add section" size="xl" zIndex={100} className="flex h-[80vh] flex-col overflow-hidden p-0">
       <div data-section-dialog="" className="flex min-h-0 flex-1">
         <nav aria-label="Block categories" className="border-base-300 flex w-52 shrink-0 flex-col border-r">
-          <div className="scrollbar flex-1 overflow-y-auto p-2">
+          <AutoHideScrollbar className="min-h-0 flex-1 p-2">
             {[{ id: null, name: "All", total: all.length }, ...categories].map((c) => (
               <button key={c.id ?? "all"} type="button" data-section-category={c.id ?? "all"} aria-current={category === c.id} onClick={() => setCategory(c.id)} className={`${RAIL} ${category === c.id ? "bg-primary text-primary-content" : "hover:bg-base-200"}`}>
                 <span className="truncate">{c.name}</span>
                 <span className="text-xs opacity-60">{c.total}</span>
               </button>
             ))}
-          </div>
+          </AutoHideScrollbar>
           <div className="border-base-300 border-t p-2">
             <SearchInput value={query} onChange={setQuery} placeholder="Search blocks..." />
           </div>
         </nav>
-        <div className="scrollbar min-w-0 flex-1 overflow-y-auto p-4">
+        <AutoHideScrollbar className="min-w-0 flex-1 p-4">
           {error ? (
             <InlineError message={`Could not load blocks: ${error}`} onRetry={retry} />
           ) : blocks === null ? (
@@ -73,7 +74,7 @@ export function SectionDialog() {
               ))}
             </div>
           )}
-        </div>
+        </AutoHideScrollbar>
       </div>
     </Modal>
   );

@@ -33,7 +33,7 @@ function PhoneSelector({ onExit }: { onExit(): void }) {
           <span className="whitespace-nowrap">{phone.name}</span>
           <Icon name="chevron-down" className="size-3" />
         </button>
-        <ListboxPopover open={open} onOpenChange={setOpen} anchor={box} maxHeight={384} dismiss ariaLabel="Devices" marker="data-device-presets" surface="border-base-300 bg-neutral text-neutral-content rounded-xl border" className="scrollbar w-56">
+        <ListboxPopover open={open} onOpenChange={setOpen} anchor={box} maxHeight={384} dismiss ariaLabel="Devices" marker="data-device-presets" surface="border-base-300 bg-neutral text-neutral-content rounded-xl border" className="w-56">
           {DEVICE_PRESETS.map((d) => (
             <li key={d.name} role="none">
               <button type="button" role="option" aria-selected={phone.name === d.name} data-device-preset={d.name} onClick={() => (run("canvas.set", { phone: phone.landscape ? rotatedPreset(d) : d }), setOpen(false))} className={`w-full px-4 py-2 text-left transition-colors hover:bg-white/10 ${phone.name === d.name ? "bg-white/10" : ""}`}>

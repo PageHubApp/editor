@@ -5,6 +5,7 @@
  * With no style chosen, the site style applies when the category has blocks in it (marked
  * auto-applied) until the author clears the style this session.
  */
+import { AutoHideScrollbar } from "../../primitives/AutoHideScrollbar";
 import { useMemo, useState } from "react";
 import { useRunCommand } from "../../react/bindings";
 import { Icon } from "../../primitives/icons";
@@ -43,7 +44,7 @@ export function CategoryDetail({ category, categories, blocks, panel, siteStyle 
           <FilterDropdown label="Filter" value={panel.sub} open={open === "sub"} onOpenChange={(o) => setOpen(o ? "sub" : null)} items={category.subcategories} onSelect={(n) => (run("insert.set", { sub: n }), setOpen(null))} onClear={() => run("insert.set", { sub: null })} />
         )}
       </PanelHeaderRow>
-      <div className="scrollbar flex-1 overflow-y-auto">
+      <AutoHideScrollbar className="min-h-0 flex-1">
         <BlockCards blocks={list} quick={quick} />
         {list.length === 0 && (
           <div className="flex h-32 items-center justify-center">
@@ -51,7 +52,7 @@ export function CategoryDetail({ category, categories, blocks, panel, siteStyle 
           </div>
         )}
         <PanelScrollSpacer />
-      </div>
+      </AutoHideScrollbar>
       {quick.overlay}
       {quick.hint}
       {(prev || next) && (

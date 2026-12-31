@@ -5,6 +5,7 @@
  *   <ToolbarDropdown value="p-4" onChange={set} valueLabels={["p-2", "p-4"]} />
  *   <ToolbarDropdown value={v} onChange={set}><option value="">None</option>…</ToolbarDropdown>
  */
+import { AutoHideScrollbar } from "../../primitives/AutoHideScrollbar";
 import { Listbox, ListboxButton, ListboxOption, ListboxOptions } from "@headlessui/react";
 import { Children, isValidElement, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { Chip } from "../../primitives/Chip";
@@ -151,7 +152,7 @@ export function ToolbarDropdown({
         <Chip trailing={trailing}>{trigger}</Chip>
       )}
       <ListboxOptions anchor="bottom start" transition className={contentClassName} modal={false} portal data-theme={theme} style={{ zIndex: Z_TOOLBAR_DROPDOWN }}>
-        <div className="scrollbar max-h-72 overflow-y-auto">
+        <AutoHideScrollbar className="max-h-72">
           {options.map((opt, i) =>
             opt.kind === "group" ? (
               <div key={`group-${opt.label}-${i}`} className={`ph-select-group text-base-content px-2 pb-1.5 font-bold ${i === 0 ? "pt-1" : "pt-2"}`}>
@@ -163,7 +164,7 @@ export function ToolbarDropdown({
               </ListboxOption>
             ),
           )}
-        </div>
+        </AutoHideScrollbar>
       </ListboxOptions>
     </Listbox>
   );

@@ -4,6 +4,7 @@
  *
  *   <VirtualList count={n} columns={7} itemSize={44} height={352} renderItem={(i) => <Cell i={i} />} scrollToIndex={focused} />
  */
+import { AutoHideScrollbar } from "../../primitives/AutoHideScrollbar";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 interface VirtualListProps {
@@ -49,8 +50,8 @@ export function VirtualList({ count, columns = 1, itemSize, height, overscan = 3
     }
   }
   return (
-    <div ref={ref} role={role} aria-label={ariaLabel} onScroll={(e) => setTop(e.currentTarget.scrollTop)} className={`relative scrollbar overflow-y-auto ${className ?? ""}`} style={{ height }}>
+    <AutoHideScrollbar ref={ref} role={role} aria-label={ariaLabel} onScroll={(e) => setTop(e.currentTarget.scrollTop)} className={`relative ${className ?? ""}`} style={{ height }}>
       <div style={{ height: rows * itemSize, position: "relative" }}>{items}</div>
-    </div>
+    </AutoHideScrollbar>
   );
 }

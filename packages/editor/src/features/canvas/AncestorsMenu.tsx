@@ -8,6 +8,7 @@
  *
  *   <AncestorsMenu node={primary} />
  */
+import { AutoHideScrollbar } from "../../primitives/AutoHideScrollbar";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { setHover, type NodeHandle } from "@pagehub/engine";
 import { useEditorState, useEditorStore, useRunCommand } from "../../react/bindings";
@@ -75,7 +76,7 @@ export function AncestorsMenu({ node, className = "btn btn-ghost btn-xs" }: { no
         <Icon name="chevron-down" className="size-3.5" />
       </button>
       <AnchoredPopover open={open} onOpenChange={(o) => (o ? setOpen(true) : close())} anchor={button} placement="bottom-start" maxHeightCeiling={360} className="bg-base-100 border-base-300 flex min-w-[12rem] max-w-[18rem] flex-col overflow-hidden rounded-lg border py-1 shadow-xl">
-        <div role="menu" data-crumb-menu="" className="min-h-0 scrollbar overflow-y-auto" onMouseEnter={() => hover(true)} onMouseLeave={() => hover(false)}>
+        <div role="menu" data-crumb-menu="" className="flex min-h-0 flex-col" onMouseEnter={() => hover(true)} onMouseLeave={() => hover(false)}><AutoHideScrollbar className="min-h-0">
           {page && <LayerPathRow label="Page" kind="page" glyph="file" depth={0} joinsChild onSelect={() => (store.run("canvas.set", { page }), close())} />}
           {crumbs.map((h, i) => {
             const last = i === crumbs.length - 1;
@@ -97,7 +98,7 @@ export function AncestorsMenu({ node, className = "btn btn-ghost btn-xs" }: { no
               />
             );
           })}
-        </div>
+        </AutoHideScrollbar></div>
       </AnchoredPopover>
     </span>
   );

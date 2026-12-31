@@ -9,6 +9,7 @@
  *
  *   <PatternControl />   // rendered inside the bgPattern row's popover body
  */
+import { AutoHideScrollbar } from "../../../primitives/AutoHideScrollbar";
 import { useMemo, useState } from "react";
 import { classGroupsFacet, PATTERN_SLUGS, readClass } from "@pagehub/engine/kits";
 import { useEditorState, useInspectedClass, useRunCommand } from "../../../react/bindings";
@@ -129,7 +130,7 @@ export function PatternControl() {
       {picking && (
         <div className="border-base-300 bg-base-100 flex min-w-0 flex-col gap-1 rounded-lg border p-2" data-pattern-picker="">
           <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Search ${PATTERN_SLUGS.length} patterns…`} aria-label="Search patterns" className="input-plain border-base-300 w-full rounded border px-2 py-1 text-xs" />
-          <ul role="listbox" className="max-h-48 min-w-0 scrollbar overflow-y-auto">
+          <AutoHideScrollbar className="max-h-48 min-w-0"><ul role="listbox">
             {filtered.map((s) => (
               <li key={s} role="option" aria-selected={s === slug}>
                 <button type="button" onClick={() => { setSlug(s); setPicking(false); }} className={`w-full truncate rounded px-2 py-1 text-left text-xs ${s === slug ? "bg-primary/10 text-primary" : "hover:bg-neutral"}`}>
@@ -138,7 +139,7 @@ export function PatternControl() {
               </li>
             ))}
             {filtered.length === 0 && <li className="text-neutral-content px-2 py-1 text-xs">No match</li>}
-          </ul>
+          </ul></AutoHideScrollbar>
         </div>
       )}
 
