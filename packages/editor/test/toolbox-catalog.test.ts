@@ -28,3 +28,8 @@ test("every tab in a preset names a panel of its own group", () => {
   for (const s of snippets)
     for (const [, id, group] of s.matchAll(/data-tab-target="([^"]+)" data-tab-of="([^"]+)"/g)) assert.ok(s.includes(`id="${id}" data-tab-group="${group}"`), `${id} in ${group}`);
 });
+
+test("picking a Dropdown option drops focus from the option itself, which is what keeps the menu open", () => {
+  const { snippet } = TOOLBOX_PRESETS.find((p) => p.label === "Dropdown")!;
+  assert.match(snippet, /group-focus-within:flex" onclick="document\.activeElement\?\.blur\(\)"/);
+});
