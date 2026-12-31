@@ -36,6 +36,16 @@ type Token = Parameters<typeof evalToken>[0];
 /** Tag arguments written onto the `<form>` as they are, besides `data-*`. */
 const FORM_ATTRS = new Set(["class", "id", "toolname", "tooldescription", "toolautosubmit"]);
 
+/**
+ * The posted values as a page reads them. Liquid's `.size` of an object is its number of keys, so a field called "size"
+ * printed "0" in a form nobody had filled in; an own `size` (hidden from loops) makes it blank like any other field.
+ */
+function fieldValues(values: Record<string, string>): Record<string, string> {
+  const out = { ...values };
+  if (!Object.hasOwn(out, "size")) Object.defineProperty(out, "size", { value: "", enumerable: false });
+  return out;
+}
+
 export function createFormTag(handler: FormHandler): typeof BlockTag {
   return class FormTag extends BlockTag {
     private readonly nameToken: Token;
@@ -68,7 +78,7 @@ export function createFormTag(handler: FormHandler): typeof BlockTag {
       for (const [k, v] of Object.entries(opts)) if (FORM_ATTRS.has(k) || k.startsWith("data-")) attrs[k] = v;
       emitter.write(`<form${attrString(attrs)}><input type="hidden" name="form_type" value="${escapeHtml(name)}">`);
       // Shopify's `form.errors` is nil unless the post failed: `{% if form.errors %}` must not be true for an empty list.
-      ctx.push({ form: { name, "posted_successfully?": posted, errors: errors.length ? errors : null, values } });
+      ctx.push({ form: { name, "posted_successfully?": posted, errors: errors.length ? errors : null, values: fieldValues(values) } });
       try {
         yield this.renderBody(ctx, emitter);
       } finally {

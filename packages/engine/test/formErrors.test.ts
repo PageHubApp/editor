@@ -33,3 +33,14 @@ test("form.errors | default_errors prints the refused submit's messages inside {
   assert.ok(!out.includes('class="ok"'));
   assert.ok(out.endsWith("a@b.co</form>"), "form.values refills the fields");
 });
+
+test("a field called size starts blank, not with Liquid's count of the values, and refills what was typed", async () => {
+  const source = `{% form 'contact' %}<input name="size" value="{{ form.values.size }}">{% for v in form.values %}*{% endfor %}{% endform %}`;
+  const at = async (request: { method: string; form?: Record<string, string> }) => {
+    const renderer = createRenderer({ files: () => undefined, formHandler: () => ({ ok: false, errors: [{ message: "no" }] }) });
+    return (await renderPage(renderer, { path: "pages/index.liquid", url: "/", title: "t", source }, { path: "/c", ...request }, { site: { name: "S", pages: [] }, dataSources: [] })).html;
+  };
+  assert.match(await at({ method: "GET" }), /value=""/);
+  assert.match(await at(POSTED), /value="">\*\*</, "left out of loops when nobody sent it");
+  assert.match(await at({ method: "POST", form: { form_type: "contact", size: "UK 9" } }), /value="UK 9"/);
+});
