@@ -162,7 +162,7 @@ export function Modal({
               </button>
             </div>
           )}
-          {surface ? <div className="min-h-0 flex-1 overflow-auto">{children}</div> : children}
+          {surface ? <div className="min-h-0 flex-1 scrollbar overflow-auto">{children}</div> : children}
         </div>
       </div>
     </>,

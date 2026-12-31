@@ -177,7 +177,7 @@ export function Inspector() {
           <LinkedInstance handle={handle} name={linked} />
         ) : hasLiquidPanel(handle) ? (
           // a Liquid block's own panel; a typed one (`{% form %}`) keeps its element tabs below
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto" data-liquid-inspector={handle.tag}>
+          <div className="flex min-h-0 flex-1 flex-col scrollbar overflow-y-auto" data-liquid-inspector={handle.tag}>
             <LiquidBlockPanel handle={handle} />
             {view.type && <Tabs handle={handle} view={view} />}
           </div>

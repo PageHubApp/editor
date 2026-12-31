@@ -106,7 +106,7 @@ function PartList({ list, handle }: { list: StructureList; handle: NodeHandle })
       <button type="button" data-parts-title="" aria-pressed={handle === root} className="text-base-content hover:text-primary self-start text-xs font-semibold" {...tooltip(`Select the whole ${nodeName(root).toLowerCase()}`, "bottom")} onClick={() => store.select(root)}>
         {listWord(list) || nodeName(root)}
       </button>
-      <ul className="flex max-h-72 flex-col overflow-y-auto">
+      <ul className="flex max-h-72 flex-col scrollbar overflow-y-auto">
         {items.map((item, i) => (
           <li
             key={i}

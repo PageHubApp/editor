@@ -128,7 +128,7 @@ export function QuickLook({ block, origin, onClose }: { block: BlockItem; origin
           <span className="text-base-content flex-1 text-sm font-medium">{block.name}</span>
           <kbd className="bg-base-200 text-base-content/60 rounded px-1.5 py-0.5 text-[10px] font-medium">Space</kbd>
         </div>
-        <div className="h-[60vh] min-h-0 overflow-x-hidden overflow-y-auto">
+        <div className="h-[60vh] min-h-0 overflow-x-hidden scrollbar overflow-y-auto">
           <LazyBlockPreview block={block} scale={0.65} now />
         </div>
       </div>

@@ -31,7 +31,7 @@ export function ComponentFlyout({ onPicked }: { onPicked(): void }) {
         aria-label="Search elements"
         className="border-base-300 bg-base-100 m-2 shrink-0 rounded-md border px-2 py-1 text-xs outline-none"
       />
-      <div className="min-h-0 flex-1 overflow-y-auto pb-1">
+      <div className="min-h-0 flex-1 scrollbar overflow-y-auto pb-1">
         {cats.length === 0 && <p className="text-base-content/60 px-3 py-2 text-xs">No components found</p>}
         {cats.map((c) => (
           <div key={c.title}>

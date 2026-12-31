@@ -39,7 +39,7 @@ const MARK: Record<DiffLineKind, string> = { add: "+", del: "−", ctx: " ", hun
 export function DiffView({ diffs, actions, empty = "No unsaved changes." }: { diffs: readonly FileDiff[]; actions?: ReactNode; empty?: string }) {
   return (
     <div data-diff-view="" className="bg-base-100 border-base-300 flex h-[60vh] flex-col overflow-hidden rounded-md border text-xs">
-      <div className="min-h-0 flex-1 overflow-auto">
+      <div className="min-h-0 flex-1 scrollbar overflow-auto">
         {diffs.length === 0 ? (
           <p className="text-base-content/60 p-3" data-diff-empty="">
             {empty}

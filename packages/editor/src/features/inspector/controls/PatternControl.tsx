@@ -129,7 +129,7 @@ export function PatternControl() {
       {picking && (
         <div className="border-base-300 bg-base-100 flex min-w-0 flex-col gap-1 rounded-lg border p-2" data-pattern-picker="">
           <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Search ${PATTERN_SLUGS.length} patterns…`} aria-label="Search patterns" className="input-plain border-base-300 w-full rounded border px-2 py-1 text-xs" />
-          <ul role="listbox" className="max-h-48 min-w-0 overflow-y-auto">
+          <ul role="listbox" className="max-h-48 min-w-0 scrollbar overflow-y-auto">
             {filtered.map((s) => (
               <li key={s} role="option" aria-selected={s === slug}>
                 <button type="button" onClick={() => { setSlug(s); setPicking(false); }} className={`w-full truncate rounded px-2 py-1 text-left text-xs ${s === slug ? "bg-primary/10 text-primary" : "hover:bg-neutral"}`}>

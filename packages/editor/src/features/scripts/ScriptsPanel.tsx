@@ -123,7 +123,7 @@ export function ScriptsPanel({ open }: ScriptsPanelProps) {
 
       <section className="flex flex-col gap-2" data-script-list="">
         <h3 className={HEADING}>Your scripts</h3>
-        <ul className="border-base-300/60 divide-base-300/60 h-36 divide-y overflow-y-auto rounded-md border">
+        <ul className="border-base-300/60 divide-base-300/60 h-36 divide-y scrollbar overflow-y-auto rounded-md border">
           {names.length === 0 ? (
             <li className="text-base-content/60 flex h-full items-center justify-center px-4 text-center text-xs">No scripts yet. Add one, then load it on every page or paste its tag into one page.</li>
           ) : (

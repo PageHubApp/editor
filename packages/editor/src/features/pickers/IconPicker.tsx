@@ -155,7 +155,7 @@ export function IconPicker({ value, onChange, onClose, anchor }: ValuePickerProp
               </div>
             </div>
             {search && <div className="text-neutral-content shrink-0 px-3 pb-1 text-[10px]">{`${found.length} result${found.length === 1 ? "" : "s"}`}</div>}
-            <div className="min-h-0 flex-1 overflow-y-auto">
+            <div className="min-h-0 flex-1 scrollbar overflow-y-auto">
               {search ? (
                 virtual(found, "Icons grid", true)
               ) : (

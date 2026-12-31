@@ -77,7 +77,7 @@ function PaletteBody() {
           onKeyDown={onKeyDown}
         />
       </div>
-      <div ref={list} id="ph-palette-list" role="listbox" className="min-h-0 flex-1 overflow-auto py-1">
+      <div ref={list} id="ph-palette-list" role="listbox" className="min-h-0 flex-1 scrollbar overflow-auto py-1">
         {rows.length === 0 && (
           <div className="px-4 py-6 text-center text-xs opacity-60">{query.trim() ? `No commands found for “${query.trim()}”` : "No commands available in this context."}</div>
         )}

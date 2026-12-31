@@ -34,7 +34,7 @@ export function VariablePanel({ session, onClose }: { session: RichTextSession; 
               <Icon name="chevron-right" className="text-base-content/60 size-3" />
             </button>
             {open === g.name && (
-              <div role="menu" aria-label={g.name} data-rt-var-flyout={g.name} className="border-base-300/50 bg-base-100 absolute top-0 left-full ml-1 max-h-72 w-56 overflow-y-auto rounded-xl border p-1 shadow-xl">
+              <div role="menu" aria-label={g.name} data-rt-var-flyout={g.name} className="border-base-300/50 bg-base-100 absolute top-0 left-full ml-1 max-h-72 w-56 scrollbar overflow-y-auto rounded-xl border p-1 shadow-xl">
                 {g.items.map((i) => (
                   <button key={i.expression} type="button" role="menuitem" data-rt-var={i.expression} className={`${ROW} hover:bg-base-200`} onMouseDown={keepFocus} onClick={() => pick(i.expression)}>
                     <span className="min-w-0 flex-1">

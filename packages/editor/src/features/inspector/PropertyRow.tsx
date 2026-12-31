@@ -208,7 +208,7 @@ function PopoverRow({ row, handle, visible }: { row: RowDef; handle: NodeHandle;
         <span ref={anchor as Ref<HTMLSpanElement>} aria-hidden className="block h-0 w-full" />
       )}
       <AnchoredPopover open={open} onOpenChange={(o) => !o && openRow(null, null)} anchor={anchor as RefObject<HTMLElement | null>} immediate maxHeightCeiling={POPOVER_MAX_HEIGHT} className="flex flex-col">
-        <div className={`bg-base-100 border-base-300 grid min-h-0 ${WIDE_POPOVERS.has(row.id) ? "w-80" : "w-64"} gap-2 overflow-y-auto overscroll-contain rounded-xl border p-3 shadow-xl`} data-row-popover-body={row.id}>
+        <div className={`bg-base-100 border-base-300 grid min-h-0 ${WIDE_POPOVERS.has(row.id) ? "w-80" : "w-64"} gap-2 scrollbar overflow-y-auto overscroll-contain rounded-xl border p-3 shadow-xl`} data-row-popover-body={row.id}>
           {isColor ? <ColorPanelControl prop={row.id} /> : <RowControl row={row} handle={handle} />}
         </div>
       </AnchoredPopover>

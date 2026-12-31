@@ -17,7 +17,7 @@ export function VariableSuggest({ session }: { session: RichTextSession }) {
   const s = session.suggestion();
   if (!s) return null;
   return (
-    <div role="listbox" aria-label="Variables" data-rt-suggest="" className="border-base-300/50 bg-base-100 text-base-content max-h-56 w-64 overflow-y-auto rounded-xl border p-1 shadow-xl">
+    <div role="listbox" aria-label="Variables" data-rt-suggest="" className="border-base-300/50 bg-base-100 text-base-content max-h-56 w-64 scrollbar overflow-y-auto rounded-xl border p-1 shadow-xl">
       {s.items.map((item, i) => (
         <button key={item.expression} type="button" role="option" aria-selected={i === s.index} data-rt-suggest-item={item.expression} className={`flex w-full flex-col rounded-md px-2 py-1 text-left text-xs ${i === s.index ? "bg-base-200" : "hover:bg-base-200"}`} onMouseDown={keepFocus} onClick={() => session.acceptSuggestion(i)}>
           <span className="flex min-w-0 items-baseline gap-2">

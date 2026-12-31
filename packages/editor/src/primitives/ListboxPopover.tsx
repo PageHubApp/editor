@@ -40,7 +40,7 @@ export interface ListboxPopoverProps {
 export function ListboxPopover({ open, onOpenChange, anchor, placement = "bottom-start", maxHeight = 192, dismiss = false, role = "listbox", id, ariaLabel, marker, className = "", surface, children }: ListboxPopoverProps) {
   return (
     <AnchoredPopover open={open} onOpenChange={onOpenChange} anchor={anchor} placement={placement} fitContent={maxHeight} zIndex={Z_LISTBOX} immediate disableDismiss={!dismiss} className="flex flex-col">
-      <ul id={id} role={role} aria-label={ariaLabel} {...{ [marker]: "" }} data-ph-listbox="" className={`min-h-0 overflow-y-auto overscroll-contain text-xs whitespace-nowrap shadow-lg ${surface ?? "ph-panel bg-base-100 p-1"} ${className}`}>
+      <ul id={id} role={role} aria-label={ariaLabel} {...{ [marker]: "" }} data-ph-listbox="" className={`min-h-0 scrollbar overflow-y-auto overscroll-contain text-xs whitespace-nowrap shadow-lg ${surface ?? "ph-panel bg-base-100 p-1"} ${className}`}>
         {children}
       </ul>
     </AnchoredPopover>

@@ -49,7 +49,7 @@ export function VirtualList({ count, columns = 1, itemSize, height, overscan = 3
     }
   }
   return (
-    <div ref={ref} role={role} aria-label={ariaLabel} onScroll={(e) => setTop(e.currentTarget.scrollTop)} className={`relative overflow-y-auto ${className ?? ""}`} style={{ height }}>
+    <div ref={ref} role={role} aria-label={ariaLabel} onScroll={(e) => setTop(e.currentTarget.scrollTop)} className={`relative scrollbar overflow-y-auto ${className ?? ""}`} style={{ height }}>
       <div style={{ height: rows * itemSize, position: "relative" }}>{items}</div>
     </div>
   );
