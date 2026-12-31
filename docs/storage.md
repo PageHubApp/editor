@@ -32,6 +32,7 @@ const storage = defineStorage({
 | `read(path)` | yes | `{ text, version }`, or `null` when the file doesn't exist. `version` is any string that changes when the file does (a counter, an etag, a hash). |
 | `write(path, text, { baseVersion })` | yes | Saves the file. `baseVersion` is the version the edit started from, or `null` when the file must not exist yet. |
 | `writeBatch(changes, { baseVersions })` | no | Saves several files as one atomic write. When present, the editor makes one call per save. |
+| `savesOnLeave(changes)` | no | `false` when a save of these changes started as the page closes wouldn't reach you (browsers drop a closing page's request over about 64 KB). The browser then asks before closing with them unsaved. |
 | `watch(onChange)` | no | Calls `onChange(path)` when someone else changes a file. Returns an unsubscribe function. The editor merges the change in, or flags a conflict if you have unsaved edits to the same file. |
 | `editIds(exceptPath?)` | no | Every `data-edit-id` in the site, for persisted identity. |
 

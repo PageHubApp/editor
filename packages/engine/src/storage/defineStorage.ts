@@ -37,6 +37,11 @@ export interface StorageSpec {
    * host (one manifest update) instead of one per file. Failures other than a conflict throw a `StorageError`.
    */
   writeBatch?(changes: readonly BatchChange[], opts: { baseVersions: Readonly<Record<Path, string | null>> }): Promise<BatchWriteResult>;
+  /**
+   * Optional: whether a save of these changes started as the page closes would still reach the host (a browser drops a
+   * request over about 64 KB). `false` makes the browser ask before closing with them unsaved. Default: it would.
+   */
+  savesOnLeave?(changes: readonly BatchChange[]): boolean;
   watch?(onChange: (path: Path) => void): () => void;
   /** Every `data-edit-id` in the site's files except `exceptPath` (identity: "persisted"). */
   editIds?(exceptPath?: Path): Promise<Set<string>>;

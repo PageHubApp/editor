@@ -50,6 +50,8 @@ export interface ChromeState {
   sidebarTab: SidebarPane;
   /** The sidebar's drawer under the top bar (the More menu; the Add panel keeps its own state, `addPanelField`). */
   drawer: ChromeDrawer | null;
+  /** Counts presses on a control outside the screen-size menu that asks for it (the band above the page); the switcher opens on each. */
+  screenMenuAsks: number;
   /** What preview mode cleared; restored when it exits. */
   previewSelection: readonly NodeHandle[];
 }
@@ -60,7 +62,7 @@ export type SidebarPane = "edit" | "layers";
 
 const DEFAULT_CHROME: ChromeState = {
   paletteOpen: false, contextMenu: null, panel: null, detail: null, sidebarSearch: false, diffOpen: false, gridlines: false, showHidden: false, preview: false, previewWatch: false, zoom: 1, fit: true,
-  sidebarOpen: true, sidebarLeft: true, sidebarClosedAt: 0, sidebarTab: "edit", drawer: null, previewSelection: [],
+  sidebarOpen: true, sidebarLeft: true, sidebarClosedAt: 0, sidebarTab: "edit", drawer: null, screenMenuAsks: 0, previewSelection: [],
 };
 
 export const ZOOM_PRESETS: readonly number[] = [0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 3, 5, 7.5, 10];
@@ -230,6 +232,8 @@ export const zoomReset = zoomTo("canvas.zoomReset", "Reset zoom", () => 1);
 export const ZOOM_MIN = ZOOM_PRESETS[0]!;
 export const ZOOM_MAX = ZOOM_PRESETS[ZOOM_PRESETS.length - 1]!;
 
+const screenMenuOpen = chromeCommand("screenMenu.open", "Choose a screen size", (c) => ({ screenMenuAsks: c.screenMenuAsks + 1 }));
+
 /** A level from the zoom dropdown (clamped to the preset range); turns fit off. */
 export const zoomSet = defineCommand<{ zoom: number }>({
   id: "canvas.zoomSet",
@@ -313,6 +317,6 @@ const PREVIEW_ESC = Prec.highest(contributes({ keybindings: [{ command: "preview
 export const CHROME_KIT: Extension = [
   chromeField, paletteToggle, paletteClose, diffToggle, diffClose, contextMenuOpen, contextMenuClose, ...PANEL_COMMANDS, detailOpen, detailClose,
   toggleGridlines, toggleHidden, previewToggle, previewExit, sidebarSearchToggle, zoomIn, zoomOut, zoomReset, zoomSet, zoomFit, zoomFitApply,
-  sidebarOpen, sidebarClose, sidebarToggle, sidebarToggleSide, sidebarTab, moreToggle, drawerClose,
+  sidebarOpen, sidebarClose, sidebarToggle, sidebarToggleSide, sidebarTab, moreToggle, drawerClose, screenMenuOpen,
   KEYBINDINGS, PREVIEW_ESC, MEDIA_KEYS, MENUS,
 ];

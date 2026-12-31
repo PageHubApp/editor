@@ -102,12 +102,12 @@ describe("notices: the primitive", () => {
 });
 
 describe("notices: insert and delete", () => {
-  it("double-click a block: it is added and selected, 'Added <name>' with Undo and Show; Undo removes it", async () => {
+  it("click a block: it is added and selected, 'Added <name>' with Undo and Show; Undo removes it", async () => {
     const e = editor();
     actRun(e, "insert.open", { tab: "blocks", category: "faq" });
     const r = mount(e, true);
     await act(async () => {});
-    await r.fire(r.get('[data-block-card="faq-one"]'), "dblclick");
+    await r.click(r.get('[data-block-card="faq-one"]'));
     await act(async () => {});
     assert.match(e.text(), /<section>faq<\/section>/);
     const added = e.state.selection.primary;
@@ -124,7 +124,7 @@ describe("notices: insert and delete", () => {
     actRun(e, "insert.open", { tab: "blocks", category: "faq" });
     const r = mount(e, true);
     await act(async () => {});
-    await r.fire(r.get('[data-block-card="faq-one"]'), "dblclick");
+    await r.click(r.get('[data-block-card="faq-one"]'));
     await act(async () => {});
     const added = e.state.selection.primary!;
     const show = noticeOf(e.state)!.actions.find((a) => a.label === "Show")!;
@@ -138,7 +138,7 @@ describe("notices: insert and delete", () => {
     actRun(e, "insert.open", { tab: "blocks", category: "faq" });
     const r = mount(e, true);
     await act(async () => {});
-    await act(async () => void r.get('[data-block-card="a"]').dispatchEvent(new MouseEvent("dblclick", { bubbles: true })));
+    await act(async () => void r.get('[data-block-card="a"]').dispatchEvent(new MouseEvent("click", { bubbles: true })));
     await act(async () => {});
     assert.equal(e.text(), PAGE);
     assert.equal(message(r), "Couldn't add Hero. It didn't load. Try again.");

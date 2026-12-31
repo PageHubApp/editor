@@ -1,8 +1,8 @@
 /**
  * Block cards. A block card shows the host's rendered preview (a sandboxed frame at 0.35, no
  * scripts) over its name, "custom" on the author's own blocks; it drags onto the canvas
- * (`useInsertDrag` with the block's markup and slug), inserts on double-click, and reports its
- * hover for the Quick Look (a press on a card closes the Quick Look). The category card is the
+ * (`useInsertDrag` with the block's markup and slug), is added by a click or Enter (`clickToAdd`),
+ * and reports its hover for the Quick Look (a press on a card closes the Quick Look). The category card is the
  * Blocks home tile ("N blocks · M types", "X of N" and dimmed at 0 when a style filter is on).
  * The Quick Look is the hovered block at 0.65, min(900px, 85vw) wide, zoomed from its card.
  */
@@ -15,6 +15,7 @@ import { Skeleton } from "../../primitives/Skeleton";
 import { blockSourceFacet, type BlockItem } from "@pagehub/engine/host";
 import { useBlockDetail, useNearViewport, type BlockDetailStatus } from "./blockDetail";
 import { insertBlockLazy } from "./insertTarget";
+import { clickToAdd } from "./addClick";
 import type { BlockCategory } from "./useBlocks";
 import { CATEGORY_WIREFRAMES } from "./categoryWireframes";
 import { insertHint } from "./ComponentsTab";
@@ -71,7 +72,7 @@ export function BlockCard({ block, quickLookOpen, onHover, onPress }: { block: B
         onPress();
         drag.onPointerDown(e); // a card whose source hasn't arrived starts its drag once it has
       }}
-      onDoubleClick={() => void insertBlockLazy(store, source, block)}
+      onClick={(e) => clickToAdd(e, drag.wasDrag(), () => void insertBlockLazy(store, source, block))}
       onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && void insertBlockLazy(store, source, block)}
       onMouseEnter={() => card.current && onHover(block, card.current.getBoundingClientRect())}
       className={`group border-base-300 bg-base-200 text-base-content hover:border-primary/50 relative flex cursor-grab flex-col overflow-hidden rounded-lg border hover:shadow-sm active:cursor-grabbing ${quickLookOpen ? "ring-primary/30 ring-2" : ""}`}

@@ -72,6 +72,10 @@ The editor fills its parent, so give the parent a height. While the files load, 
 | `active` | `false` while you hide the editor, so it handles no keys. |
 | `className` | Class for the root element. |
 
+## Screen sizes
+
+The band above the page says which screen sizes the next change applies to. Pressing it runs `screenMenu.open`, which opens the top bar's `BreakpointSwitcher` and moves focus to the current size; a host that replaces that slot reads `chromeOf(state).screenMenuAsks` (a count that goes up on each press) to do the same.
+
 ## The canvas host
 
 The canvas shows the page as visitors see it, so it needs things only you know. Each member is optional, and a member you leave out is simply not done.

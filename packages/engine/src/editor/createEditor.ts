@@ -33,6 +33,7 @@ import { idElementsFacet } from "../kits/html/idElements";
 import { blockProvenanceFacet } from "../kits/html/commands";
 import { DiagnosticsTracker, isMarkup } from "./diagnostics";
 import { SaveQueue } from "./saveQueue";
+import type { UnsavedReason } from "./unsavedWatch";
 import type { Diagnostic } from "../rules/run";
 
 export type Role = "owner" | "editor" | "client" | "viewer";
@@ -73,7 +74,7 @@ export interface Manifest {
 
 /**
  * Host-facing events: the text changed (`change`, debounced; per-change updates are `subscribe`), a save started (`saving`), wrote files (`saved`), was blocked by rule
- * errors or threw (`saveFailed`), a file collided with a newer version (`conflict`), or a command applied (`command`).
+ * errors or threw (`saveFailed`), a file collided with a newer version (`conflict`), an edit stayed unsaved (`unsaved`), or a command applied (`command`).
  */
 export type EditorEvents = {
   /** The text changed and then went quiet for `CHANGE_DEBOUNCE_MS`; `dirty` is what a save would write. */
@@ -82,6 +83,8 @@ export type EditorEvents = {
   saved: { written: Path[] };
   saveFailed: { blocked: SaveResult["blocked"]; error: unknown };
   conflict: { path: Path; theirs: string; version: string };
+  /** With autosave on: an edit has stayed unsaved for 30 seconds. Once per editor, for host analytics. */
+  unsaved: { reason: UnsavedReason };
   /** A file opened with invalid HTML nesting and was repaired in the editor (non-blocking; the next save writes it). */
   repaired: { path: Path; fixes: NestingFix[] };
   /** A command applied (`run`, a key binding, a toolbar or menu click); `args` as it was called. For host analytics. */
@@ -296,6 +299,11 @@ export class Editor extends Store {
     if (this.handlers.get("command")?.size) this.emit("command", { id, args });
   }
 
+  /** Told by `autosave` when an edit has stayed unsaved: becomes the `unsaved` event. */
+  reportUnsaved(reason: UnsavedReason): void {
+    this.emit("unsaved", { reason });
+  }
+
   private emit<K extends keyof EditorEvents>(event: K, e: EditorEvents[K]): void {
     for (const fn of [...((this.handlers.get(event) as Set<(e: EditorEvents[K]) => void> | undefined) ?? [])]) fn(e);
   }
@@ -448,7 +456,14 @@ export class Editor extends Store {
 
   /** Apply a storage change as an `origin: "remote"` transaction, rebased over local edits. */
   private async pull(path: Path): Promise<void> {
-    const r = await this.readForEditing(path);
+    // Read between saves: an answer from before a save is older than what this editor holds, and must not replace it.
+    let r: Awaited<ReturnType<StorageDef["read"]>>;
+    let version: string | undefined;
+    do {
+      await this.saves.idle();
+      version = this.state.versions.get(path);
+      r = await this.readForEditing(path);
+    } while (this.saving || this.state.versions.get(path) !== version);
     const current = this.state.files.get(path);
     const base = this.baseline.get(path);
     if (!r || current === undefined || base === undefined) return; // added / deleted files: reload

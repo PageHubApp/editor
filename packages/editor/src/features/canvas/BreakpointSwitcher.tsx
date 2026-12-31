@@ -4,8 +4,9 @@
  * else the label) or the zoom % when zoom ≠ 100%. It opens on hover:
  * the view chips (Phone·390 … Wide screen with px; clicking the active
  * chip goes back to the full window), the "Shrink to fit" and "Phone frame" toggles, and the zoom row.
+ * `screenMenu.open` opens it from elsewhere and moves focus to the current size.
  */
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useEditorState, useRunCommand } from "../../react/bindings";
 import { useUi } from "../../react/useUi";
 import { AnchoredPopover } from "../../primitives/AnchoredPopover";
@@ -63,6 +64,31 @@ export function BreakpointSwitcher() {
   const trigger = useRef<HTMLButtonElement>(null);
   useOverlay({ id: "breakpoint-menu", isOpen: open, onDismiss: () => setOpen(false) });
   const { enter, leave } = useHoverMenu(setOpen);
+  const asks = useEditorState((s) => chromeOf(s).screenMenuAsks);
+  const seenAsks = useRef(asks);
+  const menu = useRef<HTMLDivElement | null>(null);
+  const wantsFocus = useRef(false);
+  const focusMenu = useCallback(() => {
+    const el = menu.current;
+    if (!el || !wantsFocus.current) return;
+    wantsFocus.current = false;
+    (el.querySelector<HTMLElement>('[data-view-chip][aria-checked="true"]') ?? el.querySelector<HTMLElement>("[data-view-chip]"))?.focus({ preventScroll: true });
+  }, []);
+  // The menu mounts a render after `open`, so focus moves from its ref; an already mounted one is focused here.
+  const menuRef = useCallback(
+    (el: HTMLDivElement | null) => {
+      menu.current = el;
+      focusMenu();
+    },
+    [focusMenu],
+  );
+  useEffect(() => {
+    if (asks === seenAsks.current) return;
+    seenAsks.current = asks;
+    wantsFocus.current = true;
+    enter();
+    focusMenu();
+  }, [asks, enter, focusMenu]);
   const chips = viewChips(useBreakpointWidths().values);
   const chip = chips.find((c) => c.view === view);
   return (
@@ -79,7 +105,7 @@ export function BreakpointSwitcher() {
         )}
       </button>
       <AnchoredPopover open={open} onOpenChange={setOpen} anchor={trigger} placement="bottom-start" className="bg-base-100 border-base-300 w-64 rounded-xl border p-2 shadow-lg">
-        <div role="menu" aria-label="Screen sizes" data-bp-menu="" onMouseEnter={enter} onMouseLeave={leave} className="flex flex-col gap-1">
+        <div ref={menuRef} role="menu" aria-label="Screen sizes" data-bp-menu="" onMouseEnter={enter} onMouseLeave={leave} className="flex flex-col gap-1">
           <div className="text-neutral-content px-0.5 text-[10px] font-semibold tracking-wide uppercase">Preview at</div>
           <div className="grid grid-cols-3 gap-1 py-1">
             {chips.map((c) => (

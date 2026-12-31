@@ -522,4 +522,32 @@ describe("InlineError", () => {
     assert.equal(button().textContent, "Retry");
     r.unmount();
   });
+
+  it("says a retry didn't work when the same error is still there", async () => {
+    const r = render(<InlineError message="Couldn't reach the library." onRetry={() => {}} />);
+    assert.equal(r.all("[data-retry-failed]").length, 0, "nothing tried yet");
+    act(() => (r.container.querySelector("[data-retry]") as HTMLButtonElement).click());
+    assert.equal(r.all("[data-retry-failed]").length, 0, "still trying");
+    await wait(700);
+    assert.match(r.container.textContent!, /Tried again, still not working\./);
+    r.unmount();
+  });
+
+  it("carries a press across a caller that swaps the row for a loading state and back", async () => {
+    let tries = 0;
+    const Host = ({ loading }: { loading: boolean }) => (loading ? <p>Loading</p> : <InlineError message="Could not load blocks: offline" onRetry={() => tries++} />);
+    const r = render(<Host loading={false} />);
+    const button = () => r.container.querySelector("[data-retry]") as HTMLButtonElement;
+    act(() => button().click());
+    r.rerender(<Host loading={true} />);
+    r.rerender(<Host loading={false} />);
+    assert.equal(button().textContent, "Retrying…");
+    assert.ok(button().disabled);
+    act(() => button().click());
+    assert.equal(tries, 1, "a press while trying is ignored");
+    await wait(700);
+    assert.equal(button().textContent, "Retry");
+    assert.equal(r.all("[data-retry-failed]").length, 1);
+    r.unmount();
+  });
 });

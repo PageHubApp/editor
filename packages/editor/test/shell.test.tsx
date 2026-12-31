@@ -127,6 +127,23 @@ describe("sidebar (3.6, 2.1)", () => {
     }
   });
 
+  it("a close that comes with the selection wins, however late the render is", () => {
+    const e = fixtureEditor();
+    render(<Editor editor={e} />);
+    let now = 1_000_000;
+    const clock = mock.method(Date, "now", () => now);
+    try {
+      act(() => {
+        e.select(e.get("h1"));
+        e.run("sidebar.close");
+        now += MANUAL_CLOSE_COOLDOWN_MS * 5; // effects run when `act` ends
+      });
+      assert.equal(chromeOf(e.state).sidebarOpen, false);
+    } finally {
+      clock.mock.restore();
+    }
+  });
+
   it("swipe from the inner 32px edge: ≥ 50px closes; a short pull springs back; the body of the panel never starts it", async () => {
     layout(600);
     const e = fixtureEditor();

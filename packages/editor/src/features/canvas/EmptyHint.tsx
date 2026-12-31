@@ -2,7 +2,7 @@
 /**
  * The empty canvas hint: a dashed chip on every empty container — "Empty page", "Global header",
  * "Global footer" or the element's name. When the element is selected it also shows how to add
- * (drag from the sidebar, double-click, right-click, each with a tooltip). A click opens the
+ * (drag from the sidebar, click, right-click, each with a tooltip). A click opens the
  * Blocks panel; on the element the page's sections sit in (an empty page) it opens the Add section
  * dialog instead. It stays away from elements that already look intentional: a `bg-*` class (a
  * colour, gradient or background image) or an inline `style`.
@@ -27,7 +27,7 @@ import { isSectionContainer } from "./pageSections";
 
 const blank = (c: NodeHandle) => c.kind === "text" && !c.text().trim();
 const FIXED_LABELS: Readonly<Record<string, string>> = { main: "Empty page", header: "Global header", footer: "Global footer" };
-export const EMPTY_HINT_TIPS = ["Drag from the sidebar", "Double-click to add", "Right-click to add"] as const;
+export const EMPTY_HINT_TIPS = ["Drag from the sidebar", "Click to add", "Right-click to add"] as const;
 const TIP_ICONS = ["arrows-move", "click", "click"] as const;
 
 export const emptyHintLabel = (h: NodeHandle): string => FIXED_LABELS[h.tag] ?? crumbName(h);

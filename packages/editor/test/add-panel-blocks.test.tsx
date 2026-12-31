@@ -160,23 +160,23 @@ describe("add panel: category detail", () => {
     const frame = r.get('[data-block-card="b"] iframe');
     assert.equal(frame.getAttribute("sandbox"), "");
     assert.equal(frame.style.transform, "scale(0.35)");
-    assert.match(r.get('[data-block-card="b"]').getAttribute("data-tooltip-html")!, /Double-click/);
+    assert.match(r.get('[data-block-card="b"]').getAttribute("data-tooltip-html")!, /Click to add/);
     await r.click(r.get("[data-category-prev]"));
     assert.match(r.get('[data-block-card="mine"]').textContent!, /custom/);
   });
 });
 
 describe("add panel: block insert", () => {
-  it("double-click a block → at the end of the page (the selection's page), one undo step; with provenance the slug is stamped", async () => {
+  it("click a block → at the end of the page (the selection's page), one undo step; with provenance the slug is stamped", async () => {
     const e = editor({}, [blockProvenanceFacet.of(true)]);
     const r = await mount(e, { category: "faq" });
-    await r.fire(r.get('[data-block-card="faq-one"]'), "dblclick");
+    await r.click(r.get('[data-block-card="faq-one"]'));
     assert.equal(e.text(), `<main>\n  <h1>A</h1>\n  <p>B</p>\n  <section data-edit-block="faq-one">faq-one</section>\n</main>\n`);
     assert.ok(e.undo());
     assert.equal(e.text(), PAGE);
   });
 
-  it("'Add section above / below' (canvas context menu) opens Sections; the next double-click lands there once", async () => {
+  it("'Add section above / below' (canvas context menu) opens Sections; the next click lands there once", async () => {
     const e = editor();
     assert.ok((e.state.facet(menusFacet)["canvas/context"] ?? []).some((m) => m.command === "insert.blockAbove"));
     e.select(e.get("p"));
@@ -186,12 +186,12 @@ describe("add panel: block insert", () => {
     open.push(r);
     actRun(e, "insert.set", { category: "faq" });
     await act(async () => {});
-    await r.fire(r.get('[data-block-card="faq-one"]'), "dblclick");
+    await r.click(r.get('[data-block-card="faq-one"]'));
     assert.equal(e.text(), `<main>\n  <h1>A</h1>\n  <section>faq-one</section>\n  <p>B</p>\n</main>\n`);
     assert.equal(addPanelOf(e.state).pending, null);
     e.select(e.get("h1"));
     actRun(e, "insert.blockBelow");
-    await r.fire(r.get('[data-block-card="faq-one"]'), "dblclick");
+    await r.click(r.get('[data-block-card="faq-one"]'));
     assert.match(e.text(), /<h1>A<\/h1>\n  <section>faq-one<\/section>\n  <section>faq-one<\/section>/);
   });
 
@@ -260,13 +260,13 @@ describe("add panel: blocks listed without their source", () => {
     }
   });
 
-  it("double-click inserts a block whose source hasn't arrived: the host is asked, then it lands", async () => {
+  it("a click inserts a block whose source hasn't arrived: the host is asked, then it lands", async () => {
     const e = editor({ blocks: () => [listed("a")], detail: async () => ({ source: "<section>from detail</section>" }) });
     const io = stubObserver(); // never fires: the card is still off screen
     try {
       const r = await mount(e, { category: "faq" });
       e.select(e.get("h1"));
-      await act(async () => void r.get('[data-block-card="a"]').dispatchEvent(new MouseEvent("dblclick", { bubbles: true })));
+      await act(async () => void r.get('[data-block-card="a"]').dispatchEvent(new MouseEvent("click", { bubbles: true })));
       await act(async () => {});
       assert.match(e.text(), /<section>from detail<\/section>/);
     } finally {
@@ -300,13 +300,29 @@ describe("add panel: blocks listed without their source", () => {
     }
   });
 
+  it("clicking again while the source is still loading adds it once", async () => {
+    let arrive!: () => void;
+    const e = editor({ blocks: () => [listed("a")], detail: () => new Promise((res) => (arrive = () => res({ source: "<section>from detail</section>" }))) });
+    const io = stubObserver();
+    try {
+      const r = await mount(e, { category: "faq" });
+      await r.click(r.get('[data-block-card="a"]'));
+      await r.click(r.get('[data-block-card="a"]'));
+      await act(async () => arrive());
+      await act(async () => {});
+      assert.equal(e.text().match(/from detail/g)?.length, 1);
+    } finally {
+      io.restore();
+    }
+  });
+
   it("a block the host can't detail stays on its name and inserts nothing", async () => {
     const e = editor({ blocks: () => [listed("a")], detail: async () => Promise.reject(new Error("nope")) });
     const r = await mount(e, { category: "faq" });
     await act(async () => {});
     assert.ok(r.get('[data-block-card="a"] [data-block-preview="none"]'));
     const before = e.text();
-    await act(async () => void r.get('[data-block-card="a"]').dispatchEvent(new MouseEvent("dblclick", { bubbles: true })));
+    await act(async () => void r.get('[data-block-card="a"]').dispatchEvent(new MouseEvent("click", { bubbles: true })));
     await act(async () => {});
     assert.equal(e.text(), before);
   });

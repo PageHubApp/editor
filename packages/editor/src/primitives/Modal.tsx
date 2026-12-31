@@ -9,7 +9,7 @@
  * opacity fade, so the tint layer fades opacity (no blur) and a separate blur layer stays at
  * opacity 1 and animates its radius.
  */
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useFocusTrap, useScrollLock } from "./a11y";
 import { Icon } from "./icons";
@@ -21,6 +21,8 @@ export type ModalSize = "sm" | "md" | "lg" | "xl" | "full" | "palette";
 export type ModalVariant = "centered" | "drawer-right" | "drawer-left" | "sheet-bottom";
 
 const MODAL_DURATION_MS = 250;
+/** A question (`alertdialog`) ignores a backdrop click this soon after opening: it is the second click of the double-click that asked it. */
+const DOUBLE_CLICK_MS = 500;
 const EASING = "cubic-bezier(0.19, 1, 0.22, 1)";
 
 const SIZE_WIDTH: Record<ModalSize, string> = { sm: "w-full max-w-sm", md: "w-full max-w-lg", lg: "w-full max-w-2xl", xl: "w-full max-w-4xl", full: "w-full max-w-none", palette: "w-[600px] max-w-[92vw]" };
@@ -112,11 +114,14 @@ export function Modal({
   useScrollLock(isOpen);
   const target = usePortalTarget();
   const close = () => onClose?.();
+  const openedAt = useRef(0);
+  useEffect(() => void (isOpen && (openedAt.current = performance.now())), [isOpen]);
   useOverlay({ id: id ?? `modal:${generated}`, isOpen: isOpen && dismissable, onDismiss: close });
 
   if (!mounted || !target) return null;
   const transition = (props: string) => props.split(",").map((p) => `${p.trim()} ${duration}ms ${EASING}`).join(", ");
-  const onBackdrop = closeOnBackdrop ? close : undefined;
+  const doubleClick = () => role === "alertdialog" && performance.now() - openedAt.current < DOUBLE_CLICK_MS;
+  const onBackdrop = closeOnBackdrop ? () => void (doubleClick() || close()) : undefined;
   const isSheet = variant === "sheet-bottom";
   const shape = isSheet ? "h-full max-h-none w-full max-w-none rounded-t-2xl rounded-b-none" : variant !== "centered" || size === "full" ? "h-full max-h-none rounded-none" : "max-h-[90vh] rounded-box";
 

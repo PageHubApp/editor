@@ -5,11 +5,12 @@
  * - 360px docked; `min(360px, 100vw)` overlaying the canvas when the editor itself is under
  *   768px wide. Width / opacity animate over 200ms; docked on the right it moves last.
  * - Open by default except in a window ≤ 767px (decided in `chromeField`'s create); hidden in preview and for a read-only viewer.
- * - A new non-empty selection opens it, unless the user closed it within the last 80ms.
+ * - A new non-empty selection opens it, unless it was closed less than 80ms before that selection, or since.
  * - Overlay layout: swipe from the inner edge closes it; a "swipe to close" hint shows once per
  *   session for 4s.
  */
 import { useEffect, useRef, useState } from "react";
+import type { EditorState } from "@pagehub/engine";
 import { Slot } from "../components";
 import { useEditorState, useEditorStore } from "../react/bindings";
 import { chromeOf, sidebarShown } from "./chromeState";
@@ -42,16 +43,24 @@ function useOverlayLayout(el: HTMLElement | null): boolean {
   return overlay;
 }
 
-/** A new non-empty selection opens the sidebar (not right after a manual close). */
+const selectionKey = (s: EditorState) => s.selection.handles.map((h) => `${h.path}#${h.range.from}`).join("\0");
+
+/**
+ * A new non-empty selection opens the sidebar, unless it was closed by hand right before the selection or since. The
+ * selection's own time counts, not the render's: a close that comes with it (an add on a phone) must win however long
+ * the canvas takes to redraw.
+ */
 function useAutoOpen(): void {
   const store = useEditorStore();
-  const key = useEditorState((s) => s.selection.handles.map((h) => `${h.path}#${h.range.from}`).join("\0"));
+  const key = useEditorState(selectionKey);
   const last = useRef(key);
+  const selectedAt = useRef(0);
+  useEffect(() => store.subscribe(selectionKey, () => void (selectedAt.current = Date.now())), [store]);
   useEffect(() => {
     const prev = last.current;
     last.current = key;
     if (!key || key === prev) return;
-    if (Date.now() - chromeOf(store.state).sidebarClosedAt < MANUAL_CLOSE_COOLDOWN_MS) return;
+    if (selectedAt.current - chromeOf(store.state).sidebarClosedAt < MANUAL_CLOSE_COOLDOWN_MS) return;
     store.run("sidebar.open");
   }, [key, store]);
 }

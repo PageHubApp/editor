@@ -1,6 +1,6 @@
 /** Autosave at the core: debounce, flush, gestures, and the cases that must never loop (conflict, rule errors, failures). */
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it, mock } from "node:test";
 import { autosave, prepareWrite, StorageError } from "@pagehub/engine";
 import { htmlKit } from "@pagehub/engine/kits";
 import { createTestEditor } from "@pagehub/engine/testing";
@@ -144,10 +144,143 @@ describe("autosave", () => {
     auto.stop();
   });
 
+  it("a leave-flush that failed is retried, and leaving again warns", async () => {
+    const e = editor();
+    const real = e.memory.writeBatch!.bind(e.memory);
+    let offline = true;
+    e.memory.writeBatch = async (...args: Parameters<typeof real>) => {
+      if (offline) throw new StorageError("network", "offline");
+      return real(...args);
+    };
+    const auto = autosave(e, FAST);
+    edit(e, "Left");
+    assert.equal(await auto.flush(), null);
+    assert.equal(auto.unsaveable(), true, "leaving now would lose the edit");
+    offline = false;
+    await wait(3600);
+    assert.equal(e.memory.writes, 1, "saved by itself once the server answers");
+    auto.stop();
+  });
+
+  it("a save someone else started (Cmd+S) that fails while autosave was due is retried", async () => {
+    const e = editor();
+    const real = e.memory.writeBatch!.bind(e.memory);
+    let calls = 0;
+    e.memory.writeBatch = async (...args: Parameters<typeof real>) => {
+      if (++calls > 1) return real(...args);
+      await wait(1200);
+      throw new StorageError("network", "timed out");
+    };
+    const auto = autosave(e, FAST);
+    edit(e, "K");
+    await e.save().catch(() => {});
+    await wait(3600);
+    assert.equal(e.memory.writes, 1);
+    auto.stop();
+  });
+
+  it("leaving warns when the storage can't finish the save after the page is gone, or an edit waits behind a running save", async () => {
+    const e = editor();
+    const auto = autosave(e, { ...FAST, idleMs: 60_000 });
+    edit(e, "Big");
+    assert.equal(auto.unsaveable(), false);
+    e.storage.savesOnLeave = (changes) => changes.every((c) => "delete" in c || c.text.length < 5);
+    assert.equal(auto.unsaveable(), true);
+    e.storage.savesOnLeave = () => true;
+    let release!: () => void;
+    const real = e.memory.writeBatch!.bind(e.memory);
+    e.memory.writeBatch = async (...args: Parameters<typeof real>) => {
+      await new Promise<void>((r) => (release = r));
+      return real(...args);
+    };
+    const first = auto.flush();
+    await wait(5);
+    assert.equal(auto.unsaveable(), false, "everything dirty is on its way");
+    edit(e, "Bigger");
+    assert.equal(auto.unsaveable(), true, "this edit can only go once the first save answers");
+    release();
+    await first;
+    auto.stop();
+  });
+
   it("a viewer never autosaves", async () => {
     const e = createTestEditor({ files: { "index.liquid": "<h1>Hi</h1>\n" }, extensions: [htmlKit()], role: "viewer" } as never);
     const auto = autosave(e, FAST);
     assert.equal(await auto.flush(), null);
     auto.stop();
+  });
+});
+
+describe("an edit that stays unsaved is reported once, with why", () => {
+  /** Advance fake time one second at a time, letting each save settle. */
+  const run = async (seconds: number, each?: (s: number) => void) => {
+    for (let i = 0; i < seconds; i++) {
+      each?.(i);
+      mock.timers.tick(1000);
+      for (let j = 0; j < 30; j++) await Promise.resolve();
+    }
+  };
+  const watched = async (setUp: (e: ReturnType<typeof editor>) => { busy?: () => boolean; extra?: never } | void, body: (e: ReturnType<typeof editor>) => Promise<void>, e = editor()) => {
+    mock.timers.enable({ apis: ["setTimeout", "Date"], now: 1_000_000 });
+    const reasons: string[] = [];
+    e.on("unsaved", (x) => reasons.push(x.reason));
+    const opts = setUp(e);
+    const auto = autosave(e, { isBusy: opts?.busy });
+    try {
+      await body(e);
+    } finally {
+      auto.stop();
+      mock.timers.reset();
+    }
+    return reasons;
+  };
+  const failing = (code: ConstructorParameters<typeof StorageError>[0]) => (e: ReturnType<typeof editor>) => {
+    e.memory.writeBatch = async () => {
+      throw new StorageError(code);
+    };
+  };
+  const once = async (e: ReturnType<typeof editor>) => {
+    edit(e, "X");
+    await run(90);
+  };
+
+  it("continuous editing that saves normally says nothing", async () => {
+    let n = 0;
+    const reasons = await watched(() => {}, (e) => run(180, () => edit(e, `t${n++}`)));
+    assert.deepEqual(reasons, []);
+  });
+
+  it("nor does an editor nobody edits, or an edit undone before the 30 seconds are up", async () => {
+    assert.deepEqual(await watched(() => {}, () => run(90)), []);
+    const reasons = await watched(() => ({ busy: () => true }), async (e) => {
+      edit(e, "X");
+      await run(10);
+      edit(e, "Hi");
+      await run(90);
+    });
+    assert.deepEqual(reasons, []);
+  });
+
+  it("not before 30 seconds; a gesture that never ends", async () => {
+    const reasons = await watched(() => ({ busy: () => true }), async (e) => {
+      edit(e, "X");
+      await run(29);
+      e.on("unsaved", () => {});
+    });
+    assert.deepEqual(reasons, []);
+    assert.deepEqual(await watched(() => ({ busy: () => true }), once), ["gesture"]);
+  });
+
+  it("a save that never answers, a conflict, and each kind of failure", async () => {
+    assert.deepEqual(await watched((e) => void (e.memory.writeBatch = () => new Promise(() => {})), once), ["saving"]);
+    assert.deepEqual(await watched((e) => (e.destroy(), e.memory.external("index.liquid", "<h1>Theirs</h1>\n")), once), ["conflict"]);
+    assert.deepEqual(await watched(failing("format_changed"), once), ["stopped"]);
+    assert.deepEqual(await watched(failing("maintenance"), once), ["paused"]);
+    assert.deepEqual(await watched(failing("network"), once), ["backoff"]);
+    assert.deepEqual(await watched(() => {}, once, editor([prepareWrite("lint", () => ({ errors: ["unclosed tag"] }))])), ["blocked"]);
+  });
+
+  it("nothing scheduled: the change never reached autosave", async () => {
+    assert.deepEqual(await watched((e) => void (e.on = (() => () => {}) as never), once), ["idle"]);
   });
 });

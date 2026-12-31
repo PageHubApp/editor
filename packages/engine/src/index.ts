@@ -129,6 +129,7 @@ export { unifiedDiff, fileDiff, diffSplices, type FileDiff } from "./storage/dif
 export { normalize, fingerprint, mintEditId, persistedIdentity, DEFAULT_ID_ELEMENTS, type NormalizeOptions, type NormalizeResult } from "./identity/persisted";
 export { editIdsIn, EditIdConflictError, assertUniqueEditIds } from "./identity/editIds";
 export { autosave, type Autosave, type AutosaveOptions } from "./editor/autosave";
+export { UNSAVED_REASONS, type UnsavedReason } from "./editor/unsavedWatch";
 export { createEditor, Editor, type CreateEditorOptions, type SaveResult, type Manifest, type Role, type EditorEvents, type ConflictResolution } from "./editor/createEditor";
 export { importHtml, escapeLiquid, type ImportReport, type ImportOptions } from "./import/importHtml";
 export { importSite, liftPartials, pagePath, type ImportSiteReport } from "./import/importSite";

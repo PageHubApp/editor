@@ -211,6 +211,7 @@ isStorageError
 jsIn
 keyLabel
 keybindingsFacet
+liftImageTags
 liftPartials
 lineSplices
 lint
@@ -415,6 +416,7 @@ convertTitle
 copyClasses
 copyable
 defaultGap
+deletable
 diffSplice
 emailClass
 emailClassProblem

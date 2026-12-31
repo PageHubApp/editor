@@ -8,6 +8,7 @@ import { DEFAULT_LAYOUT_CLASSES as C } from "../../engine/src/kits/html/dnd/layo
 import { dragSessionOf } from "../src/features/dnd/dragSession.ts";
 import { PREVIEW_ID } from "../src/features/dnd/dragFlags.ts";
 import { CANVAS_CSS } from "../src/features/canvas/canvasCss.ts";
+import { autosaveHeld } from "../src/features/save/saveHolds.ts";
 
 const PAGE = `<main class="p-4">
   <h1>A</h1>
@@ -99,6 +100,16 @@ describe("canvas drag and drop", () => {
     assert.equal(doc.body.hasAttribute("data-is-dragging"), false, "no drag from a swipe");
     await up(400, 15, { pointerType: "touch" });
     assert.equal(e.text(), PAGE, "nothing moved");
+  });
+
+  it("a press whose release never came doesn't keep saving on hold after the next press", async () => {
+    const { doc } = await mount(PAGE, (d) => stack(d.querySelector("main")!, 10));
+    const b = doc.querySelectorAll("p")[0]!;
+    await fireIn(b, "pointerdown", { clientX: 400, clientY: 80, button: 0 });
+    await fireIn(b, "pointerdown", { clientX: 400, clientY: 80, button: 0 });
+    assert.equal(autosaveHeld(), true, "held while pressed");
+    await act(async () => void doc.defaultView!.dispatchEvent(new PointerEvent("pointerup", { clientX: 400, clientY: 80, button: 0 })));
+    assert.equal(autosaveHeld(), false, "the release inside the canvas ends it");
   });
 
   it("a cancelled pointer (the browser took it for a scroll) drops nothing", async () => {

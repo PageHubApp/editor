@@ -19,10 +19,21 @@ export function ScopeBand({ view, multiScope, bp }: { view: View; multiScope: re
   const band = scopeBand(view, multiScope, bp);
   return (
     <div role="status" aria-label={band.label} data-scope-band="" className={BAND} style={{ backgroundColor: band.color, color: band.text }}>
-      <span className="shrink-0 font-semibold whitespace-nowrap">{band.head}</span>
-      <span className="min-w-0 truncate opacity-90">{band.detail}</span>
+      {/* The `after` layer stretches the press area (and the focus ring) over the whole band without moving its text. */}
+      <button
+        type="button"
+        data-scope-band-pick=""
+        aria-label={`${band.head}. Choose a screen size`}
+        aria-haspopup="menu"
+        onClick={() => run("screenMenu.open")}
+        className="pointer-events-auto flex min-w-0 cursor-pointer items-center gap-2 outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-current focus-visible:after:ring-inset"
+        {...tooltip("Choose a screen size", "bottom")}
+      >
+        <span className="shrink-0 font-semibold whitespace-nowrap">{band.head}</span>
+        <span className="min-w-0 truncate opacity-90">{band.detail}</span>
+      </button>
       {band.clearable && (
-        <button type="button" onClick={() => run("ui.set", { multiScope: [] })} className="pointer-events-auto shrink-0 rounded bg-current/15 px-1.5 py-0.5 text-[11px] transition-colors hover:bg-current/25">
+        <button type="button" onClick={() => run("ui.set", { multiScope: [] })} className="pointer-events-auto relative shrink-0 rounded bg-current/15 px-1.5 py-0.5 text-[11px] transition-colors hover:bg-current/25">
           Clear
         </button>
       )}

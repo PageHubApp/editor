@@ -13,6 +13,11 @@ export class SaveQueue<R> {
     return this.running !== null;
   }
 
+  /** Resolves once nothing is running or queued. */
+  async idle(): Promise<void> {
+    while (this.running) await (this.queued?.promise ?? this.running).catch(() => {});
+  }
+
   request(paths?: readonly string[]): Promise<R> {
     if (!this.running) return this.start(paths ? [...paths] : undefined);
     if (this.queued) {

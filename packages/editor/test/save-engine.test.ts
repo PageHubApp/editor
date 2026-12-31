@@ -110,6 +110,28 @@ describe("save (1.6)", () => {
   });
 });
 
+describe("reading a file back while the person keeps editing", () => {
+  it("a read overtaken by a newer save doesn't put the older text back over the edit", async () => {
+    const e = editor();
+    edit(e, "One");
+    await e.save();
+    const stored = { text: "<h1>One</h1>\n\n", version: "2" }; // the first save, as the server formatted it
+    const real = e.memory.read.bind(e.memory);
+    let answer!: () => void;
+    e.storage.read = () => new Promise((r) => (answer = () => r(stored)));
+    e.memory.external("index.liquid", stored.text); // announces the change: the editor starts reading
+    await new Promise((r) => setTimeout(r, 5));
+    e.memory.writeBatch = async () => ({ ok: true, versions: { "index.liquid": "9" } });
+    edit(e, "Two");
+    await e.save();
+    e.storage.read = async (p) => ({ ...(await real(p))!, text: e.text(), version: "9" });
+    answer();
+    await e.settled();
+    assert.match(e.text(), /Two/);
+    assert.deepEqual(e.dirty(), []);
+  });
+});
+
 describe("breakpoint widths live in theme.css", () => {
   it("reads --ph-bp-* (the variable the compiler reads), defaults otherwise", () => {
     const t = themeBreakpoints(":root {\n  --ph-bp-md: 800px;\n  --ph-bp-xl: 1300px;\n}\n");

@@ -11,6 +11,8 @@ import { addPanelOf } from "../src/features/add/addPanelState.ts";
 import { blockSourceFacet } from "@pagehub/engine/host";
 import { AddPanel } from "../src/features/add/AddPanel.tsx";
 import { TOOLBOX_HINT_DELAY_MS } from "../src/features/add/ComponentsTab.tsx";
+import { SECOND_CLICK_MS } from "../src/features/add/addClick.ts";
+import { chromeOf } from "../src/shell/chromeState.ts";
 import { mountCanvas, setRect } from "./canvasHarness.tsx";
 import { actRun, render, withEditor, type Rendered } from "./harness.tsx";
 
@@ -76,22 +78,22 @@ describe("add panel: components", () => {
     assert.deepEqual(titles(r), ALL_TITLES);
   });
 
-  it("double-click a tile → inserted relative to the selection (inside an empty container, else after it), selected, one undo step (fixed: not index 1 of the selection)", async () => {
+  it("click a tile → inserted relative to the selection (inside an empty container, else after it), selected, one undo step (fixed: not index 1 of the selection)", async () => {
     const e = addEditor();
     e.select(e.get("h1"));
     const r = mount(e);
-    await r.fire(r.get('[data-tile="html.text"]'), "dblclick");
+    await r.click(r.get('[data-tile="html.text"]'));
     assert.equal(e.text(), `<main class="p-4">\n  <h1>A</h1>\n  <p>Text</p>\n  <div></div>\n</main>\n`);
     assert.equal(e.state.selection.primary?.tag, "p");
     assert.ok(e.undo());
     assert.equal(e.text(), PAGE);
     act(() => e.select(e.get("div")));
     actRun(e, "insert.open");
-    await r.fire(r.get('[data-tile="html.text"]'), "dblclick");
+    await r.click(r.get('[data-tile="html.text"]'));
     assert.equal(e.text(), `<main class="p-4">\n  <h1>A</h1>\n  <div><p>Text</p></div>\n</main>\n`);
   });
 
-  it("the site's partials are a Reusable components category, last; double-click inserts {% render %}; code-only partials are left out", async () => {
+  it("the site's partials are a Reusable components category, last; a click inserts {% render %}; code-only partials are left out", async () => {
     const e = createTestEditor({
       files: { "index.liquid": `<h1>A</h1>\n`, "partials/promo-bar.liquid": `<div>Free shipping</div>\n`, "partials/inject-head.liquid": `{% raw %}<style></style>{% endraw %}` },
       extensions: [htmlKit(), tailwindKit(), editorKit(), canvasKit()],
@@ -100,14 +102,14 @@ describe("add panel: components", () => {
     assert.equal(titles(r).at(-1), "Reusable components");
     assert.deepEqual(r.all('[data-tile-category="Reusable components"] [data-tile]').map((t) => t.getAttribute("data-tile")), ["partial:promo-bar"]);
     assert.match(r.get('[data-tile="partial:promo-bar"]').textContent!, /Promo bar/);
-    await r.fire(r.get('[data-tile="partial:promo-bar"]'), "dblclick");
+    await r.click(r.get('[data-tile="partial:promo-bar"]'));
     assert.equal(e.text(), `<h1>A</h1>\n{% render 'promo-bar' %}\n`);
   });
 
-  it("double-click with nothing selected → at the end of the page the canvas shows", async () => {
+  it("click with nothing selected → at the end of the page the canvas shows", async () => {
     const e = addEditor(`<h1>A</h1>\n<p>B</p>\n`);
     const r = mount(e);
-    await r.fire(r.get('[data-tile="html.heading"]'), "dblclick");
+    await r.click(r.get('[data-tile="html.heading"]'));
     assert.equal(e.text(), `<h1>A</h1>\n<p>B</p>\n<h2>Heading</h2>\n`);
   });
 
@@ -115,21 +117,21 @@ describe("add panel: components", () => {
     const e = addEditor(`<div class="flex flex-row">\n  <div>x</div>\n</div>\n`);
     e.select(e.get("div > div"));
     const r = mount(e);
-    await r.fire(r.get('[data-tile="automatic"]'), "dblclick");
+    await r.click(r.get('[data-tile="automatic"]'));
     assert.notEqual(e.text(), `<div class="flex flex-row">\n  <div>x</div>\n</div>\n`);
     assert.match(e.text(), /<div>x<\/div>\n  <div class="[^"]+"><\/div>/);
     assert.ok(e.undo());
     assert.equal(e.text(), `<div class="flex flex-row">\n  <div>x</div>\n</div>\n`);
   });
 
-  it("tile tooltip: description + 'Drag · Double-click' after 500ms on the right; the tile turns accent on press", async () => {
+  it("tile tooltip: description + 'Click to add · Drag to place' after 500ms on the right; the tile turns accent on press", async () => {
     const r = mount(addEditor());
     const tile = r.get('[data-tile="html.heading"]');
     assert.equal(tile.getAttribute("data-tooltip-place"), "right");
     assert.equal(tile.getAttribute("data-tooltip-delay-show"), String(TOOLBOX_HINT_DELAY_MS));
     const html = tile.getAttribute("data-tooltip-html")!;
     assert.match(html, /heading/i);
-    assert.match(html, /Drag<\/span>.*Double-click<\/span>/);
+    assert.match(html, /Click to add<\/span>.*Drag to place<\/span>/);
     assert.equal(tile.getAttribute("title"), null);
     await act(async () => void tile.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, clientX: 5, clientY: 5 })));
     assert.equal(tile.getAttribute("data-pressed"), "");
@@ -153,6 +155,77 @@ describe("add panel: components", () => {
     await act(async () => void window.dispatchEvent(new PointerEvent("pointermove", { buttons: 1, clientX: 400, clientY: 85 })));
     await act(async () => void window.dispatchEvent(new PointerEvent("pointerup", { clientX: 400, clientY: 85 })));
     assert.equal(e.text(), `<main class="p-4">\n  <h1>A</h1>\n  <p>B</p>\n  <h2>Heading</h2>\n</main>\n`);
+  });
+});
+
+describe("add panel: one press, one element", () => {
+  /** A real mouse press and release, as the browser sends it (`detail` 2 on the second of a double-click). */
+  async function mousePress(el: Element, x: number, y: number, detail = 1): Promise<void> {
+    const init = { bubbles: true, cancelable: true, button: 0, clientX: x, clientY: y };
+    await act(async () => void el.dispatchEvent(new PointerEvent("pointerdown", init)));
+    await act(async () => void window.dispatchEvent(new PointerEvent("pointerup", init)));
+    await act(async () => void el.dispatchEvent(new MouseEvent("click", { ...init, detail })));
+  }
+  const added = (e: TestEditor) => e.text().match(/<h2>Heading<\/h2>/g)?.length ?? 0;
+  const heading = (r: Rendered) => r.get('[data-tile="html.heading"]');
+
+  it("a double-click adds one: the second click is swallowed wherever it lands; a later click adds another", async () => {
+    const e = addEditor();
+    const r = mount(e);
+    await mousePress(heading(r), 40, 40);
+    assert.equal(added(e), 1);
+    let landed = 0;
+    const under = document.body.appendChild(document.createElement("button"));
+    under.addEventListener("click", () => landed++);
+    await mousePress(under, 41, 40, 2);
+    assert.equal(landed, 0, "the second click never reaches what is now under the pointer");
+    await mousePress(under, 300, 40);
+    assert.equal(landed, 1, "a click somewhere else is not held back");
+    under.remove();
+    actRun(e, "insert.open");
+    await mousePress(heading(r), 40, 40, 2);
+    assert.equal(added(e), 1);
+    await wait(SECOND_CLICK_MS + 50);
+    await mousePress(heading(r), 40, 40);
+    assert.equal(added(e), 2);
+  });
+
+  it("the second click of a slow double-click on a tile adds nothing", async () => {
+    const e = addEditor();
+    const r = mount(e);
+    await mousePress(heading(r), 80, 80, 2);
+    assert.equal(added(e), 0);
+  });
+
+  it("a press that became a drag adds nothing when released back over the tile", async () => {
+    const e = addEditor();
+    const r = mount(e);
+    const tile = heading(r);
+    await act(async () => void tile.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, clientX: 120, clientY: 120 })));
+    await act(async () => void window.dispatchEvent(new PointerEvent("pointermove", { buttons: 1, clientX: 160, clientY: 120 })));
+    await act(async () => void window.dispatchEvent(new PointerEvent("pointerup", { clientX: 121, clientY: 120 })));
+    await act(async () => void tile.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1, clientX: 121, clientY: 120 })));
+    assert.equal(added(e), 0);
+    assert.equal(e.text(), PAGE);
+  });
+
+  for (const layout of ["overlay", "docked"]) it(`a ${layout} sidebar ${layout === "overlay" ? "closes after an add, so the page shows" : "stays open after an add"}`, async () => {
+    const e = addEditor();
+    const r = mount(e);
+    const aside = document.body.appendChild(document.createElement("aside"));
+    aside.setAttribute("data-sidebar-layout", layout);
+    const frame = document.body.appendChild(document.createElement("div"));
+    frame.setAttribute("data-canvas-frame", "");
+    try {
+      await mousePress(heading(r), 80, 80, 1);
+      assert.equal(chromeOf(e.state).sidebarOpen, layout === "docked");
+      assert.equal(frame.style.pointerEvents, layout === "overlay" ? "none" : "", "a second tap can't reach the page the panel uncovered");
+      await act(async () => void (await new Promise((done) => setTimeout(done, SECOND_CLICK_MS + 20))));
+      assert.equal(frame.style.pointerEvents, "");
+    } finally {
+      aside.remove();
+      frame.remove();
+    }
   });
 });
 

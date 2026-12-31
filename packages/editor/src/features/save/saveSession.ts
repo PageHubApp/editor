@@ -129,6 +129,8 @@ function createSession(core: Core | null): SaveSession {
       if (!core) return;
       set({ banner: null });
       for (const path of [...core.conflicts.keys()]) await core.resolveConflict(path, how).catch(() => {});
+      // The stored text couldn't be read: the conflict stands, and so does the choice.
+      if (core.conflicts.size) set({ banner: conflictBanner() });
     },
   };
 }

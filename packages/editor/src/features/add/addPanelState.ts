@@ -23,7 +23,7 @@ export interface AddPanelState {
   /** True once the author cleared the style: the site style stops auto-applying this session. */
   styleCleared: boolean;
   query: string;
-  /** Set by "Add block above / below": a block double-click lands there once. */
+  /** Set by "Add block above / below": the next block added lands there, once. */
   pending: { anchor: NodeHandle; position: "above" | "below" } | null;
   hovered: string | null;
   quickLook: string | null;

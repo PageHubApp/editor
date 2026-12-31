@@ -10,8 +10,12 @@
  *   good; `forbidden` / `too-large` wait for the next edit; `network` / `unknown` back off (3 s doubling to 60 s,
  *   at least 30 s after a 429) and give up after `MAX_FAILURES` until the next edit; `maintenance` is a pause, polled
  *   every `pausedRetryMs` until the host lifts it.
+ * - Every save counts, whoever started it (this schedule, a flush, Cmd+S, the host): the editor's `saving` / `saved` /
+ *   `saveFailed` events move the state above, so a save that failed is retried wherever it came from.
  * - `flush()` is for leaving (navigating, hiding the tab, unmounting): it saves now, ignoring the gap, backoff and gestures.
+ * - An edit still unsaved after 30 seconds is announced once as the editor's `unsaved` event, with the reason.
  */
+import { watchUnsaved, type UnsavedReason } from "./unsavedWatch";
 import { isStorageError } from "../storage/storageError";
 import type { Editor, SaveResult } from "./createEditor";
 import type { Path } from "../state/changes";
@@ -36,7 +40,10 @@ export interface Autosave {
   flush(): Promise<SaveResult | null>;
   /** Save soon, as fast as the gap and backoff allow (the window lost focus). */
   nudge(): void;
-  /** Dirty files autosave can't or won't write right now (conflict, rule errors, repeated failure, stopped): leaving needs a warning. */
+  /**
+   * Edits that would be lost by leaving now: autosave can't or won't write them (conflict, rule errors, repeated failure,
+   * stopped), they wait behind a running save, or the storage can't finish the save once the page is gone.
+   */
   unsaveable(): boolean;
   stop(): void;
 }
@@ -61,12 +68,18 @@ export function autosave(editor: Editor, opts: AutosaveOptions = {}): Autosave {
   let halted: "permanent" | "edit" | null = null;
   let paused = false;
   const blocked = new Map<Path, string>(); // path → the text a rule refused
+  let sending = new Map<Path, string>(); // path → the text the latest save started with
 
   const now = () => Date.now();
   const eligible = (): Path[] => editor.dirty().filter((p) => blocked.get(p) !== editor.state.files.get(p));
 
-  function plan(immediate = false): void {
+  function unschedule(): void {
     clearTimeout(timer);
+    timer = undefined;
+  }
+
+  function plan(immediate = false): void {
+    unschedule();
     if (stopped || halted === "permanent" || editor.conflicts.size) return;
     const paths = eligible();
     if (!paths.length) {
@@ -81,45 +94,55 @@ export function autosave(editor: Editor, opts: AutosaveOptions = {}): Autosave {
   }
 
   function run(): void {
+    timer = undefined;
     if (stopped) return;
-    if (editor.saving) return; // `saved` / `saveFailed` re-plan
-    if (opts.isBusy?.()) {
+    if (editor.saving || opts.isBusy?.()) {
       timer = setTimeout(run, 300);
       return;
     }
     void attempt();
   }
 
+  /** Save what is eligible; the outcome is handled by the event listeners below. */
   async function attempt(): Promise<SaveResult | null> {
     const paths = eligible();
     if (!paths.length) return null;
-    const snapshot = new Map(paths.map((p) => [p, editor.state.files.get(p)!]));
-    lastStart = now();
-    firstDirtyAt = null;
-    let result: SaveResult | null = null;
     try {
-      result = await editor.save({ paths });
-      failures = 0;
-      paused = false;
-      halted = null;
-      for (const b of result.blocked) blocked.set(b.path, snapshot.get(b.path) ?? "");
-      for (const p of result.written) blocked.delete(p);
-    } catch (e) {
-      failures++;
-      if (isStorageError(e)) {
-        if (PERMANENT.has(e.code)) halted = "permanent";
-        else if (UNTIL_NEXT_EDIT.has(e.code)) halted = "edit";
-        else if (e.code === "maintenance") {
-          paused = true;
-          notBefore = now() + pausedRetryMs;
-        } else {
-          notBefore = now() + Math.max(Math.min(3000 * 2 ** (failures - 1), 60_000), e.status === 429 ? 30_000 : 0);
-        }
-      } else notBefore = now() + Math.min(3000 * 2 ** (failures - 1), 60_000);
+      return await editor.save({ paths });
+    } catch {
+      return null;
     }
-    // A save that wrote nothing (conflict, everything blocked) is not retried until something changes.
-    if (!result || result.written.length) plan();
-    return result;
+  }
+
+  function failed(e: unknown): void {
+    failures++;
+    const code = isStorageError(e) ? e.code : "unknown";
+    if (PERMANENT.has(code)) halted = "permanent";
+    else if (UNTIL_NEXT_EDIT.has(code)) halted = "edit";
+    else if (code === "maintenance") {
+      paused = true;
+      notBefore = now() + pausedRetryMs;
+    } else notBefore = now() + Math.max(Math.min(3000 * 2 ** (failures - 1), 60_000), isStorageError(e) && e.status === 429 ? 30_000 : 0);
+  }
+
+  function answered(): void {
+    failures = 0;
+    notBefore = 0;
+    paused = false;
+    halted = null;
+  }
+
+  const isBlocked = (path: Path) => blocked.has(path) && blocked.get(path) === editor.state.files.get(path);
+
+  function reason(path: Path): UnsavedReason {
+    if (editor.conflicts.size) return "conflict";
+    if (isBlocked(path)) return "blocked";
+    if (paused) return "paused";
+    if (halted !== null || failures >= MAX_FAILURES) return "stopped";
+    if (editor.saving) return "saving";
+    if (opts.isBusy?.()) return "gesture";
+    if (failures) return "backoff";
+    return timer === undefined ? "idle" : "scheduled";
   }
 
   const offChange = editor.on("change", () => {
@@ -127,30 +150,48 @@ export function autosave(editor: Editor, opts: AutosaveOptions = {}): Autosave {
     if (failures >= MAX_FAILURES) failures = 0;
     plan();
   });
-  const offSaved = editor.on("saved", () => plan());
+  const offSaving = editor.on("saving", ({ paths }) => {
+    lastStart = now();
+    firstDirtyAt = null;
+    sending = new Map(paths.map((p) => [p, editor.state.files.get(p)!]));
+  });
+  const offSaved = editor.on("saved", ({ written }) => {
+    answered();
+    for (const p of written) blocked.delete(p);
+    plan();
+  });
+  const offFailed = editor.on("saveFailed", (e) => {
+    if (e.error) failed(e.error);
+    else answered();
+    for (const b of e.blocked) blocked.set(b.path, sending.get(b.path) ?? "");
+    plan();
+  });
+  const unwatch = watchUnsaved(editor, (path) => editor.reportUnsaved(reason(path)));
 
   return {
     async flush() {
-      clearTimeout(timer);
+      unschedule();
       if (stopped) return null;
-      try {
-        opts.beforeFlush?.();
-        if (editor.conflicts.size) return null;
-        return await editor.save({ paths: eligible() });
-      } catch {
-        return null;
-      }
+      opts.beforeFlush?.();
+      if (editor.conflicts.size) return null;
+      return attempt();
     },
     nudge: () => plan(true),
     unsaveable() {
-      if (!editor.dirty().length) return false;
-      return Boolean(editor.conflicts.size) || halted !== null || paused || failures > 0 || editor.dirty().some((p) => blocked.has(p) && blocked.get(p) === editor.state.files.get(p));
+      const dirty = editor.dirty();
+      if (!dirty.length) return false;
+      if (editor.conflicts.size || halted !== null || paused || failures > 0 || dirty.some(isBlocked)) return true;
+      if (editor.saving && dirty.some((p) => sending.get(p) !== editor.state.files.get(p))) return true;
+      return editor.storage.savesOnLeave?.(dirty.map((path) => ({ path, text: editor.state.files.get(path)! }))) === false;
     },
     stop() {
       stopped = true;
-      clearTimeout(timer);
+      unschedule();
+      unwatch();
       offChange();
+      offSaving();
       offSaved();
+      offFailed();
     },
   };
 }

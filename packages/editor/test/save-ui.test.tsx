@@ -98,6 +98,39 @@ describe("save status and banner (1.6, 3.6)", () => {
     r2.unmount();
   });
 
+  const inConflict = async () => {
+    const e = fixtureEditor();
+    e.destroy();
+    const r = render(<Editor editor={e} />);
+    e.memory.external("index.liquid", "<p>Theirs</p>\n");
+    edit(e, "Mine");
+    await act(async () => void (await e.save()));
+    return { e, r };
+  };
+
+  it("a double-click on Use the other version leaves the question open: the second click lands on its backdrop", async () => {
+    const { e, r } = await inConflict();
+    await r.click(r.get("[data-conflict-reload]"));
+    for (const b of r.all("[data-modal-backdrop]")) await r.click(b);
+    await r.click(document.querySelector('[data-confirm="ok"]')!);
+    await act(async () => void (await new Promise((res) => setTimeout(res, 10))));
+    assert.equal(e.text(), "<p>Theirs</p>\n");
+    r.unmount();
+  });
+
+  it("the banner comes back when the other version couldn't be read", async () => {
+    const { e, r } = await inConflict();
+    (e.storage as { read: unknown }).read = async () => {
+      throw new StorageError("network");
+    };
+    await r.click(r.get("[data-conflict-reload]"));
+    await r.click(document.querySelector('[data-confirm="ok"]')!);
+    await act(async () => void (await new Promise((res) => setTimeout(res, 10))));
+    assert.ok(r.get('[data-save-banner="conflict"]'));
+    assert.match(e.text(), /Mine/);
+    r.unmount();
+  });
+
   it("status words: pending while edits wait, then Saving…, Saved, and a Try again button when it failed", async () => {
     const e = fixtureEditor();
     const r = render(<Editor editor={e} />);

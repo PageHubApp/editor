@@ -1,6 +1,6 @@
 /**
  * The Components tab's "Collection list" tile (shown only when the host lists the site's collections). Clicking it
- * (or double-click / Enter) asks which collection; picking one inserts a card grid bound to that collection's fields
+ * (or Enter) asks which collection; picking one inserts a card grid bound to that collection's fields
  * (`collectionListMarkup`) as one `element.insert`, then selects the repeated card so the inspector shows its Data
  * source. "New collection…" hands over to the host's form. It doesn't drag: the drop needs a collection first.
  */

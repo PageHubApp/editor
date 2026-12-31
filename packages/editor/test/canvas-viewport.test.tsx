@@ -225,7 +225,8 @@ describe("viewport", () => {
     assert.match(r.get("[data-scope-band]").className, /h-\[22px\]/);
     actRun(e, "ui.set", { multiScope: ["md", "lg"] });
     assert.match(r.get("[data-scope-band]").textContent!, /Editing Tablet \+ Laptop/);
-    await r.click(r.get("[data-scope-band] button"));
+    await r.click(r.get("[data-scope-band] button:not([data-scope-band-pick])"));
+    assert.equal(r.get("[data-bp-trigger]").getAttribute("aria-expanded"), "false", "Clear does not open the picker");
     assert.equal(r.get("[data-scope-band]").textContent, "Editing all screen sizeschanges apply everywhere");
     for (const v of ["sm", "md", "lg", "xl", "2xl", "desktop"] as const) {
       const b = scopeBand(v, []);
@@ -233,6 +234,25 @@ describe("viewport", () => {
       const [hi, lo] = [lum(b.color), lum(b.text)].sort((x, y) => y - x) as [number, number];
       assert.ok((hi + 0.05) / (lo + 0.05) >= 3.5, `${v}: ${b.text} on ${b.color} reads clearly`);
     }
+  });
+
+  it("pressing the band opens the top bar's screen-size menu and moves focus to it", async () => {
+    const { r, e } = await mountCanvas();
+    cleanup = r.unmount;
+    const pick = () => r.get("[data-scope-band-pick]");
+    const expanded = () => r.get("[data-bp-trigger]").getAttribute("aria-expanded");
+    assert.equal(pick().getAttribute("aria-label"), "Editing all screen sizes. Choose a screen size");
+    assert.equal(pick().getAttribute("title"), null);
+    await r.click(pick());
+    assert.equal(expanded(), "true");
+    assert.equal(document.activeElement?.getAttribute("data-view-chip"), "mobile");
+    await r.click(r.get('[data-view-chip="md"]'));
+    assert.equal(view(e), "md");
+    act(() => void document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })));
+    assert.equal(expanded(), "false");
+    await r.click(pick());
+    assert.equal(expanded(), "true");
+    assert.equal(document.activeElement?.getAttribute("data-view-chip"), "md", "the current size");
   });
 
   it("first switch to a non-base view → coachmark 'Your edits now write md: classes' with Got it / ✕; shown once per browser", async () => {

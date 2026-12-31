@@ -40,7 +40,7 @@ export function SaveBanner() {
       {banner.kind === "conflict" && (
         <>
           <button type="button" data-conflict-reload="" className={ACTION} onClick={async () => {
-              const ok = await ask({ title: "Use the other version?", message: "Your recent edits on this page will be lost.", confirmText: "Use other version", cancelText: "Keep mine", variant: "danger" });
+              const ok = await ask({ title: "Use the other version?", message: "Your recent edits on this page will be lost.", confirmText: "Use other version", cancelText: "Cancel", variant: "danger" });
               if (ok) void session.resolve("reload");
             }}>
             Use the other version

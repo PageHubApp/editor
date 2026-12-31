@@ -142,8 +142,9 @@ export function CanvasDnd() {
       const h = selectTarget(store, srcOf(e.target as Element));
       if (!isDraggable(h)) return;
       const p = host(e);
-      pending.current = { handle: h, ...p, shift: e.shiftKey };
+      // The gesture first: it ends one whose release never came, and that end clears `pending`.
       gesture.onPointerDown({ button: 0, clientX: p.x, clientY: p.y } as ReactPointerEvent);
+      pending.current = { handle: h, ...p, shift: e.shiftKey };
     };
     const forward = (e: PointerEvent) => {
       if (!pending.current && !session.get()) return;
