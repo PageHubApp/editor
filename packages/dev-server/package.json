@@ -48,11 +48,11 @@
   "dependencies": {
     "@pagehub/engine": "workspace:*",
     "@pagehub/site-runtime": "workspace:*",
-    "@tailwindcss/node": "4.2.2",
-    "@tailwindcss/oxide": "4.2.2",
+    "@tailwindcss/node": "4.3.5",
+    "@tailwindcss/oxide": "4.3.5",
     "daisyui": "5.5.19",
     "esbuild": "0.28.2",
-    "tailwindcss": "4.2.2"
+    "tailwindcss": "4.3.5"
   },
   "peerDependencies": {
     "@pagehub/editor": "workspace:*",
@@ -65,7 +65,7 @@
   },
   "devDependencies": {
     "@pagehub/editor": "workspace:*",
-    "vite": "8.3.5"
+    "vite": "8.4.6"
   },
   "scripts": {
     "build": "node ../../scripts/build-package.mjs",

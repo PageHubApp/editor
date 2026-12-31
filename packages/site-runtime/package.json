@@ -63,7 +63,7 @@
     "access": "public"
   },
   "dependencies": {
-    "invokers-polyfill": "1.0.4"
+    "invokers-polyfill": "1.0.5"
   },
   "peerDependencies": {
     "esbuild": "0.28.2"
@@ -75,8 +75,8 @@
   },
   "devDependencies": {
     "esbuild": "0.28.2",
-    "happy-dom": "21.0.3",
-    "@happy-dom/global-registrator": "21.0.3"
+    "happy-dom": "21.0.4",
+    "@happy-dom/global-registrator": "21.0.4"
   },
   "scripts": {
     "build": "node scripts/build.mjs && node ../../scripts/build-package.mjs --out dist/lib --also chunks",
