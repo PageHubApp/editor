@@ -11,6 +11,8 @@ import { useEditorState } from "../../react/bindings";
 import type { RowDef } from "./rows/inspectorRows";
 import { wrapperOf, WRAPPER_ROWS } from "../liquid/markup";
 import { privateFormOf } from "./controls/element/privateBoxes";
+import { insideStep, stepPlace } from "./controls/element/formSteps";
+import { hasRowControl } from "./PropertyRow";
 import type { ElementView } from "./rowRules";
 
 const POSITIONED = new Set(["relative", "absolute", "fixed", "sticky"]);
@@ -42,7 +44,10 @@ export function elementView(h: NodeHandle, groups: ReadonlyMap<string, ClassGrou
     positioned: classes.some((c) => POSITIONED.has(splitClass(c)[1])),
     privateForm: !!privateFormOf(h),
     fileBox: h.kind === "element" && h.tag === "input" && h.attr("type") === "file",
+    stepPlace: stepPlace(h),
+    insideStep: insideStep(h),
     items: !!spec.items && !!h.parent(),
+    settable: (row) => hasRowControl(row, h, groups),
     hasValue: (row) => rowHasValue(row, h, groups),
   };
 }

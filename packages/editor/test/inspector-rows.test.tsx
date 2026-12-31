@@ -89,7 +89,7 @@ describe("sections and rows for an element", () => {
     assert.deepEqual(titles("video").slice(0, 3), ["Playback", "Accessibility", "Component"]);
     assert.deepEqual(titles("form").slice(0, 3), ["Form", "Conversion tracking", "Component"]);
     assert.deepEqual(titles("text")[0], "Edit HTML");
-    assert.deepEqual(titles("container")[0], "Container Role");
+    assert.deepEqual(titles("container")[0], "Component");
     assert.deepEqual(TYPE_SECTIONS.map, ["Location", "Details", "Map Settings", "Center Position", "Accessibility"]);
   });
 

@@ -48,6 +48,8 @@ export interface RowDef {
   whenPrivateForm?: boolean;
   /** Only on a file box (`<input type="file">`). */
   whenFileBox?: boolean;
+  /** Only where a multi-step form can use it: `part` = could be a step, `step` = is one, `button` = anywhere in the form. */
+  whenSteps?: "part" | "step" | "button";
   /** Help text (the "+" tooltip). */
   help: string;
 }
@@ -136,12 +138,15 @@ const PARTS: Readonly<Record<string, readonly string[]>> = {
 const LABELS: Readonly<Record<string, string>> = {
   color: "Color", background: "Background", bgImage: "Image", bgVideo: "Video", bgPattern: "Pattern", borderRadius: "Radius", className: "Classes",
   formName: "Name", "form-control.private": "Encrypt answer", "form-control.accept": "File types", "form-control.multiple": "Several files",
-  "image.src": "Source", alt: "Description",
+  "form.steps": "Questions", "form.step": "Is a step", "form.stepIf": "Ask only if", "form.stepNext": "Goes to next step", "form.stepBack": "Goes back a step",
+  "image.src": "Source", "container.type": "Used as", alt: "Description",
   "effects.transform": "Transform", "hover.background": "Background", "hover.textColor": "Text color", "hover.border": "Border",
   layoutPreset: "Layout", typographyPreset: "Text style", "preset-items": "Items", zIndex: "Stack order",
   "state.text": "State text", "details.open": "Open by default",
   dataSource: "Source", // the group is already "Data source"; don't repeat it on the primary field
 };
+
+const STEP_ROWS: Readonly<Record<string, NonNullable<RowDef["whenSteps"]>>> = { "form.step": "part", "form.stepIf": "step", "form.stepNext": "button", "form.stepBack": "button" };
 
 const humanize = (key: string): string => {
   const last = key.split(".").pop()!;
@@ -200,6 +205,7 @@ export function inspectorRows(): readonly RowDef[] {
       ...(e.key === "details.open" ? { whenTag: "details" } : {}),
       ...(e.key === "form-control.private" ? { whenPrivateForm: true } : {}),
       ...(e.key === "form-control.accept" || e.key === "form-control.multiple" ? { whenFileBox: true } : {}),
+      ...(STEP_ROWS[e.key] ? { whenSteps: STEP_ROWS[e.key]! } : {}),
       help: e.does,
     } satisfies RowDef;
   });
@@ -214,6 +220,7 @@ export const sectionTitle = (id: string): string => SECTIONS[id]?.[1] ?? id;
  * default): settings a site owner rarely needs.
  */
 const ADVANCED_ROWS: Readonly<Record<string, readonly string[]>> = {
+  container: ["container.type"],
   image: ["fetchPriority", "loading", "sizes", "objectFit", "objectPosition"],
 };
 
@@ -222,7 +229,6 @@ export const isAdvancedRow = (type: string | undefined, id: string): boolean => 
 
 /** Component-tab section title → the rows it holds (today's `mainTabs/*` panels). */
 const COMPONENT_SECTION_ROWS: Readonly<Record<string, readonly string[]>> = {
-  "Container Role": ["container.type"],
   Form: ["formName", "form.action", "method", "form.enctype", "form.target", "form.autocomplete", "form.novalidate"],
   "Conversion tracking": ["conversion"],
   "Edit HTML": ["text", "tagName", "richText", "textFitMode"],

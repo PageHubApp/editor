@@ -1,8 +1,10 @@
 // Chrome CSS injected into the canvas document for selection, hover and gridline states.
 /**
- * Chrome CSS injected into the canvas document (never into the site's own files). Selection and
- * hover use inset `box-shadow` so the ring follows `border-radius`; `<img>` can't paint an
- * inset shadow over its pixels, so it gets an outline instead. Gridlines stay on `outline`.
+ * Chrome CSS injected into the canvas document (never into the site's own files). Selection and hover are a 2px
+ * `outline` centred on the element's edge. An outline paints over the element's contents (an inset shadow sits under
+ * them, so a child with a background cut the line), follows `border-radius`, leaves the element's own shadow alone, and
+ * scrolls with the page. Half in, half out: one half still shows where a child covers the inside or a clipping
+ * ancestor (or the page edge) cuts the outside. Never redraw these in an overlay layer: it lags behind the page.
  */
 export const CANVAS_STYLE_ID = "pagehub-canvas-chrome";
 
@@ -18,23 +20,10 @@ export const CANVAS_CSS = `
   outline-offset: -1px;
   box-shadow: var(--pagehub-outline-halo);
 }
-[data-selected="true"] {
-  outline: none !important;
-  box-shadow: inset 0 0 0 1px var(--ph-editor-accent), var(--pagehub-outline-halo);
-}
-[data-parent-of-selected="true"] {
-  outline: none !important;
-  box-shadow: var(--pagehub-outline-halo);
-}
-[data-hover="true"] {
-  outline: none !important;
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ph-editor-accent) 60%, transparent);
-}
-img[data-selected="true"] {
-  outline: 1px solid var(--ph-editor-accent) !important;
-  outline-offset: -1px;
-  box-shadow: var(--pagehub-outline-halo);
-}
+[data-selected="true"], [data-hover="true"], [data-parent-of-selected="true"] { outline-offset: -1px !important; }
+[data-parent-of-selected="true"] { outline: 1px dashed color-mix(in oklab, var(--ph-editor-accent) 55%, transparent) !important; }
+[data-hover="true"] { outline: 2px solid color-mix(in oklab, var(--ph-editor-accent) 45%, transparent) !important; }
+[data-selected="true"] { outline: 2px solid var(--ph-editor-accent) !important; }
 [data-device="true"] { scrollbar-width: none; }
 [data-device="true"]::-webkit-scrollbar { display: none; }
 /* Edit mode only (never the published page): the page's own native scrollbar, slim and low-contrast. */

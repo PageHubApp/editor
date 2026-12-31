@@ -12,15 +12,18 @@
  */
 import type { FC } from "react";
 import type { NodeHandle } from "@pagehub/engine";
+import { BoxKindControl, isPlainKind } from "./element/BoxKindControl";
 import { ButtonTypeControl } from "./element/ButtonTypeControl";
 import { EmbedCodeControl } from "./element/EmbedCodeControl";
 import type { ElementControlProps } from "./element/elementControlShared";
 import { liveTag } from "./element/elementControlShared";
 import { FORM_TAGS } from "./element/formMarkup";
 import { FormElementLabelControl, FormElementOptionsControl, FormElementTagControl } from "./element/FormElementControls";
+import { FormStepsControl } from "./element/FormStepsControl";
 import { IconValueControl } from "./element/IconValueControl";
 import { MapPathLabelControl, MapPointDescriptionControl, MapPointTitleControl } from "./element/MapControls";
 import { PrivateAnswerControl } from "./element/PrivateAnswerControl";
+import { StepIfControl } from "./element/StepIfControl";
 import { TextValueControl } from "./element/TextValueControl";
 import { VideoProviderControl } from "./element/VideoProviderControl";
 import { VideoSourceControl } from "./element/VideoSourceControl";
@@ -32,7 +35,9 @@ import { VideoSourceControl } from "./element/VideoSourceControl";
  * same label leaves; Provider and Video source only for the Video tags; Code only for the Embed `<iframe>`.
  */
 export function elementControlFor(id: string, handle: NodeHandle): FC<ElementControlProps> | undefined {
+  if (id === "form.steps") return FormStepsControl;
   if (handle.kind !== "element") return undefined;
+  if (id === "container.type" && isPlainKind(liveTag(handle))) return BoxKindControl;
   if (id === "buttonType") return ButtonTypeControl;
   if (id === "text") {
     const t = liveTag(handle);
@@ -57,6 +62,7 @@ export function elementControlFor(id: string, handle: NodeHandle): FC<ElementCon
     return id === "tagName" ? FormElementTagControl : id === "options" ? FormElementOptionsControl : FormElementLabelControl;
   }
   if (id === "form-control.private") return PrivateAnswerControl;
+  if (id === "form.stepIf") return StepIfControl;
   // Map children: a pin's title / description and a route's label live in the element's inner text.
   // These rows only appear on a MapPoint / MapPath, so no tag gate is needed.
   if (id === "map-pin.title") return MapPointTitleControl;

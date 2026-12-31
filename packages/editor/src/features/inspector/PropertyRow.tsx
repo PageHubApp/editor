@@ -3,8 +3,7 @@
  * control: a class row is a `ToolbarItem` (classes.set through the property map), an attribute
  * row a text / toggle / select field (`attr.set`), a Liquid-argument row a field
  * (`liquid.setArg`); Conditions / Data source on an element are "Show only when…" / "Repeat
- * for each…" (the Liquid wrapper around it); any other row whose form is a structure shows
- * how it is written. Popover rows are a `PopoverChip` whose popover holds the control; the X
+ * for each…" (the Liquid wrapper around it); a row with nothing to set renders nothing. Popover rows are a `PopoverChip` whose popover holds the control; the X
  * clears the value and keeps the row for the session.
  *
  *   <PropertyRow row={row} handle={h} visible />
@@ -13,7 +12,7 @@
  * while the chip itself is hidden).
  */
 import { AutoHideScrollbar } from "../../primitives/AutoHideScrollbar";
-import { forwardRef, useRef, type ReactNode, type Ref, type RefObject } from "react";
+import { forwardRef, useRef, type ReactElement, type ReactNode, type Ref, type RefObject } from "react";
 import { groupTest, splitClass, type ClassGroup, type NodeHandle } from "@pagehub/engine";
 import { classGroupsFacet } from "@pagehub/engine/kits";
 import { useEditorState, useRunCommand } from "../../react/bindings";
@@ -30,6 +29,7 @@ import { ImportExportControl } from "./ImportExportControl";
 import { EmbedCodeControl, IconValueControl } from "./componentRowControls";
 import { filterIconOf, isImageIcon } from "./iconFilterHandle";
 import { IconSizeControl } from "./controls/element/IconSizeControl";
+import { elementControlFor } from "./controls/elementControls";
 import { SpecControl } from "./controls/SpecControl";
 import { BgImageControl, ImageSrcControl } from "./controls/MediaControls";
 import { BoundTextControl } from "./controls/BoundTextControl";
@@ -62,24 +62,14 @@ function ArgField({ row, handle }: { row: RowDef; handle: NodeHandle }) {
   return <ToolbarItemView label={row.label} inputId={row.id} key={src} type="text" value={src} onChange={(v) => run("liquid.setArg", { name: row.arg!, value: v })} />;
 }
 
-function StructureNote({ row }: { row: RowDef }) {
-  return (
-    <div className="flex min-w-0 items-start gap-2 text-xs" data-row-structure="">
-      <span className="text-base-content w-20 shrink-0 font-medium">{row.label}</span>
-      <span className="text-base-content/60 min-w-0 flex-1">{row.entry.how}</span>
-    </div>
-  );
-}
-
 /**
  * The row's control, without the popover frame. A property with a `ControlSpec` renders its REAL
  * control (segmented picker, box-model editor, colour panel, multi-toggle, value field); the
  * `className` / attribute / argument / Liquid-wrapper rows keep their own controls; any other
- * single-group class property gets the universal value field (never a bare text box); only a row
- * with no workable control left falls back to a structure note.
+ * single-group class property gets the universal value field (never a bare text box); null for
+ * a row with nothing to set here (`hasRowControl` keeps those out of the Component section).
  */
-export function RowControl({ row, handle }: { row: RowDef; handle: NodeHandle }) {
-  const hasGroup = useEditorState((s) => !!row.entry.group && s.facet(classGroupsFacet).has(row.entry.group));
+function rowControl(row: RowDef, handle: NodeHandle, hasGroup: boolean): ReactElement | null {
   const spec = controlSpecFor(row.id);
   if (row.id === "bgImage" && handle.kind === "element") return <BgImageControl />;
   if (row.id === "bgVideo" && handle.kind === "element") return <BoundTextControl handle={handle} attr="data-video-bg" label={row.label} help="Paste a YouTube, Vimeo or .mp4 link. It plays muted on a loop behind this box." emptyNote="Keep a background image or colour too: it shows until the video starts." />;
@@ -110,8 +100,17 @@ export function RowControl({ row, handle }: { row: RowDef; handle: NodeHandle })
   if (row.id === "standalone-icon.size" && (filterIconOf(handle) || isImageIcon(handle))) return <IconSizeControl handle={handle} label={row.label} />;
   if (row.id === "code" && handle.kind === "element") return <EmbedCodeControl handle={handle} row={row} />;
   if (row.entry.home === "tailwind-class" && hasGroup && handle.kind === "element") return <UniversalInput prop={row.id} label={row.label} />;
-  return <StructureNote row={row} />;
+  return null;
 }
+
+export function RowControl({ row, handle }: { row: RowDef; handle: NodeHandle }) {
+  const hasGroup = useEditorState((s) => !!row.entry.group && s.facet(classGroupsFacet).has(row.entry.group));
+  return rowControl(row, handle, hasGroup);
+}
+
+/** The row has something to set on this element: its own control, or a bespoke one for the element. */
+export const hasRowControl = (row: RowDef, handle: NodeHandle, groups: ReadonlyMap<string, ClassGroup>): boolean =>
+  !!elementControlFor(row.id, handle) || !!rowControl(row, handle, !!row.entry.group && groups.has(row.entry.group));
 
 /** The State bindings chip's summary: which `data-state-*` wiring the element has. */
 const STATE_SUMMARY: readonly (readonly [string, string])[] = [

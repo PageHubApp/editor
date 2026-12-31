@@ -47,7 +47,6 @@ export const TYPE_HIDE: Readonly<Record<string, readonly HideKey[]>> = {
 
 /** The component-tab section titles each element type shows, keyed by type. */
 export const TYPE_SECTIONS: Readonly<Record<string, readonly string[]>> = {
-  container: ["Container Role"],
   form: ["Form", "Conversion tracking"],
   text: ["Edit HTML"],
   video: ["Playback", "Accessibility"],

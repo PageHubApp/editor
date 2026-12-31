@@ -108,18 +108,19 @@ describe("canvas: selection", () => {
     assert.equal(h1.style.position, "");
     assert.equal(doc.body.hasAttribute("data-selected"), false);
     const css = doc.getElementById("pagehub-canvas-chrome")!.textContent!;
-    assert.match(css, /\[data-selected="true"\] \{\s*outline: none !important;\s*box-shadow: inset 0 0 0 1px var\(--ph-editor-accent\), var\(--pagehub-outline-halo\);/);
+    assert.match(css, /\[data-selected="true"\] \{ outline: 2px solid var\(--ph-editor-accent\) !important; \}/);
+    assert.match(css, /\[data-selected="true"\], \[data-hover="true"\], \[data-parent-of-selected="true"\] \{ outline-offset: -1px !important; \}/, "centred on the edge");
+    assert.doesNotMatch(css, /^\[data-(selected|hover|parent-of-selected)="true"\][^{]*\{[^}]*box-shadow/m, "the element keeps its own shadow");
     assert.match(css, /--ph-editor-accent: rgb\(59 130 246\)/);
     assert.match(css, /inset 0 0 0 2px rgba\(255, 255, 255, 0\.45\), inset 0 0 0 2px rgba\(0, 0, 0, 0\.15\)/);
-    assert.match(css, /img\[data-selected="true"\] \{\s*outline: 1px solid var\(--ph-editor-accent\) !important;\s*outline-offset: -1px;/);
   });
 
-  it("direct parent of the selection gets data-parent-of-selected (halo only)", async () => {
+  it("direct parent of the selection gets data-parent-of-selected (a faint dashed line)", async () => {
     const { r, doc, e } = await mountCanvas();
     cleanup = r.unmount;
     await fireIn(doc.querySelector("h1")!, "mousedown");
     assert.equal(doc.querySelector("main")!.getAttribute("data-parent-of-selected"), "true");
-    assert.match(doc.getElementById("pagehub-canvas-chrome")!.textContent!, /\[data-parent-of-selected="true"\] \{\s*outline: none !important;\s*box-shadow: var\(--pagehub-outline-halo\);/);
+    assert.match(doc.getElementById("pagehub-canvas-chrome")!.textContent!, /\[data-parent-of-selected="true"\] \{ outline: 1px dashed /);
     void e;
   });
 
@@ -207,7 +208,7 @@ describe("canvas: hover", () => {
     assert.equal(e.state.selection.hover, null);
   });
 
-  it("hover ring: data-hover only when hovered and not selected; inset 1px accent at 60%", async () => {
+  it("hover ring: data-hover only when hovered and not selected; a fainter line than the selection", async () => {
     const { r, doc } = await mountCanvas();
     cleanup = r.unmount;
     const h1 = doc.querySelector("h1")!;
@@ -215,7 +216,7 @@ describe("canvas: hover", () => {
     assert.equal(h1.getAttribute("data-hover"), "true");
     await fireIn(h1, "mousedown");
     assert.equal(h1.hasAttribute("data-hover"), false);
-    assert.match(doc.getElementById("pagehub-canvas-chrome")!.textContent!, /\[data-hover="true"\] \{\s*outline: none !important;\s*box-shadow: inset 0 0 0 1px color-mix\(in oklab, var\(--ph-editor-accent\) 60%, transparent\);/);
+    assert.match(doc.getElementById("pagehub-canvas-chrome")!.textContent!, /\[data-hover="true"\] \{ outline: 2px solid color-mix\(in oklab, var\(--ph-editor-accent\) 45%, transparent\) !important; \}/);
   });
 
   it("preview mode: clicks and hovers do nothing; no rings", async () => {

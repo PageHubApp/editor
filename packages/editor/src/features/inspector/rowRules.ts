@@ -23,11 +23,16 @@ export interface ElementView {
   /** The element's tag (rows with `whenTag`). */
   tag?: string;
   hasValue(row: RowDef): boolean;
+  /** There is a control to change this row on the element (some only describe how it is written). */
+  settable(row: RowDef): boolean;
   positioned: boolean;
   /** A form box whose answer can be encrypted (`privateFormOf`). */
   privateForm: boolean;
   /** `<input type="file">`. */
   fileBox: boolean;
+  /** Where it sits in a form asked one step at a time (`stepPlace`), and whether that is inside a step. */
+  stepPlace: "inside" | "step" | null;
+  insideStep: boolean;
   /** The element has an Items template (preset `addChild`) and isn't the page root. */
   items: boolean;
   /** Component-tab section titles (element definition `inspector.sections`). */
@@ -59,7 +64,13 @@ export function rowEligible(row: RowDef, el: ElementView): boolean {
   if (row.whenPositioned && !el.positioned) return false;
   if (row.whenPrivateForm && !el.privateForm) return false;
   if (row.whenFileBox && !el.fileBox) return false;
+  if (row.whenSteps && !el.hasValue(row)) {
+    if (!el.stepPlace) return false;
+    if (row.whenSteps === "step" && el.stepPlace !== "step") return false;
+    if (row.whenSteps === "part" && el.insideStep) return false;
+  }
   if (row.whenTag && el.tag !== row.whenTag) return false;
+  if (row.section === "component" && !el.settable(row)) return false;
   if (row.section === "preset-items" && !el.items) return false;
   return true;
 }

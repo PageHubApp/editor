@@ -41,13 +41,12 @@ describe("bundle / effects control specs", () => {
 });
 
 describe("BundleControl renders real controls (not a text note)", () => {
-  it("border → two value inputs + a colour chip, no StructureNote", () => {
+  it("border → two value inputs + a colour chip", () => {
     const e = fixtureEditor();
     const r = mount(withEditor(e, <BundleControl items={items("border")} />));
     assert.equal(r.all("[data-bundle-control]").length, 1);
     assert.ok(r.all("input[type=text]").length >= 2, "width + style value fields");
     assert.ok(r.all('button[aria-label^="Pick"], button[aria-label^="Edit color"]').length >= 1, "colour chip");
-    assert.equal(r.all("[data-row-structure]").length, 0, "no StructureNote stub");
   });
 });
 
