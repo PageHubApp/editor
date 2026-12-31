@@ -24,7 +24,8 @@ const forDir = (dir: string | null): boolean | undefined => (dir === "show" ? tr
  *  - `data-show-on="load|hover"` + `data-show-target="id"` (default: the element itself) + `data-show-dir="show|hide|toggle"`
  *    + optional `data-show-if` (a state-store `test()` expression; `ls:key` reads raw localStorage). Load fires once on mount when the
  *    gate passes; hover shows on `pointerenter` and reverts on `pointerleave`. Both are off in the editing canvas.
- *  - `data-tab-target="id"` + `data-tab-of="group"`: a click hides every `[data-tab-group="group"]` panel and shows the target. Works in the canvas.
+ *  - `data-tab-target="id"` + `data-tab-of="group"`: a click shows the target and hides the group's other panels:
+ *    the ones the group's tabs target, and any `[data-tab-group="group"]`. Works in the canvas.
  *  - `[popover="manual"]`: Escape closes the most recently opened one (they never light-dismiss).
  */
 export function mount(el: Element) {
@@ -33,7 +34,9 @@ export function mount(el: Element) {
   if (tab) {
     const group = el.getAttribute("data-tab-of") || tab;
     el.addEventListener("click", () => {
-      doc.querySelectorAll(`[data-tab-group="${group}"]`).forEach((p) => p.classList.add("hidden"));
+      const hide = (p: Element | null) => p?.classList.add("hidden");
+      doc.querySelectorAll(`[data-tab-of="${group}"]`).forEach((t) => hide(doc.getElementById(t.getAttribute("data-tab-target") || "")));
+      doc.querySelectorAll(`[data-tab-group="${group}"]`).forEach(hide);
       doc.getElementById(tab)?.classList.remove("hidden");
     });
   }

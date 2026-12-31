@@ -368,6 +368,15 @@ describe("show", () => {
     assert.equal(hidden("p2"), false);
   });
 
+  it("tab: panels without `data-tab-group` swap too, through the group's other tabs; another group is untouched", () => {
+    resetDom('<button id="t1" data-tab-target="p1" data-tab-of="g"></button><button id="t2" data-tab-target="p2" data-tab-of="g"></button><button data-tab-target="x" data-tab-of="other"></button><div id="p1"></div><div id="p2" class="hidden"></div><div id="x"></div>');
+    for (const id of ["t1", "t2"]) show.mount(document.getElementById(id)!);
+    fire(document.getElementById("t2")!, "click");
+    assert.deepEqual([hidden("p1"), hidden("p2"), hidden("x")], [true, false, false]);
+    fire(document.getElementById("t1")!, "click");
+    assert.deepEqual([hidden("p1"), hidden("p2")], [false, true]);
+  });
+
   it("popover drawer: open drops `hidden`, close restores it, and no inline display is ever set (so lg:hidden keeps winning)", () => {
     resetDom('<div id="d" class="hidden ph-drawer lg:hidden" popover="manual"></div>');
     const d = document.getElementById("d")!;

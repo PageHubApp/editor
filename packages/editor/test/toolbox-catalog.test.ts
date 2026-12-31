@@ -21,3 +21,10 @@ test("the old toolbox's headline items are there", () => {
   const labels = new Set(toolboxTiles().map((t) => t.label));
   for (const l of ["Row", "Column", "Tabs", "Accordion", "Modal", "Table", "Navbar", "Divider", "Spacer", "Video", "Audio", "Map", "MapPoint", "MapPath", "Calendly", "Contact Form", "Select", "Image Carousel", "Two columns", "Large Icon", "Data"]) assert.ok(labels.has(l), l);
 });
+
+test("every tab in a preset names a panel of its own group", () => {
+  const snippets = TOOLBOX_PRESETS.map((p) => p.snippet).filter((s) => s.includes("data-tab-target"));
+  assert.ok(snippets.length);
+  for (const s of snippets)
+    for (const [, id, group] of s.matchAll(/data-tab-target="([^"]+)" data-tab-of="([^"]+)"/g)) assert.ok(s.includes(`id="${id}" data-tab-group="${group}"`), `${id} in ${group}`);
+});

@@ -292,7 +292,7 @@ A pin or route with `data-map-group="<name>"` stays off the map until shown. A c
 </div>
 ```
 
-`data-tab-target` swaps panels: a click hides every `[data-tab-group]` panel named by `data-tab-of` and shows the target. Start every panel but the first with the `hidden` class.
+`data-tab-target` swaps panels: a click shows the target and hides the group's other panels, which are the ones its other tabs (the same `data-tab-of`) target and any `[data-tab-group]` with that name. Start every panel but the first with the `hidden` class.
 
 ```html
 <button data-tab-target="p2" data-tab-of="gallery">Two</button>

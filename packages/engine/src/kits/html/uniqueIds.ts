@@ -33,9 +33,12 @@ const isStateKeyAttr = (name: string) => name.startsWith("data-state-") || name 
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** `value` with each state-key prefix `<old>:` rewritten to `<new>:` for the renamed ids (a prefix, not a substring of another name). */
-function renameStatePrefixes(value: string, rename: ReadonlyMap<string, string>): string {
-  const re = new RegExp(`(^|[^A-Za-z0-9_-])(${[...rename.keys()].map(escapeRe).join("|")})(?=:)`, "g");
+/**
+ * `value` with each renamed state key (`<old>:…`, or `<old>=…` in a condition) under its new name: a whole name, never
+ * a substring of another. What a key holds (`tabs=<value>`) stays as written, the same in the attribute that sets it.
+ */
+function renameStateKeys(value: string, rename: ReadonlyMap<string, string>): string {
+  const re = new RegExp(`(^|[^A-Za-z0-9_=-])(${[...rename.keys()].map(escapeRe).join("|")})(?=[:=])`, "g");
   return value.replace(re, (_m, pre: string, name: string) => pre + rename.get(name)!);
 }
 
@@ -118,7 +121,7 @@ export function uniqueIdsIn(files: Iterable<readonly [string, string]>, snippet:
         } else if (a.name === "href" && a.raw.startsWith("#")) {
           const to = rename.get(a.raw.slice(1));
           if (to) next = `#${to}`;
-        } else if (isStateKeyAttr(a.name)) next = renameStatePrefixes(a.raw, rename);
+        } else if (isStateKeyAttr(a.name)) next = renameStateKeys(a.raw, rename);
         if (next !== null && next !== a.raw) splices.push({ from: a.value.start, to: a.value.end, insert: next });
       }
     }

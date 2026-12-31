@@ -86,6 +86,29 @@ test("tab groups, show/hide targets and #anchors are renamed together", () => {
   assert.match(text, /<div id="pane-a" data-tab-group="tabs">existing/, "the page's own ids are never touched");
 });
 
+test("a second Tabs highlights its own tab: the state key is renamed where it is set and where it is compared", () => {
+  const tab = (n: number) => `<button data-tab-target="p-${n}" data-tab-of="tabs" data-state-set="tabs:p-${n}" data-state-class="tabs=p-${n}=>border-primary">T</button>`;
+  const snippet = `<section>${tab(0)}${tab(1)}<div id="p-0" data-tab-group="tabs" data-state-set="tabs:p-0" data-state-on="load">a</div><div id="p-1" data-tab-group="tabs" class="hidden">b</div></section>`;
+  const e = ed();
+  for (let i = 0; i < 2; i++) {
+    e.select(e.get("main"));
+    assert.ok(e.run("element.insert", { snippet }));
+  }
+  const text = e.text();
+  for (const n of [0, 1]) {
+    assert.ok(text.includes(`data-tab-target="p-${n}" data-tab-of="tabs" data-state-set="tabs:p-${n}" data-state-class="tabs=p-${n}=>border-primary"`), "the first copy is verbatim");
+    assert.ok(text.includes(`data-tab-target="p-${n}-2" data-tab-of="tabs-2" data-state-set="tabs-2:p-${n}" data-state-class="tabs-2=p-${n}=>border-primary"`), text);
+  }
+  assert.ok(text.includes('id="p-0-2" data-tab-group="tabs-2" data-state-set="tabs-2:p-0"'));
+});
+
+test("a class with the same name as a renamed id is left alone", () => {
+  const e = ed(`<main>\n  <div id="card">x</div>\n</main>\n`);
+  e.select(e.get("main"));
+  assert.ok(e.run("element.insert", { snippet: '<div id="card" data-state-class="open:card">y</div>' }));
+  assert.ok(e.text().includes('id="card-2" data-state-class="open:card"'), e.text());
+});
+
 test("ids with Liquid in them are dynamic and left as written", () => {
   const e = ed();
   const snippet = `<ul>{% for i in (1..2) %}<li id="item-{{ i }}"><a href="#item-{{ i }}">x</a></li>{% endfor %}</ul>`;
