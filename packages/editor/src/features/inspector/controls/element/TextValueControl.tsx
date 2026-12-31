@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { useRunCommand } from "../../../../react/bindings";
 import { ToolbarItemView } from "../../../toolbar/ToolbarItemView";
 import { handleKey, useLeafInner, type ElementControlProps } from "./elementControlShared";
@@ -13,10 +14,13 @@ import { buildLeafInner, parseLeafInner } from "./IconValueControl";
 export function TextValueControl({ handle }: ElementControlProps) {
   const run = useRunCommand();
   const leaf = parseLeafInner(useLeafInner(handle));
+  // The field is uncontrolled: it resets per element, and when the label changes anywhere but here (the canvas, the
+  // parts list, undo). While the person types in it, it stays as it is.
+  const seen = useRef({ text: leaf.text, count: 0 });
+  if (seen.current.text !== leaf.text) seen.current = { text: leaf.text, count: seen.current.count + (typeof document !== "undefined" && document.activeElement?.id === "component-text" ? 0 : 1) };
   return (
     <ToolbarItemView
-      // uncontrolled field: key by handle identity so it keeps focus across edits, resets per element
-      key={handleKey(handle)}
+      key={`${handleKey(handle)}:${seen.current.count}`}
       label="Text"
       inputId="component-text"
       type="text"

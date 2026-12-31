@@ -14,6 +14,7 @@ import { canvasKit } from "../features/canvas/canvasState";
 import { livePreviewKit } from "../features/canvas/livePreview";
 import { richTextKit } from "../features/richtext/richTextState";
 import { layersKit } from "../features/layers/layersKit";
+import { PARTS_COMMANDS } from "../features/parts/partsCommands";
 import { addPanelKit } from "../features/add/addPanelState";
 import { boardKit } from "../features/board/boardState";
 import { noticesKit } from "../features/notices/noticeState";
@@ -84,7 +85,7 @@ let kit: Extension | undefined;
 
 /** The extension `<Editor>` needs in the core's configuration. */
 export function editorKit(): Extension {
-  return (kit ??= [uiField, uiSet, classLayers, CHROME_KIT, inspectorKit(), canvasKit(), livePreviewKit(), richTextKit(), layersKit(), addPanelKit(), boardKit(), noticesKit(), overlayDismissTop, Prec.high(contributes({ keybindings: [{ command: "overlay.dismissTop", key: "escape" }] }))]);
+  return (kit ??= [uiField, uiSet, classLayers, CHROME_KIT, inspectorKit(), canvasKit(), livePreviewKit(), richTextKit(), layersKit(), PARTS_COMMANDS, addPanelKit(), boardKit(), noticesKit(), overlayDismissTop, Prec.high(contributes({ keybindings: [{ command: "overlay.dismissTop", key: "escape" }] }))]);
 }
 
 /**

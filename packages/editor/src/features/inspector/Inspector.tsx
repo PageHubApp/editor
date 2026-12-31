@@ -14,6 +14,8 @@
  * - An element inside a partial, outside the component editor → no tab bar, the
  *   linked-instance bar instead.
  * - The tab bar's tools: collapse-all, search, the dark-variant toggle (`ui.dark`).
+ * - An element that belongs to a list (a tab, a question, a slide) → that list on top of the
+ *   Component tab (`PartsPanel`).
  * - A Liquid block with a panel (`for`, `if`, `section` …) → that panel (`LiquidBlockPanel`);
  *   a typed one (`{% form %}`) keeps its element tabs below it.
  */
@@ -48,6 +50,7 @@ import { TextTopControls } from "./TextTopControls";
 import { EmptyInspector, LinkedInstance, linkedPartial } from "./InspectorStates";
 import { useElementView } from "./useElementView";
 import { hasLiquidPanel, LiquidBlockPanel } from "../liquid/LiquidBlockPanel";
+import { PartsPanel } from "../parts/PartsPanel";
 import { useInspectorActions, useInspectorUi } from "./useInspectorSession";
 
 function SearchResults({ tabs, handle, view, query }: { tabs: readonly InspectorTabDef[]; handle: NodeHandle; view: ElementView; query: string }) {
@@ -125,6 +128,7 @@ function Tabs({ handle, view }: { handle: NodeHandle; view: ElementView }) {
       content: (
         <>
           {t.id === "advanced" ? <AdvancedToggle open onToggle={toggleAdvanced} /> : null}
+          {t.id === "component" ? <PartsPanel handle={handle} /> : null}
           {textTop ? <TextTopControls handle={handle} /> : null}
           {sections.map((s) => (
             <InspectorSectionHost key={s.id} id={s.id} handle={handle} view={view} />

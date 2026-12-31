@@ -135,6 +135,7 @@ TYPE_HIDE
 TYPE_SECTIONS
 Transaction
 TransactionBuilder
+UNSAVED_REASONS
 afterTransaction
 allNodes
 applyFixes

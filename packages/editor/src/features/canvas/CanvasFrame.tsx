@@ -56,12 +56,13 @@ const STATE_ACTION = "[data-state-set], [data-state-toggle], [data-state-clear],
 /** Width of the disclosure marker zone at a summary's left edge. */
 const MARKER_ZONE = 20;
 
-/** The `<details>` a press previews open / closed: Alt-click on its summary, or a click on the summary's marker. */
+/** The `<details>` a press previews open / closed: Alt-click on its summary, or a click on the summary's marker (when it has one). */
 function detailsToggleSrc(e: MouseEvent): string | null {
   if (e.button !== 0) return null;
   const summary = (e.target as Element).closest?.("summary");
   const details = summary?.parentElement;
   if (!summary || details?.tagName !== "DETAILS") return null;
+  if (!e.altKey && summary.ownerDocument.defaultView?.getComputedStyle(summary).listStyleType === "none") return null;
   if (!e.altKey && e.clientX - summary.getBoundingClientRect().left > MARKER_ZONE) return null;
   return srcOf(details);
 }

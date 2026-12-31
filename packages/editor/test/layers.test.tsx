@@ -57,15 +57,15 @@ const key = (el: Element, k: string) => act(async () => void el.dispatchEvent(ne
 describe("layers tree", () => {
   it("mount: only the page is open; chevrons only on rows with children; a click on one toggles without selecting", async () => {
     const { e, r, labels, rowOf } = setup();
-    assert.deepEqual(labels(), ["Page", "Container", "Container", "Container"]);
+    assert.deepEqual(labels(), ["Page", "Header", "Container", "Footer"]);
     assert.equal(toggle(rowOf("Page")).getAttribute("aria-expanded"), "true");
-    assert.equal(toggle(rowOf("Container", 1)).getAttribute("aria-expanded"), "false");
-    assert.equal(rowOf("Container", 2).querySelector("[data-layer-toggle]"), null, "the footer holds only text");
-    await r.click(toggle(rowOf("Container", 1)));
-    assert.deepEqual(labels(), ["Page", "Container", "Container", "Hero", "Section", "Container", "Container"]);
-    assert.ok(rowOf("Container", 1).querySelector("[data-layer-toggle] span")!.className.includes("rotate-90"));
+    assert.equal(toggle(rowOf("Container", 0)).getAttribute("aria-expanded"), "false");
+    assert.equal(rowOf("Footer").querySelector("[data-layer-toggle]"), null, "the footer holds only text");
+    await r.click(toggle(rowOf("Container", 0)));
+    assert.deepEqual(labels(), ["Page", "Header", "Container", "Hero", "Section", "Container", "Footer"]);
+    assert.ok(rowOf("Container", 0).querySelector("[data-layer-toggle] span")!.className.includes("rotate-90"));
     assert.equal(e.state.selection.primary, null);
-    assert.equal(rowOf("Container", 2).querySelector("[data-layer-toggle]"), null, "sealed: no chevron, no children");
+    assert.equal(rowOf("Container", 1).querySelector("[data-layer-toggle]"), null, "sealed: no chevron, no children");
   });
 
   it("indent depth*12+6; page row reads 'Page' with the file icon; header / footer / section role icons and margins", async () => {
@@ -77,7 +77,7 @@ describe("layers tree", () => {
     assert.equal(rowOf("Hero").style.paddingLeft, "30px");
     assert.equal(rowOf("Page").querySelector("[data-layer-icon]")!.getAttribute("data-layer-icon"), "file");
     assert.ok(rowOf("Page").querySelector("[data-layer-icon]")!.className.includes("text-orange-500"));
-    const header = rowOf("Container", 0);
+    const header = rowOf("Header");
     assert.equal(header.getAttribute("data-layer-kind"), "header");
     assert.ok(header.className.includes("mb-0.5"));
     assert.ok(header.querySelector("[data-layer-icon]")!.className.includes("text-purple-500"));
@@ -100,11 +100,11 @@ describe("layers tree", () => {
 
   it("click selects; canvas hover lights the row unless selected; hovering a row doesn't hover the canvas", async () => {
     const { e, r, rowOf } = setup();
-    await r.click(rowOf("Container", 2));
+    await r.click(rowOf("Footer"));
     assert.equal(e.state.selection.primary?.tag, "footer");
     actRun(e, "canvas.hover", { src: `index.liquid#${e.get("header").range.from}` });
-    assert.equal(rowOf("Container", 0).getAttribute("data-hovered"), "");
-    await r.fire(rowOf("Container", 1), "mouseover");
+    assert.equal(rowOf("Header").getAttribute("data-hovered"), "");
+    await r.fire(rowOf("Container", 0), "mouseover");
     assert.equal(e.state.selection.hover?.tag, "header");
   });
 
@@ -182,7 +182,7 @@ describe("layers tree", () => {
 
   it("right-click selects the row and opens the editor's context menu there", async () => {
     const { e, r, rowOf } = setup();
-    await r.fire(rowOf("Container", 2), "contextmenu", { clientX: 40, clientY: 50 });
+    await r.fire(rowOf("Footer"), "contextmenu", { clientX: 40, clientY: 50 });
     assert.equal(e.state.selection.primary?.tag, "footer");
     const { chromeOf } = await import("../src/shell/chromeState.ts");
     assert.deepEqual(chromeOf(e.state).contextMenu, { x: 40, y: 50 });

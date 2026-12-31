@@ -14,6 +14,7 @@ import { ACTION_SPECS, detectActiveActions } from "./actionSpecs";
 import { Icon } from "../../primitives/icons";
 import { ActionDetail, clearAction } from "./actionFields";
 import { useMainCanvasDoc, useOverlayPreview, CLOSE_ON_CANVAS, OPEN_ON_CANVAS } from "../canvas/overlayPreview";
+import { tabOpenedBy } from "../parts/structure";
 import { gateReader, readActionGate, setActionGate } from "./actionGate";
 
 export function ActionsEditor({ handle }: { handle: NodeHandle }) {
@@ -39,10 +40,18 @@ export function ActionsEditor({ handle }: { handle: NodeHandle }) {
       </div>
     );
 
+  const opens = tabOpenedBy(handle);
   return (
     <div className="flex flex-col gap-2">
       {active.map((entry) => {
         const [type = "", flag] = entry.split(":");
+        // a tab's button is kept by the tabs list; the state it sets means nothing to a person
+        if (opens && type === "set-state")
+          return (
+            <p key={type} className="border-base-300/70 text-base-content/70 rounded-lg border p-2 text-xs" data-action-card={type}>
+              Opens the {opens} tab.
+            </p>
+          );
         const spec = ACTION_SPECS[type];
         if (!spec) return null;
         const gated = flag === "gated";

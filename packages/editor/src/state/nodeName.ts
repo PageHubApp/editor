@@ -1,11 +1,13 @@
 /**
  * The one friendly name of a node, shared by the breadcrumb and the layers tree so the two never
- * drift. In order: the author's `data-edit-name` (what a rename writes), else the element
+ * drift. In order: the author's `data-edit-name` (what a rename writes), else what the page's structure says it is
+ * ("Tabs", "Pricing", "Row": `features/parts/partNames.ts`), else the element
  * definition's insert label (so a tag reads as "Heading" / "Section" / "Button", not "h1" /
  * "section" / "button"); a Liquid block reads as what it does ("Repeat", "Condition"), a `{% render %}` as the
  * component it shows ("Footer"); else the raw tag.
  */
 import { EDIT_ATTRIBUTES, type ElementDef, type NodeHandle } from "@pagehub/engine";
+import { partName } from "../features/parts/partNames";
 
 /** The element definition behind an element handle (its insert label lives here); null for non-elements. */
 const elementDefOf = (h: NodeHandle): ElementDef | null =>
@@ -31,6 +33,6 @@ function renderedName(h: NodeHandle): string | null {
 export function nodeName(h: NodeHandle): string {
   const name = h.kind === "element" ? h.attr(EDIT_ATTRIBUTES.name)?.trim() : undefined;
   if (name) return name;
-  if (h.kind === "element") return elementDefOf(h)?.insert?.label || h.tag;
+  if (h.kind === "element") return partName(h) ?? (elementDefOf(h)?.insert?.label || h.tag);
   return renderedName(h) ?? ((h.kind === "liquid-block" && LIQUID_NAMES[h.tag]) || (h.tag === "render" || h.tag === "include" ? "Component" : h.tag));
 }
