@@ -18,3 +18,7 @@ test("a theme font with no import is loaded; a system or unknown font never is",
   assert.ok(url?.includes("Montserrat") && url.includes("Inter"), String(url));
   assert.equal(pickedFontUrl([`<p class="font-['Arial'] font-['My_Own_Font'] font-bold">`], `:root{--body-font-family: system-ui}`, []), null);
 });
+
+test("Sarina, a font a site was given before the picker listed it, loads", () => {
+  assert.ok(pickedFontUrl([`<p class="font-['Sarina']">`], "", [])?.includes("family=Sarina:"));
+});

@@ -129,6 +129,7 @@ export const DEFAULT_FONT_FAMILIES: readonly FontFamily[] = [
   { family: "Red Hat Display", category: "sans-serif" },
   { family: "Roboto Mono", category: "monospace" },
   { family: "Sacramento", category: "handwriting" },
+  { family: "Sarina", category: "handwriting" },
   { family: "Secular One", category: "display" },
   { family: "Sigmar One", category: "display" },
   { family: "Sora", category: "sans-serif" },
