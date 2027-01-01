@@ -10,7 +10,7 @@ import type * as fs from "@pagehub/engine/fs";
 import type * as runtime from "@pagehub/site-runtime";
 
 export type DevEngine = Pick<typeof render, "createRenderer" | "renderPage" | "matchRoute" | "defineDataSource" | "BUILTIN_OBJECTS"> &
-  Pick<typeof canvas, "splitThemeFonts" | "fontHeadTags" | "parseFontFaces"> &
+  Pick<typeof canvas, "splitThemeFonts" | "fontHeadTags" | "parseFontFaces" | "langDir"> &
   Pick<typeof host, "PLACEHOLDER_IMAGE"> &
   Pick<typeof fs, "fsStorage"> &
   Pick<typeof runtime, "needsRuntime">;

@@ -4,6 +4,7 @@
  * rewritten canvas document drops and re-fetches. `splitThemeFonts` lifts those imports out so
  * they can be emitted as early `<link>` tags (with preconnect) at the top of the document head.
  */
+import { DEFAULT_FONT_FAMILIES } from "../host/fonts.data";
 import { escapeAttr } from "../runtime/escape";
 
 const FONT_IMPORT = /@import\s+(?:url\(\s*)?(['"]?)(https:\/\/fonts\.googleapis\.com\/[^'")\s]+)\1\s*\)?[^;]*;/g;
@@ -22,6 +23,49 @@ export function splitThemeFonts(css: string): ThemeFonts {
     return "";
   });
   return { css: rest, urls };
+}
+
+/** A family picked for some text: the class the font picker writes, `font-['Great_Vibes']`. */
+const PICKED_FAMILY = /font-\['([^'\]]+)'\]/g;
+const THEME_FAMILY = /--(?:(?:heading|body|accent)-font-family|font-(?:heading|body|accent))\s*:\s*(["']?)([^"',;}]+)\1/g;
+
+/**
+ * Google's stylesheet for these families. The older `css` endpoint on purpose: it serves the weights a family has and
+ * skips the rest, where `css2` refuses the whole stylesheet for one missing weight (Great Vibes has no bold).
+ */
+export const googleFontUrl = (families: readonly string[]): string =>
+  `https://fonts.googleapis.com/css?family=${families.map((f) => `${encodeURIComponent(f).replace(/%20/g, "+")}:400,600,700`).join("%7C")}&display=swap`;
+
+/** The families font stylesheet URLs ask for, lower case. */
+function familiesOf(urls: readonly string[]): string[] {
+  const out: string[] = [];
+  for (const u of urls)
+    for (const m of u.matchAll(/[?&]family=([^&]+)/g))
+      for (const part of m[1]!.split(/\||%7C/i)) {
+        const name = part.split(/:|%3A/i)[0]!.replace(/\+/g, " ");
+        try {
+          out.push(decodeURIComponent(name).toLowerCase());
+        } catch {
+          out.push(name.toLowerCase());
+        }
+      }
+  return out;
+}
+
+/**
+ * The stylesheet for every font the site names but doesn't load, or null. Picking a font writes only its NAME (a
+ * `font-['Name']` class on the text, or a theme variable); nothing else asks for the file, so without this the page
+ * shows a system font. Only families of the picker's catalogue: an author's own font or a system one isn't Google's.
+ * `urls`: the stylesheets already loaded. The canvas and a published page both call it.
+ */
+export function pickedFontUrl(sources: Iterable<string>, themeCss: string, urls: readonly string[]): string | null {
+  const have = new Set(familiesOf(urls));
+  for (const f of parseFontFaces(themeCss)) if (f.family) have.add(f.family.toLowerCase());
+  const named = new Set<string>();
+  for (const m of themeCss.matchAll(THEME_FAMILY)) named.add(m[2]!.trim().toLowerCase());
+  for (const s of sources) for (const m of s.matchAll(PICKED_FAMILY)) named.add(m[1]!.replace(/_/g, " ").toLowerCase());
+  const missing = DEFAULT_FONT_FAMILIES.map((f) => f.family).filter((f) => named.has(f.toLowerCase()) && !have.has(f.toLowerCase()));
+  return missing.length ? googleFontUrl(missing) : null;
 }
 
 /** One `@font-face` rule of a font stylesheet, read apart. */

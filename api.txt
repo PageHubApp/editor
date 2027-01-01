@@ -524,6 +524,7 @@ editSrcOf
 fallbackFaceCss
 fallbackFamily
 fontHeadTags
+googleFontUrl
 handleForSrc
 includeTagFor
 includeTarget
@@ -532,6 +533,7 @@ instrumentFiles
 langDir
 parseEditSrc
 parseFontFaces
+pickedFontUrl
 renderCanvas
 splitThemeFonts
 stripEditSrc

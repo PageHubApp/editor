@@ -92,6 +92,8 @@ test("txt: Font panel — presets + level/size controls; the family reuses the s
   const before = e.text();
   await r.fire(r.all('[role="listbox"][aria-label="Fonts"] [role="option"]')[1]!, "mouseover");
   assert.ok(ed.isActive("inlineEl"), "hover previews on the selection");
+  assert.equal(ed.view.dom.querySelector("span")?.getAttribute("class"), "font-['Lobster']", "the whole class reaches the page, past its inner quotes");
+  assert.ok(ed.view.dom.ownerDocument.querySelector('link[data-ph-font="Lobster"]'), "the canvas loads the font");
   await wait(600);
   assert.equal(e.text(), before, "a preview is never written to source");
   assert.ok(loaded.includes("Lobster"));

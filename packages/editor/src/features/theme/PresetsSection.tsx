@@ -5,7 +5,7 @@
  * The catalogue is backed by host data through `themePresetsFacet` (the demo seeds
  * DEMO_THEME_PRESETS; a real host passes its own). Applying maps the preset's palette →
  * `--color-*`, dark palette → `--color-dark-*`, radii → `--radius-*`, tokens → their style-guide
- * vars and fonts → `--font-heading` / `--font-body`, all in a single `setVars` transaction.
+ * vars and fonts → `--heading-font-family` / `--body-font-family`, all in a single `setVars` transaction.
  */
 import { FONT_VARS, STYLE_TOKENS, type ThemeValues } from "./themeModel";
 import { themePresetsFacet, type ThemePreset } from "@pagehub/engine/host";

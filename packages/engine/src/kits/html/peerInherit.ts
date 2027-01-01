@@ -50,7 +50,7 @@ export function withPeerClasses(state: EditorState, snippet: string, nodes: Tree
   const inherited = tokens(ref?.attr("class")).filter(isPeerToken);
   if (!inherited.length) return snippet;
   const cls = top.attributes.find((a) => a.name === "class" && !a.liquid);
-  const own = cls ? /class\s*=\s*["']([^"']*)["']/.exec(snippet.slice(cls.range.start, cls.range.end))?.[1] : "";
+  const own = cls ? /class\s*=\s*(["'])([\s\S]*?)\1/.exec(snippet.slice(cls.range.start, cls.range.end))?.[2] : "";
   if (own === undefined || inherited.some((t) => t.includes('"'))) return snippet;
   const next = [...tokens(own).filter((t) => !isPeerToken(t)), ...inherited].join(" ");
   const insert = `class="${next}"`;

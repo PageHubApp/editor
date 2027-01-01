@@ -9,7 +9,7 @@ import { createContext, useContext } from "react";
 import type { EditorState, Path, Store } from "@pagehub/engine";
 import { createRendererFromConfiguration, type HostProviders } from "@pagehub/engine/render";
 import { PLACEHOLDER_IMAGE } from "@pagehub/engine/host";
-import { renderCanvas, splitThemeFonts, fontHeadTags, langDir, type LocalFonts } from "@pagehub/engine/canvas";
+import { renderCanvas, splitThemeFonts, pickedFontUrl, fontHeadTags, langDir, type LocalFonts } from "@pagehub/engine/canvas";
 import type { CanvasHost } from "./canvasHost";
 import { sampleRequest } from "./sampleParams";
 import { canvasOf } from "./canvasState";
@@ -165,7 +165,9 @@ export function defaultCanvasRender(store: Store, canvasHost: CanvasHost | null 
     // empty id — correct for publish, where the template guards it). In the editor that paints a broken
     // image, so give empty img srcs the neutral placeholder. Editor-only — the published output is unchanged.
     html = html.replace(/(<img\b[^>]*\bsrc=)(""|'')/g, `$1"${PLACEHOLDER_IMAGE}"`);
-    const { css: theme, urls: fontUrls } = splitThemeFonts(store.state.files.get("theme.css") ?? "");
+    const { css: theme, urls } = splitThemeFonts(store.state.files.get("theme.css") ?? "");
+    const picked = pickedFontUrl(state.files.values(), theme, urls);
+    const fontUrls = picked ? [...urls, picked] : urls;
     const fonts = await localFontsFor(a, fontUrls);
     // The fragment has no <html> of its own; the parser puts this one's attribute on the canvas root.
     return (

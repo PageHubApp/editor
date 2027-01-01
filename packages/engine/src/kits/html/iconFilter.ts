@@ -38,7 +38,7 @@ export function isIconImage(n: TreeNode): boolean {
   const img = n.children[0]!;
   if (img.kind !== "element" || img.tag !== "img") return false;
   const open = (img.node as { source: string }).source.slice(img.openTag.start, img.openTag.end);
-  const tokens = (/\bclass\s*=\s*["']([^"']*)["']/.exec(open)?.[1] ?? "").split(/\s+/);
+  const tokens = (/\bclass\s*=\s*(["'])([\s\S]*?)\1/.exec(open)?.[2] ?? "").split(/\s+/);
   return tokens.includes("size-full") && tokens.includes("object-contain");
 }
 

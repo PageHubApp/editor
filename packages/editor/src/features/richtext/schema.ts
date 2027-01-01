@@ -22,8 +22,8 @@ export const MARK_TAGS = {
 } as const;
 export type SimpleMark = keyof typeof MARK_TAGS;
 
-/** `class="…"` of a raw open tag. */
-export const classOfSrc = (src: string | null | undefined): string | null => (src ? (/\sclass\s*=\s*["']([^"']*)["']/i.exec(src)?.[1] ?? null) : null);
+/** `class="…"` of a raw open tag, to its own closing quote: a font's class holds the other kind (`font-['Lora']`). */
+export const classOfSrc = (src: string | null | undefined): string | null => (src ? (/\sclass\s*=\s*(["'])([\s\S]*?)\1/i.exec(src)?.[2] ?? null) : null);
 
 const srcAttrs = (tag: string) => ({
   tag: { default: tag, rendered: false },

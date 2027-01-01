@@ -11,6 +11,7 @@ import { FAMILY_CLASS, SIZE_CLASS, familyClass, familyOf, inlineClasses, setInli
 import { typographyPresetsFacet } from "./hooks";
 import type { RichTextSession } from "./session";
 import { Slot } from "../../components";
+import { loadFont, loadInEditor, useFontFace } from "../pickers/loadFont";
 import { PopoverChip } from "../../primitives/Chip";
 import { Z_FLOATING_EDITOR } from "../../primitives/zIndex";
 import { Icon } from "../../primitives/icons";
@@ -34,6 +35,7 @@ const LEVELS = [
 /** The family chip: opens the shared `FontPicker` slot (search / categories / list) under it. */
 function FamilyControl({ active, onPreview, onPick, onClear }: { active: string | null; onPreview(family: string | null): void; onPick(family: string): void; onClear(): void }) {
   const trigger = useRef<HTMLButtonElement>(null);
+  useFontFace(active ?? "");
   const [open, setOpen] = useState(false);
   return (
     <div className="min-w-0" data-rt-family="">
@@ -69,13 +71,18 @@ export function FontPanel({ session, onClose }: { session: RichTextSession; onCl
     if (original.current) setInlineClasses(ed, original.current, true);
     original.current = null;
   };
+  /** On the canvas as well: the text shows the font now, before the site's own fonts and CSS catch up. */
+  const show = (family: string, weights?: readonly string[]) => {
+    loadInEditor(catalogue, family, weights);
+    loadFont(ed.view.dom.ownerDocument, family, familyClass(family));
+  };
   const preview = (family: string) => {
-    catalogue.load?.(family, ["400"]);
+    show(family);
     original.current ??= inlineClasses(ed);
     setInlineClasses(ed, withFamily(original.current, family), true);
   };
   const pick = (family: string) => {
-    catalogue.load?.(family, ["400", "700"]);
+    show(family, ["400", "700"]);
     const base = original.current ?? inlineClasses(ed);
     restore();
     setInlineClasses(ed, withFamily(base, family));
@@ -93,7 +100,7 @@ export function FontPanel({ session, onClose }: { session: RichTextSession; onCl
     session.store.run("text.setTag", { target: session.handle, tag });
   };
   const applyPreset = (p: (typeof presets)[number]) => {
-    if (p.fontFamily) catalogue.load?.(p.fontFamily, ["400", "700"]);
+    if (p.fontFamily) show(p.fontFamily, ["400", "700"]);
     setInlineClasses(ed, p.className.split(/\s+/).filter(Boolean));
   };
 

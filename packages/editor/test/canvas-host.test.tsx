@@ -112,6 +112,16 @@ describe("canvasHost", () => {
     assert.match(r.container.textContent ?? "", /site styles failed to load \(500\)/);
   });
 
+  it("fonts: a font picked for some text is asked for along with the theme's", async () => {
+    const e = canvasEditor({ ...FILES, "index.liquid": `<p><span class="font-['Great_Vibes']">Hi</span></p>` });
+    const seen: string[][] = [];
+    const r = render(<Editor editor={e} canvasHost={{ fonts: async (urls) => (seen.push([...urls]), null) }} />);
+    mounted.push(r.unmount);
+    const doc = await rendered(r);
+    assert.ok(seen[0]?.length === 2 && seen[0][1]?.includes("Great+Vibes"), JSON.stringify(seen));
+    assert.ok(doc.querySelector("link[data-site-font][href*='Great+Vibes']"));
+  });
+
   it("fonts: the host's localized faces replace the remote links; a null answer keeps them", async () => {
     const seen: string[][] = [];
     const { doc } = await mount({ fonts: async (urls) => (seen.push([...urls]), { css: "@font-face{font-family:Inter}", preload: [] }) });

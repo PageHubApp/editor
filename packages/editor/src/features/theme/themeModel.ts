@@ -4,7 +4,7 @@
  * so the canvas, the published site and this panel read one source. The Theme panel edits the
  * palette (`--color-*`), the corner radii (`--radius-*`), the spacing density (`--spacing-density`,
  * a unitless multiplier of every `space-*` token: `py-space-lg`, `gap-space-sm`), the
- * heading / body fonts (`--font-heading` / `--font-body`), a dark-mode palette variant
+ * heading / body fonts (`--heading-font-family` / `--body-font-family`), a dark-mode palette variant
  * (`--color-dark-*`), the style-guide tokens (depth / noise / shadow / border / input + link
  * colours) and the responsive breakpoint widths (`--ph-bp-*`).
  *
@@ -18,7 +18,7 @@
  *   palette entry        → `--color-<token>`            (light)
  *   dark palette entry   → `--color-dark-<token>`       (dark; emitted under the dark scope)
  *   style-guide key      → `--<toCSSVarName(key)>`       (e.g. inputBorderColor → --input-border-color)
- *   typography[Heading]  → `--font-heading` / `--heading-*`
+ *   typography[Heading]  → `--heading-font-family` / `--heading-*`
  */
 import { addRootDecl, THEME_FILE } from "@pagehub/engine/kits";
 
@@ -64,7 +64,15 @@ export const RADIUS_KEYS: readonly RadiusKey[] = [
 export const DENSITY_DEFAULT = 1;
 export const DENSITY_VAR = "--spacing-density";
 
-export const FONT_VARS = { heading: "--font-heading", body: "--font-body" } as const;
+export const FONT_VARS = { heading: "--heading-font-family", body: "--body-font-family" } as const;
+/** The same setting in a theme that declares its utilities itself (`@theme { --font-heading: "Lora" }`). */
+const UTILITY_FONT_VARS: Readonly<Record<string, string>> = { [FONT_VARS.heading]: "--font-heading", [FONT_VARS.body]: "--font-body" };
+
+/** The variable this theme's text reads for a font: the one it declares, `--heading-font-family` before `--font-heading`. */
+const fontVarIn = (css: string | undefined, name: string): string => {
+  const alias = UTILITY_FONT_VARS[name];
+  return alias && readThemeVar(css, name) === null && readThemeVar(css, alias) !== null ? alias : name;
+};
 
 /** Which palette variant a colour row edits. */
 type PaletteMode = "light" | "dark";
@@ -166,7 +174,7 @@ export interface TypographyToken {
   /** Reserved name; drives `--<name>-font-*` vars (`heading`, `body`). */
   name: string;
   label: string;
-  /** The family var (`--font-heading`), kept for back-compat with the Fonts rows. */
+  /** The family var (`--heading-font-family`), the one the Fonts rows write. */
   familyVar: string;
   /** The scale vars this token owns. */
   weightVar: string;
@@ -208,13 +216,18 @@ function readNumber(css: string | undefined, name: string): number | null {
 
 /** A font family name from a declaration (first family, quotes stripped), or `""`. */
 function readFont(css: string | undefined, name: string): string {
-  const raw = readThemeVar(css, name);
+  const raw = readThemeVar(css, fontVarIn(css, name));
   if (!raw) return "";
   return raw.split(",")[0]!.trim().replace(/^["']|["']$/g, "");
 }
 
 /** `css` with `--<name>` set to `value` (null removes the declaration). Mirrors setThemeBreakpoint. */
 export function setThemeVar(css: string, name: string, value: string | null): string {
+  if (name in UTILITY_FONT_VARS) {
+    name = fontVarIn(css, name);
+    // A theme can declare the same font twice (base block, then type scale) and the last one wins: every copy changes.
+    if (value !== null && readThemeVar(css, name) !== null) return css.replace(new RegExp(`(${name}\\s*:)[^;}]+`, "g"), (_m, head: string) => `${head} ${value}`);
+  }
   const m = varRe(name).exec(css);
   if (value === null) {
     if (!m) return css;
@@ -292,8 +305,10 @@ export function themeVarsCss(values: ThemeValues, darkPreview = false): string {
     const v = values.tokens[tk.key];
     if (v) decls.push(`${tk.cssVar}: ${v};`);
   }
-  if (values.fonts.heading) decls.push(`${FONT_VARS.heading}: "${values.fonts.heading}", system-ui, sans-serif;`);
-  if (values.fonts.body) decls.push(`${FONT_VARS.body}: "${values.fonts.body}", system-ui, sans-serif;`);
+  for (const [role, family] of Object.entries(values.fonts)) {
+    const name = FONT_VARS[role as keyof typeof FONT_VARS];
+    if (family) for (const v of [name, UTILITY_FONT_VARS[name]]) decls.push(`${v}: "${family}", system-ui, sans-serif;`);
+  }
 
   const darkDecls: string[] = [];
   for (const [name, value] of Object.entries(values.darkColors)) if (value) darkDecls.push(`--color-${name}: ${value};`);

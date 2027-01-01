@@ -5,8 +5,7 @@
  *
  * - Hover or arrow-key focus previews through `onPreview(family)`; leaving the list (or closing
  *   without picking) restores with `onPreview(null)`.
- * - Click or Enter picks and closes; the first 30 families of the tab are loaded for the
- *   preview through the catalogue's `load`.
+ * - Click or Enter picks and closes. Each row loads its family while it is on screen (`loadFont.ts`).
  * - Esc closes through the overlay stack.
  */
 import { useEffect, useMemo, useState } from "react";
@@ -15,12 +14,29 @@ import { useEditorState } from "../../react/bindings";
 import { AnchoredPopover } from "../../primitives/AnchoredPopover";
 import { ToolbarDropdown } from "../toolbar/ToolbarDropdown";
 import type { FontPickerProps } from "../../components";
+import { loadInEditor, useFontFace } from "./loadFont";
 import { VirtualList } from "./VirtualList";
 
 const ROW = 32;
 const LIST_HEIGHT = 300;
-const PRELOAD = 30;
 
+function FontRow({ font, selected, active, onPick, onHover }: { font: FontFamily; selected: boolean; active: boolean; onPick(): void; onHover(): void }) {
+  useFontFace(font.family);
+  return (
+    <button
+      type="button"
+      role="option"
+      aria-selected={selected}
+      onClick={onPick}
+      onMouseEnter={onHover}
+      style={{ fontFamily: `"${font.family}", ${font.category}`, fontSize: 14, height: ROW }}
+      className={`text-neutral-content hover:bg-neutral flex w-full cursor-pointer flex-row truncate rounded-md p-1 text-xs whitespace-nowrap transition-colors ${selected ? "bg-primary text-primary-content" : ""} ${active ? "border-primary/20 bg-primary/10 border" : ""}`}
+    >
+      <span className="flex-1 text-left">{font.family}</span>
+      {active && <span className="text-primary/60 ml-2 text-xs">Preview</span>}
+    </button>
+  );
+}
 
 export function FontPicker({ value, onChange, onClose, onPreview, anchor, zIndex }: FontPickerProps) {
   const catalogue = useEditorState((s) => s.facet(fontCatalogueFacet));
@@ -35,11 +51,10 @@ export function FontPicker({ value, onChange, onClose, onPreview, anchor, zIndex
     const q = search.trim().toLowerCase();
     return fontsInTab(all, tab).filter((f) => !q || f.family.toLowerCase().includes(q));
   }, [all, tab, search]);
-  useEffect(() => list.slice(0, PRELOAD).forEach((f) => catalogue.load?.(f.family, ["400"])), [list, catalogue]);
 
   const close = () => (onPreview?.(null), onClose?.());
   const pick = (family: string) => {
-    catalogue.load?.(family, ["400", "700"]);
+    loadInEditor(catalogue, family, ["400", "700"]);
     onChange(family);
     onClose?.();
   };
@@ -85,18 +100,7 @@ export function FontPicker({ value, onChange, onClose, onPreview, anchor, zIndex
               renderItem={(i) => {
                 const f = list[i]!;
                 return (
-                  <button
-                    type="button"
-                    role="option"
-                    aria-selected={f.family === value}
-                    onClick={() => pick(f.family)}
-                    onMouseEnter={() => focus(i)}
-                    style={{ fontFamily: `"${f.family}", ${f.category}`, fontSize: 14, height: ROW }}
-                    className={`text-neutral-content hover:bg-neutral flex w-full cursor-pointer flex-row truncate rounded-md p-1 text-xs whitespace-nowrap transition-colors ${f.family === value ? "bg-primary text-primary-content" : ""} ${index === i ? "border-primary/20 bg-primary/10 border" : ""}`}
-                  >
-                    <span className="flex-1 text-left">{f.family}</span>
-                    {index === i && <span className="text-primary/60 ml-2 text-xs">Preview</span>}
-                  </button>
+                  <FontRow font={f} selected={f.family === value} active={index === i} onPick={() => pick(f.family)} onHover={() => focus(i)} />
                 );
               }}
             />

@@ -10,6 +10,7 @@ import { useRef, useState } from "react";
 import { Slot } from "../../components";
 import { PopoverChip } from "../../primitives/Chip";
 import { Z_FLOATING_EDITOR } from "../../primitives/zIndex";
+import { useFontFace } from "../pickers/loadFont";
 
 interface ThemeFontRowProps {
   label: string;
@@ -21,6 +22,7 @@ interface ThemeFontRowProps {
 export function ThemeFontRow({ label, labelWidth, value, onChange }: ThemeFontRowProps) {
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
+  useFontFace(value);
   return (
     <>
       <PopoverChip
